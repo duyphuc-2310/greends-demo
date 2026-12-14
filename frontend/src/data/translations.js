@@ -11,9 +11,9 @@ export const COMPANY_INFO = {
   email: 'info@greends.com.vn',
   emailMarketing: 'marketing@greends.com.vn',
   zaloUrl: 'https://zalo.me/0903877966',
-  facebookUrl: 'https://www.facebook.com/archicadvietnam',
+  facebookUrl: 'https://www.facebook.com/GreenDragonSolution',
   youtubeUrl: 'https://www.youtube.com/channel/UC3oVJQffEXzorTvyKuxAofQ',
-  linkedinUrl: 'https://www.linkedin.com/in/greends-archicad-7713071a0/',
+  linkedinUrl: 'https://www.linkedin.com/company/greendragonsolution/posts/?feedView=all',
   igniteUrl: 'https://ignitegraphisoft.greends.com.vn',
   officesVi: [
     { label: 'Trụ sở chính', address: 'Tầng 3, An Phú Plaza, 117-119 Lý Chính Thắng, P. Xuân Hòa, TP.HCM' },

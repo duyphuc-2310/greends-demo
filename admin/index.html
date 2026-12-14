@@ -76,7 +76,7 @@
           tabNewsBanner: 'Tin tức & Banner',
           tabBilingual: 'Song ngữ VI / EN',
           tabUsers: 'Nhân sự & Phân quyền',
-          tabSeo: 'SEO 301 & Cài đặt',
+          tabSeo: 'Chuyển hướng & Cài đặt',
           exportExcel: 'Xuất Excel (.xlsx)',
           refresh: 'Làm mới',
           logout: 'Đăng xuất',
@@ -129,7 +129,7 @@
           publishPost: '+ Đăng bài viết',
           bilingualTitle: 'Nội dung Song ngữ Top Banner (VI / EN)',
           saveBilingual: 'Lưu Song ngữ',
-          seoTitle: 'Chuyển hướng SEO 301 (URL WordPress cũ → URL mới)',
+          seoTitle: 'Chuyển hướng đường dẫn cũ (301 Redirect)',
           add301: '+ Thêm 301',
           settingsTitle: 'Cài đặt Zalo OA, Hotline & Email Gửi Tự Động (SMTP cPanel)',
           enableEmail: 'Bật gửi Email tự động 2 chiều',
@@ -152,7 +152,7 @@
           tabNewsBanner: 'News & Banner',
           tabBilingual: 'Bilingual VI / EN',
           tabUsers: 'Users & Permissions',
-          tabSeo: 'SEO 301 & Settings',
+          tabSeo: 'Redirects & Settings',
           exportExcel: 'Export Excel (.xlsx)',
           refresh: 'Refresh',
           logout: 'Sign Out',
@@ -205,7 +205,7 @@
           publishPost: '+ Publish Article',
           bilingualTitle: 'Bilingual Top Banner Content (VI / EN)',
           saveBilingual: 'Save Bilingual',
-          seoTitle: 'SEO 301 Redirects (Old WordPress URL → New URL)',
+          seoTitle: 'URL Redirects (Old WordPress URL → New URL)',
           add301: '+ Add 301',
           settingsTitle: 'Zalo OA, Hotline & Auto Email (cPanel SMTP)',
           enableEmail: 'Enable 2-way Auto Email',
@@ -1854,7 +1854,7 @@
       function deleteRedirect(id) {
         openConfirmModal({
           title: 'Xóa quy tắc chuyển hướng 301',
-          message: 'Xóa quy tắc chuyển hướng SEO 301 này? Khách truy cập URL cũ sẽ không còn tự chuyển hướng.',
+          message: 'Xóa quy tắc chuyển hướng 301 này? Khách truy cập URL cũ sẽ không còn tự chuyển hướng.',
           confirmLabel: 'Xóa 301',
           onConfirm: async () => {
             const res = await api('/api/cms/redirects/' + encodeURIComponent(id), { method: 'DELETE' });
@@ -1877,10 +1877,6 @@
           smtpPort: Number(document.getElementById('set-smtp-port').value || 465),
           smtpUser: document.getElementById('set-smtp-user').value,
           smtpPass: document.getElementById('set-smtp-pass').value,
-          telegramEnabled: !!document.getElementById('set-tg-on')?.checked,
-          telegramBotToken: document.getElementById('set-tg-token')?.value.trim() || '',
-          telegramChatId: document.getElementById('set-tg-chat')?.value.trim() || '',
-          webhookUrl: document.getElementById('set-webhook-url')?.value.trim() || '',
         };
         await withBusy('saveSettings', async () => {
           const res = await api('/api/cms/settings', { method: 'PUT', body: JSON.stringify(payload) });
@@ -1890,15 +1886,6 @@
           } else {
             showToast(res?.error || 'Lỗi lưu cài đặt', 'error');
           }
-        });
-      }
-
-      async function testWebhook() {
-        await withBusy('testWebhook', async () => {
-          showToast('Đang gửi thử thông báo Telegram / Webhook...', 'info');
-          const res = await api('/api/cms/test-webhook', { method: 'POST', body: '{}' });
-          if (res?.ok) showToast('✓ ' + res.message);
-          else showToast('Lỗi kết nối: ' + (res?.error || 'Không rõ'), 'error');
         });
       }
 
@@ -2587,7 +2574,7 @@
                   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
                     <div class="lg:col-span-2">
                       <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tiêu đề bài viết (${pLang.toUpperCase()}) *</label>
-                      <input id="post-title" type="text" value="${esc(pLang === 'en' ? d.titleEn : d.titleVi)}" oninput="onPostTitleInput(this.value)" placeholder="${pLang === 'en' ? 'Enter English title...' : 'Nhập tiêu đề bài viết chuẩn SEO...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
+                      <input id="post-title" type="text" value="${esc(pLang === 'en' ? d.titleEn : d.titleVi)}" oninput="onPostTitleInput(this.value)" placeholder="${pLang === 'en' ? 'Enter English title...' : 'Nhập tiêu đề bài viết...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
                     </div>
                     <div>
                       <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Danh mục chuyên mục</label>
@@ -2599,7 +2586,7 @@
 
                   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
                     <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn tĩnh chuẩn SEO (Slug)</label>
+                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn bài viết (Slug)</label>
                       <div class="flex items-center rounded-xl border border-slate-300 dark:border-emerald-500/25 overflow-hidden bg-slate-50 dark:bg-[#132A1D]">
                         <span class="px-2.5 text-xs text-slate-400 shrink-0 font-mono">/tin-tuc/</span>
                         <input id="post-slug" type="text" value="${esc(d.slug)}" oninput="state.postDraft.slug=this.value; state.postDraft.slugTouched=true;" placeholder="tu-dong-sinh-tu-tieu-de" class="w-full py-2 pr-3 bg-transparent text-xs font-mono focus:outline-none" />
@@ -2872,7 +2859,7 @@
               <div class="grid md:grid-cols-3 gap-4">
                 <div class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5">
                   <div class="text-xs font-extrabold uppercase text-[#16A34A]">Ban Giám đốc / Admin</div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${state.lang === 'vi' ? 'Toàn quyền: Dashboard, CRM Leads, Sản phẩm, Tin tức, SEO, Cài đặt SMTP/Telegram & Quản lý nhân sự.' : 'Full access: Dashboard, CRM Leads, Products, News, SEO, Settings & User Permissions.'}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${state.lang === 'vi' ? 'Toàn quyền: Dashboard, CRM Leads, Sản phẩm, Tin tức, Cài đặt Email SMTP / Zalo OA & Quản lý nhân sự.' : 'Full access: Dashboard, CRM Leads, Products, News, Email SMTP / Zalo OA Settings & User Permissions.'}</p>
                 </div>
                 <div class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5">
                   <div class="text-xs font-extrabold uppercase text-sky-600 dark:text-sky-400">Bộ phận Sale / Kinh doanh</div>
@@ -2880,7 +2867,7 @@
                 </div>
                 <div class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5">
                   <div class="text-xs font-extrabold uppercase text-amber-600 dark:text-amber-400">Bộ phận Marketing</div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${state.lang === 'vi' ? 'Quản lý Sản phẩm, Tin tức & Banner, Song ngữ VI/EN và Chuyển hướng SEO 301.' : 'Products, News & Banner, Bilingual VI/EN, and SEO 301 Redirects.'}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${state.lang === 'vi' ? 'Quản lý Sản phẩm, Tin tức & Banner, Song ngữ VI/EN và Chuyển hướng URL 301.' : 'Products, News & Banner, Bilingual VI/EN, and URL 301 Redirects.'}</p>
                 </div>
               </div>
 
@@ -3107,7 +3094,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 class="font-display text-lg font-bold">${t('settingsTitle')}</h2>
-                      <p class="text-xs text-slate-500 dark:text-slate-400">Mật khẩu SMTP &amp; Token được mã hóa AES-256 trên máy chủ và không bao giờ trả về trình duyệt.</p>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">Thông báo Lead mới tự động qua Email (SMTP) &amp; chăm sóc trực tiếp qua Zalo OA. Mật khẩu SMTP được mã hóa AES-256 trên máy chủ.</p>
                     </div>
                     <label class="inline-flex items-center gap-2 text-xs font-bold text-[#16A34A] cursor-pointer"><input id="set-smtp-on" type="checkbox" ${st.smtpEnabled !== false ? 'checked' : ''} /><span>${t('enableEmail')}</span></label>
                   </div>
@@ -3143,35 +3130,14 @@
                       <input id="set-smtp-pass" type="password" value="" placeholder="${st.hasSmtpPassword ? '•••••••• (để trống nếu giữ nguyên)' : 'Nhập mật khẩu SMTP...'}" class="w-full px-3.5 py-2 rounded-xl border dark:bg-[#132A1D]" />
                     </div>
                   </div>
-                  <div class="pt-4 border-t border-slate-100 dark:border-emerald-500/15 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="text-sm font-bold text-slate-800 dark:text-emerald-200">🤖 ${state.lang === 'vi' ? 'Cảnh báo Lead mới tức thì qua Telegram Bot & Webhook (Zalo/Slack)' : 'Instant Lead Alerts via Telegram Bot & Webhook'}</div>
-                      <label class="inline-flex items-center gap-2 text-xs font-bold text-[#16A34A] cursor-pointer"><input id="set-tg-on" type="checkbox" ${st.telegramEnabled ? 'checked' : ''} /><span>${state.lang === 'vi' ? 'Bật thông báo Telegram' : 'Enable Telegram Alerts'}</span></label>
-                    </div>
-                    <div class="grid sm:grid-cols-3 gap-3 text-sm">
-                      <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Telegram Bot Token ${st.hasTelegramToken ? '<span class="text-[#16A34A]">(Đã lưu)</span>' : ''}</label>
-                        <input id="set-tg-token" type="password" value="" placeholder="${st.hasTelegramToken ? '•••••••• (để trống nếu giữ nguyên)' : '123456:ABC-DEF...'}" class="w-full px-3.5 py-2 rounded-xl border dark:bg-[#132A1D]" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Telegram Chat ID nhóm Sale</label>
-                        <input id="set-tg-chat" type="text" value="${esc(st.telegramChatId || '')}" placeholder="-100123456..." class="w-full px-3.5 py-2 rounded-xl border dark:bg-[#132A1D]" />
-                      </div>
-                      <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Webhook URL (bắt buộc https://) ${st.hasWebhookUrl ? '<span class="text-[#16A34A]">(Đã lưu)</span>' : ''}</label>
-                        <input id="set-webhook-url" type="url" value="" placeholder="${st.hasWebhookUrl ? 'https://... (để trống nếu giữ nguyên)' : 'https://hooks.slack.com/...'}" class="w-full px-3.5 py-2 rounded-xl border dark:bg-[#132A1D]" />
-                      </div>
-                    </div>
-                  </div>
                   <div class="flex flex-wrap gap-3 pt-2">
                     <button type="submit" class="cta-shine px-5 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#16A34A] text-white text-xs font-bold cursor-pointer">${t('saveSettings')}</button>
                     <button type="button" onclick="testSendEmail()" class="px-5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#14532D] dark:text-emerald-300 text-xs font-bold cursor-pointer">${t('testEmail')}</button>
-                    <button type="button" onclick="testWebhook()" class="px-5 py-2.5 rounded-xl bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-300 text-xs font-bold cursor-pointer">${state.lang === 'vi' ? 'Gửi thử Telegram / Webhook' : 'Test Telegram / Webhook'}</button>
                   </div>
                 </form>
               ` : `
                 <div class="rounded-2xl bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 p-5 text-xs text-amber-900 dark:text-amber-200">
-                  🔒 <strong>Cài đặt SMTP Email, Telegram Bot Token &amp; Webhook</strong> chỉ dành riêng cho tài khoản <strong>Ban Giám đốc / Admin</strong> để đảm bảo an toàn khóa kết nối.
+                  🔒 <strong>Cài đặt Email tự động (SMTP) &amp; Zalo OA / Hotline</strong> chỉ dành riêng cho tài khoản <strong>Ban Giám đốc / Admin</strong> để đảm bảo an toàn kết nối.
                 </div>
               `}
             </div>
@@ -3211,7 +3177,7 @@
                     <span class="inline-flex items-center gap-1 shrink-0">
                       <button type="button" onclick="copyText('${esc(detailLead.phone)}','SĐT')" title="Copy SĐT" class="px-1.5 py-0.5 rounded bg-white dark:bg-[#0F2117] border border-slate-200 dark:border-emerald-500/25 hover:border-[#16A34A] cursor-pointer">📋</button>
                       <a href="tel:${esc(cleanPhone)}" title="Gọi ngay" class="px-1.5 py-0.5 rounded bg-white dark:bg-[#0F2117] border border-slate-200 dark:border-emerald-500/25 hover:border-[#16A34A]">📞</a>
-                      <a href="https://zalo.me/${esc(cleanPhone)}" target="_blank" title="Mở Zalo" class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold">Zalo</a>
+                      <a href="https://zalo.me/${esc(cleanPhone)}" target="_blank" title="Mở Zalo nhắn báo giá cho khách" class="px-2 py-0.5 rounded bg-[#0068FF] hover:bg-blue-700 text-white font-bold transition-colors">💬 Zalo</a>
                     </span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
@@ -3354,7 +3320,7 @@
           const pLang = state.prodFormLang || 'vi';
           const ytId = extractYoutubeId(d.videoId);
           const tabs = [
-            { id: 'general', label: '1. Thông tin chung & SEO' },
+            { id: 'general', label: '1. Thông tin chung' },
             { id: 'bilingual', label: '2. Nội dung VI / EN' },
             { id: 'features', label: '3. Lợi ích & Tính năng' },
             { id: 'media', label: '4. Hình ảnh, Video & Gallery' },
@@ -3368,7 +3334,7 @@
                 <div class="px-6 py-4 border-b border-slate-200 dark:border-emerald-500/20 flex items-start justify-between gap-3 shrink-0 bg-slate-50/70 dark:bg-[#0B1B12]">
                   <div>
                     <div class="text-[11px] font-bold uppercase tracking-wider text-[#16A34A]">${isCreate ? 'THÊM PHẦN MỀM MỚI' : 'CHỈNH SỬA SẢN PHẨM · ' + esc(d.slug)}</div>
-                    <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${isCreate ? '+ Thêm Phần mềm Mới (Chuẩn SEO)' : esc(d.name || d.slug)}</h2>
+                    <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">${isCreate ? '+ Thêm Phần mềm Mới' : esc(d.name || d.slug)}</h2>
                   </div>
                   <button type="button" onclick="closeProductModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-white/10 text-sm font-bold text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
                 </div>
@@ -3402,7 +3368,7 @@
                         </select>
                       </div>
                       <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn tĩnh (Slug SEO)</label>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn sản phẩm (Slug)</label>
                         <div class="flex items-center rounded-xl border border-slate-300 dark:border-emerald-500/25 overflow-hidden bg-slate-50 dark:bg-[#132A1D]">
                           <span class="px-2 text-xs font-mono text-slate-400 shrink-0">/san-pham/</span>
                           <input id="up-slug" type="text" ${!isCreate ? 'readonly' : ''} value="${esc(d.slug)}" oninput="state.npSlugTouched=true" placeholder="archicad" class="w-full py-2 pr-2 bg-transparent text-xs font-mono focus:outline-none ${!isCreate ? 'opacity-70' : ''}" />

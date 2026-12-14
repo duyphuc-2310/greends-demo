@@ -170,15 +170,11 @@ const DEFAULT_CMS = {
     smtpPort: Number(process.env.SMTP_PORT || 465),
     smtpUser: process.env.SMTP_USER || 'event@greends.com.vn',
     smtpPass: process.env.SMTP_PASS || '',
-    telegramEnabled: false,
-    telegramBotToken: process.env.TELEGRAM_BOT_TOKEN || '',
-    telegramChatId: process.env.TELEGRAM_CHAT_ID || '',
-    webhookUrl: process.env.LEAD_WEBHOOK_URL || '',
   },
   staffAccounts: [
     { id: 'u-admin', name: 'Ban Giám đốc', email: 'director@greends.com.vn', role: 'admin', active: true, note: 'Toàn quyền hệ thống & Nhân sự', lastLoginAt: '' },
     { id: 'u-sale', name: 'Bộ phận Sale / Kinh doanh', email: 'sale@greends.com.vn', role: 'sale', active: true, note: 'Quản lý Leads CRM, Pipeline & Duyệt Mail', lastLoginAt: '' },
-    { id: 'u-mkt', name: 'Bộ phận Marketing', email: 'marketing@greends.com.vn', role: 'marketing', active: true, note: 'Sản phẩm, Tin tức, Banner & SEO 301', lastLoginAt: '' },
+    { id: 'u-mkt', name: 'Bộ phận Marketing', email: 'marketing@greends.com.vn', role: 'marketing', active: true, note: 'Sản phẩm, Tin tức, Banner & Chuyển hướng URL', lastLoginAt: '' },
   ],
   auditLogs: [],
 };
@@ -262,37 +258,6 @@ function decryptSecret(val) {
   }
 }
 
-function validateSafeWebhookUrl(raw) {
-  const s = String(raw || '').trim();
-  if (!s) return { ok: true, url: '' };
-  let parsed;
-  try {
-    parsed = new URL(s);
-  } catch {
-    return { ok: false, error: 'Webhook URL không đúng định dạng.' };
-  }
-  if (parsed.protocol !== 'https:') {
-    return { ok: false, error: 'Webhook URL bắt buộc phải sử dụng giao thức https:// để bảo mật.' };
-  }
-  const host = parsed.hostname.toLowerCase();
-  const isPrivateHost =
-    host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host === '0.0.0.0' ||
-    host === '::1' ||
-    host === '[::1]' ||
-    host.endsWith('.local') ||
-    host.endsWith('.internal') ||
-    /^10\./.test(host) ||
-    /^192\.168\./.test(host) ||
-    /^169\.254\./.test(host) ||
-    /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
-  if (isPrivateHost) {
-    return { ok: false, error: 'Không được phép trỏ Webhook URL tới địa chỉ nội bộ (localhost / IP LAN).' };
-  }
-  return { ok: true, url: parsed.toString() };
-}
-
 function normalizeRedirectPath(p) {
   let s = String(p || '').trim();
   if (!s) return '';
@@ -343,6 +308,7 @@ function getSafePublicCms() {
     smtpUser,
     smtpHost,
     smtpPort,
+    telegramEnabled,
     telegramBotToken,
     telegramChatId,
     webhookUrl,
@@ -422,63 +388,6 @@ function getReqLabel(requestType) {
   if (requestType === 'outsourcing') return 'Gia công Bản vẽ (Shop Drawing)';
   if (requestType === 'consult') return 'Tư vấn Giải pháp BIM';
   return 'Liên hệ & Báo giá Bản quyền';
-}
-
-async function sendTelegramAndWebhookNotification(lead, settings) {
-  const results = [];
-  const reqLabel = getReqLabel(lead.requestType);
-  const companyLine = lead.company ? `\n🏢 Công ty: <b>${escapeHtml(lead.company)}</b>${lead.taxCode ? ` (MST: ${escapeHtml(lead.taxCode)})` : ''}` : '';
-  const tgText =
-    `🔔 <b>LEAD MỚI TỪ WEBSITE GREENDS</b>\n` +
-    `🆔 Mã: <code>${escapeHtml(lead.leadId)}</code>\n` +
-    `👤 Khách hàng: <b>${escapeHtml(lead.fullName)}</b>\n` +
-    `📞 SĐT: <b>${escapeHtml(lead.phone)}</b>\n` +
-    `✉️ Email: ${escapeHtml(lead.email)}${companyLine}\n` +
-    `💻 Phần mềm: <b>${escapeHtml(String(lead.product || '').toUpperCase())}</b>\n` +
-    `📌 Nhu cầu: ${escapeHtml(reqLabel)}` +
-    (lead.notes ? `\n📝 Ghi chú: ${escapeHtml(lead.notes)}` : '');
-
-  const tgToken = decryptSecret(settings?.telegramBotToken).trim();
-  const tgChat = String(settings?.telegramChatId || '').trim();
-  if (settings?.telegramEnabled && tgToken && tgChat) {
-    const tgRes = await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: tgChat,
-        text: tgText,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-      }),
-    });
-    if (!tgRes.ok) {
-      const errTxt = await tgRes.text();
-      throw new Error(`Telegram API ${tgRes.status}: ${errTxt}`);
-    }
-    results.push('Telegram');
-  }
-
-  const webhookRaw = (decryptSecret(settings?.webhookUrl) || process.env.LEAD_WEBHOOK_URL || '').trim();
-  if (webhookRaw) {
-    const ssrfCheck = validateSafeWebhookUrl(webhookRaw);
-    if (!ssrfCheck.ok) {
-      throw new Error(ssrfCheck.error);
-    }
-    const whRes = await fetch(ssrfCheck.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'new_lead',
-        lead,
-        text: `[GreenDS Lead] ${lead.leadId} - ${lead.fullName} (${lead.phone}) - ${lead.product} (${reqLabel})`,
-      }),
-    });
-    if (!whRes.ok) {
-      throw new Error(`Webhook HTTP ${whRes.status}`);
-    }
-    results.push('Webhook');
-  }
-  return results;
 }
 
 async function sendSaleNotificationEmail(lead, settings) {
@@ -923,17 +832,11 @@ const server = http.createServer(async (req, res) => {
       writeLeads(leads);
       console.log(`[LEAD] ${leadId} | ${fullName} | ${phone} | ${product}`);
 
-      // Notify internal Sale team immediately (Email + Telegram + Webhook); customer email waits for staff approval
+      // Notify internal Sale team immediately via Email (SMTP); customer email waits for staff approval
       const currentCms = readCms();
       sendSaleNotificationEmail(lead, currentCms.settings)
         .then(() => console.log(`[EMAIL SALE OK] Notified staff for ${leadId}`))
         .catch((err) => console.error(`[EMAIL SALE ERROR] ${leadId}:`, err.message));
-
-      sendTelegramAndWebhookNotification(lead, currentCms.settings)
-        .then((sent) => {
-          if (sent.length) console.log(`[NOTIFY OK] ${sent.join(', ')} for ${leadId}`);
-        })
-        .catch((err) => console.error(`[NOTIFY ERROR] ${leadId}:`, err.message));
 
       return sendJson(res, 201, {
         ok: true,
@@ -1265,12 +1168,10 @@ const server = http.createServer(async (req, res) => {
     const cms = readCms();
     const wpNewsStats = getWpNewsStats();
     const rawSet = cms.settings || {};
-    const { smtpPass, telegramBotToken, webhookUrl, ...baseSettings } = rawSet;
+    const { smtpPass, telegramEnabled, telegramBotToken, telegramChatId, webhookUrl, ...baseSettings } = rawSet;
     const maskedSettings = {
       ...baseSettings,
       hasSmtpPassword: !!(smtpPass || process.env.SMTP_PASS),
-      hasTelegramToken: !!(telegramBotToken || process.env.TELEGRAM_BOT_TOKEN),
-      hasWebhookUrl: !!(webhookUrl || process.env.LEAD_WEBHOOK_URL),
     };
     if (session.role !== 'admin') {
       const safeStaff = (cms.staffAccounts || []).map(({ password, ...u }) => u);
@@ -1564,36 +1465,19 @@ function extractYoutubeId(input) {
 
   if (req.method === 'PUT' && url.pathname === '/api/cms/settings') {
     if (session.role !== 'admin') {
-      return sendJson(res, 403, { ok: false, error: 'Chỉ Ban Giám đốc mới có quyền cấu hình SMTP, Telegram & Webhook.' });
+      return sendJson(res, 403, { ok: false, error: 'Chỉ Ban Giám đốc mới có quyền cấu hình Email SMTP, Zalo OA & Hotline.' });
     }
     const body = await parseBody(req);
     const cms = readCms();
     const cur = cms.settings || {};
-
-    let nextWebhook = cur.webhookUrl || '';
-    if (body.clearWebhookUrl) {
-      nextWebhook = '';
-    } else if (String(body.webhookUrl || '').trim()) {
-      const ssrf = validateSafeWebhookUrl(body.webhookUrl);
-      if (!ssrf.ok) return sendJson(res, 400, { ok: false, error: ssrf.error });
-      nextWebhook = encryptSecret(ssrf.url);
-    }
 
     const rawSmtpPass = String(body.smtpPass || '').trim();
     const isMaskedSmtp = !rawSmtpPass || /^[•*●]+$/.test(rawSmtpPass);
     const nextSmtpPass = isMaskedSmtp
       ? cur.smtpPass || ''
       : encryptSecret(rawSmtpPass);
-    const rawTgToken = String(body.telegramBotToken || '').trim();
-    const isMaskedTg = !rawTgToken || /^[•*●]+$/.test(rawTgToken);
-    const nextTgToken = body.clearTelegramToken
-      ? ''
-      : isMaskedTg
-      ? cur.telegramBotToken || ''
-      : encryptSecret(rawTgToken);
 
     cms.settings = {
-      ...cur,
       zaloOaId: body.zaloOaId !== undefined ? String(body.zaloOaId).trim() : cur.zaloOaId,
       hotline: body.hotline !== undefined ? String(body.hotline).trim() : cur.hotline,
       notifyEmail: body.notifyEmail !== undefined ? String(body.notifyEmail).trim() : cur.notifyEmail,
@@ -1602,27 +1486,21 @@ function extractYoutubeId(input) {
       smtpPort: body.smtpPort !== undefined ? Number(body.smtpPort || 465) : cur.smtpPort,
       smtpUser: body.smtpUser !== undefined ? String(body.smtpUser).trim() : cur.smtpUser,
       smtpPass: nextSmtpPass,
-      telegramEnabled: body.telegramEnabled !== undefined ? !!body.telegramEnabled : cur.telegramEnabled,
-      telegramBotToken: nextTgToken,
-      telegramChatId: body.telegramChatId !== undefined ? String(body.telegramChatId).trim() : cur.telegramChatId,
-      webhookUrl: nextWebhook,
     };
     appendAuditLog(cms, {
       actor: session.name || session.role,
       role: session.role,
       action: 'SETTINGS_UPDATE',
-      target: 'SMTP / Telegram / Hotline',
-      detail: 'Cập nhật cấu hình kênh thông báo & kết nối (AES-256)',
+      target: 'Email SMTP / Zalo OA / Hotline',
+      detail: 'Cập nhật cấu hình kênh thông báo Email & Zalo OA (AES-256)',
     });
     writeCms(cms);
-    const { smtpPass, telegramBotToken, webhookUrl, ...safeOut } = cms.settings;
+    const { smtpPass, ...safeOut } = cms.settings;
     return sendJson(res, 200, {
       ok: true,
       settings: {
         ...safeOut,
-        hasSmtpPassword: !!smtpPass,
-        hasTelegramToken: !!telegramBotToken,
-        hasWebhookUrl: !!webhookUrl,
+        hasSmtpPassword: !!(smtpPass || process.env.SMTP_PASS),
       },
     });
   }
@@ -1655,33 +1533,6 @@ function extractYoutubeId(input) {
         text: `Hệ thống website GreenDS đã kết nối thành công với Host Mail ${s.smtpHost} (${s.smtpUser}).`,
       });
       return sendJson(res, 200, { ok: true, message: `Đã gửi email thử nghiệm tới ${to}` });
-    } catch (err) {
-      return sendJson(res, 400, { ok: false, error: err.message });
-    }
-  }
-
-  if (req.method === 'POST' && url.pathname === '/api/cms/test-webhook') {
-    if (session.role !== 'admin') {
-      return sendJson(res, 403, { ok: false, error: 'Chỉ Ban Giám đốc mới có quyền kiểm tra Telegram / Webhook.' });
-    }
-    try {
-      const cms = readCms();
-      const sampleLead = {
-        leadId: 'GDS-TEST-0001',
-        fullName: 'Nguyễn Văn Test (Kiểm tra hệ thống)',
-        phone: '0903877966',
-        email: 'event@greends.com.vn',
-        company: 'Công ty TNHH Giải pháp Rồng Xanh',
-        taxCode: '0312345678',
-        product: 'archicad',
-        requestType: 'quote',
-        notes: 'Tin nhắn kiểm tra kết nối Telegram / Webhook tự động từ GreenDS Admin Portal.',
-      };
-      const sent = await sendTelegramAndWebhookNotification(sampleLead, cms.settings);
-      if (!sent.length) {
-        return sendJson(res, 400, { ok: false, error: 'Chưa bật Telegram hoặc chưa nhập Webhook URL.' });
-      }
-      return sendJson(res, 200, { ok: true, message: `Đã gửi thử thông báo qua: ${sent.join(' & ')}` });
     } catch (err) {
       return sendJson(res, 400, { ok: false, error: err.message });
     }
