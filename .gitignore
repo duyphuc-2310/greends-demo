@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+frontend/dist/
+
+# Environment & secrets
+.env
+.env.*
+backend/data/cms.json
+backend/data/leads.csv
+
+# Large backups, docs & logs
+*.zip
+*.docx
+*.log
+.DS_Store
+Thumbs.db

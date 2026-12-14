@@ -1,0 +1,62 @@
+[
+  {
+    "src": "/images/wp/revslides/greends-main.svg",
+    "caption": "Giải pháp Bản quyền Phần mềm Chính hãng — GreenDS",
+    "tagVi": "TỔNG QUAN GIẢI PHÁP",
+    "tagEn": "TỔNG QUAN GIẢI PHÁP"
+  },
+  {
+    "src": "/images/wp/revslides/archicad.svg",
+    "caption": "GRAPHISOFT Archicad — Thiết kế BIM toàn diện",
+    "tagVi": "BIM KIẾN TRÚC",
+    "tagEn": "BIM KIẾN TRÚC"
+  },
+  {
+    "src": "/images/wp/revslides/zwcad.svg",
+    "caption": "ZWCAD — Giải pháp CAD 2D/3D tương thích DWG",
+    "tagVi": "CAD 2D / 3D",
+    "tagEn": "CAD 2D / 3D"
+  },
+  {
+    "src": "/images/wp/revslides/geo5.svg",
+    "caption": "GEO5 Authorized Partner — Phần mềm Địa kỹ thuật",
+    "tagVi": "ĐỊA KỸ THUẬT",
+    "tagEn": "ĐỊA KỸ THUẬT"
+  },
+  {
+    "src": "/images/wp/revslides/chaos.svg",
+    "caption": "Chaos Group — Enscape · V-Ray · Corona",
+    "tagVi": "RENDER & AI",
+    "tagEn": "RENDER & AI"
+  },
+  {
+    "src": "/images/wp/revslides/catenda.svg",
+    "caption": "Catenda — Môi trường Dữ liệu chung OpenBIM (CDE)",
+    "tagVi": "OPENBIM CDE",
+    "tagEn": "OPENBIM CDE"
+  },
+  {
+    "src": "/images/wp/revslides/solibri.png",
+    "caption": "Solibri Model Checker — Kiểm tra chất lượng mô hình BIM",
+    "tagVi": "BIM QA / QC",
+    "tagEn": "BIM QA / QC"
+  },
+  {
+    "src": "/images/wp/revslides/shop-drawing.jpg",
+    "caption": "Dịch vụ Gia công Bản vẽ Shop Drawing chuẩn Nhật / Âu",
+    "tagVi": "GIA CÔNG BẢN VẼ",
+    "tagEn": "GIA CÔNG BẢN VẼ"
+  },
+  {
+    "src": "/images/wp/revslides/products-2.svg",
+    "caption": "Hệ sinh thái Phần mềm Bản quyền GreenDS",
+    "tagVi": "SẢN PHẨM",
+    "tagEn": "SẢN PHẨM"
+  },
+  {
+    "src": "/images/wp/revslides/products-5.svg",
+    "caption": "Giải pháp Phần mềm Chuyên ngành AEC",
+    "tagVi": "SẢN PHẨM",
+    "tagEn": "SẢN PHẨM"
+  }
+]

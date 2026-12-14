@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: greends-demo
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm run build
+    startCommand: node backend/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: SMTP_ENABLED
+        value: "true"
+      - key: SMTP_HOST
+        value: mail.greends.com.vn
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: event@greends.com.vn
+      - key: NOTIFY_EMAIL
+        value: event@greends.com.vn
+      - key: SMTP_PASS
+        sync: false
+      - key: ADMIN_PASSWORD
+        value: greends2026
+      - key: SALE_PASSWORD
+        value: sale2026
+      - key: MKT_PASSWORD
+        value: mkt2026
+      - key: SETTINGS_SECRET
+        generateValue: true
