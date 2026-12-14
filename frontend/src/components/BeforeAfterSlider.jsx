@@ -6,7 +6,7 @@ export default function BeforeAfterSlider({
   afterImg = '/images/after_render.jpg',
   beforeLabel = 'BEFORE: Mô hình BIM / CAD',
   afterLabel = 'AFTER: Render Real-time',
-  heightClass = 'h-[360px] md:h-[460px]',
+  heightClass = 'h-[240px] sm:h-[360px] md:h-[460px]',
 }) {
   const [pos, setPos] = useState(48);
   const containerRef = useRef(null);
@@ -79,10 +79,10 @@ export default function BeforeAfterSlider({
       </div>
 
       {/* Labels */}
-      <span className="absolute top-4 left-4 px-3 py-1.5 rounded-lg bg-white/95 text-slate-900 border border-slate-200 text-xs font-bold shadow-sm pointer-events-none">
+      <span className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 max-w-[46%] truncate px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-white/95 text-slate-900 border border-slate-200 text-[10px] sm:text-xs font-bold shadow-sm pointer-events-none">
         {beforeLabel}
       </span>
-      <span className="absolute top-4 right-4 px-3 py-1.5 rounded-lg bg-green-900/90 text-white border border-green-400/50 text-xs font-bold shadow-sm pointer-events-none">
+      <span className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 max-w-[46%] truncate px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-green-900/90 text-white border border-green-400/50 text-[10px] sm:text-xs font-bold shadow-sm pointer-events-none">
         {afterLabel}
       </span>
     </div>

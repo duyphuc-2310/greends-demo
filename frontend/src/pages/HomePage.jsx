@@ -323,7 +323,7 @@ export default function HomePage({ lang }) {
           </div>
 
           {/* Right Column: Large 100% Unobstructed WordPress Slider Banner (8 cols) */}
-          <div className="lg:col-span-8 relative min-h-[260px] sm:min-h-[400px] lg:min-h-full bg-white overflow-hidden">
+          <div className="lg:col-span-8 relative h-[220px] sm:h-[360px] lg:h-full bg-white overflow-hidden">
             {HERO_SLIDES.map((slide, idx) => {
               const isActive = heroSlide === idx;
               const isPhoto = slide.src.endsWith('.jpg');
@@ -359,8 +359,8 @@ export default function HomePage({ lang }) {
           </span>
         </div>
         <div className="relative overflow-hidden logo-surface bg-white dark:bg-white/95 py-3 rounded-2xl max-w-7xl mx-auto">
-          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
-          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
+          <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
+          <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
           <div className="animate-marquee items-center gap-10 sm:gap-12">
             {[...VENDOR_LOGOS, ...VENDOR_LOGOS].map((item, i) => (
               <div key={i} className="h-20 sm:h-24 px-3 flex items-center justify-center shrink-0 opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300">

@@ -3327,7 +3327,7 @@
                 </div>
                 <div class="space-y-1.5">
                   <div class="text-xs font-bold text-slate-600 dark:text-slate-300">Phần mềm quan tâm (chọn nhiều):</div>
-                  <div class="grid grid-cols-3 gap-1.5 max-h-32 overflow-y-auto p-2.5 rounded-xl border dark:border-emerald-500/20 bg-slate-50 dark:bg-[#132A1D] text-xs">
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-32 overflow-y-auto p-2.5 rounded-xl border dark:border-emerald-500/20 bg-slate-50 dark:bg-[#132A1D] text-xs">
                     ${PRODUCTS_LIST.map((p, idx) => `
                       <label class="inline-flex items-center gap-1.5 cursor-pointer">
                         <input type="checkbox" name="ml-products" value="${p.slug}" ${idx === 0 ? 'checked' : ''} />
@@ -3714,21 +3714,25 @@
         const unreadLeads = getUnreadNewLeads();
 
         root.innerHTML = `
-          <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
-            <aside class="w-full lg:w-64 lg:h-screen lg:sticky lg:top-0 shrink-0 bg-gradient-to-b from-[#07190F] via-[#0D2317] to-[#112E1E] text-white p-4 flex flex-col justify-between border-r border-emerald-500/20">
+          <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row relative">
+            ${state.mobileSidebarOpen ? `<div onclick="state.mobileSidebarOpen=false; render();" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"></div>` : ''}
+            <aside class="fixed inset-y-0 left-0 z-50 w-72 transform transition-transform duration-200 ease-out ${state.mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 lg:static lg:w-64 lg:h-screen lg:sticky lg:top-0 shrink-0 bg-gradient-to-b from-[#07190F] via-[#0D2317] to-[#112E1E] text-white p-4 flex flex-col justify-between border-r border-emerald-500/20 shadow-2xl lg:shadow-none">
               <div class="flex-1 min-h-0 flex flex-col gap-4">
-                <div class="space-y-2 shrink-0 px-1 pt-1">
-                  <div class="inline-flex items-center">
-                    <img src="/greends-logo.png" alt="GreenDS" class="h-10 w-auto object-contain brightness-0 invert opacity-95 drop-shadow-[0_2px_8px_rgba(74,222,128,0.22)]" />
+                <div class="flex items-start justify-between gap-2 shrink-0 px-1 pt-1">
+                  <div class="space-y-2">
+                    <div class="inline-flex items-center">
+                      <img src="/greends-logo.png" alt="GreenDS" class="h-10 w-auto object-contain brightness-0 invert opacity-95 drop-shadow-[0_2px_8px_rgba(74,222,128,0.22)]" />
+                    </div>
+                    <div>
+                      <div class="text-[11px] font-bold uppercase tracking-widest text-[#4ADE80]">GreenDS Admin Portal</div>
+                      <div class="text-xs text-slate-300 mt-0.5">${esc(roleText)}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div class="text-[11px] font-bold uppercase tracking-widest text-[#4ADE80]">GreenDS Admin Portal</div>
-                    <div class="text-xs text-slate-300 mt-0.5">${esc(roleText)}</div>
-                  </div>
+                  <button type="button" onclick="state.mobileSidebarOpen=false; render();" aria-label="Đóng menu" class="lg:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-bold cursor-pointer">✕</button>
                 </div>
                 <nav class="flex-1 overflow-y-auto pr-1 space-y-1">
                   ${visibleTabs.map((tb) => `
-                    <button onclick="state.activeTab='${tb.id}'; render();" class="nav-btn w-full flex items-center gap-3 text-left px-3 py-2 rounded-xl text-sm font-bold cursor-pointer ${state.activeTab === tb.id ? 'bg-gradient-to-r from-[#16A34A] to-[#22C55E] text-white shadow-md shadow-emerald-600/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
+                    <button onclick="state.activeTab='${tb.id}'; state.mobileSidebarOpen=false; render();" class="nav-btn w-full flex items-center gap-3 text-left px-3 py-2.5 lg:py-2 rounded-xl text-sm font-bold cursor-pointer ${state.activeTab === tb.id ? 'bg-gradient-to-r from-[#16A34A] to-[#22C55E] text-white shadow-md shadow-emerald-600/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
                       ${tabIcon(tb.id)}
                       <span>${tb.label}</span>
                     </button>
@@ -3745,17 +3749,22 @@
             </aside>
             <main class="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto">
               <!-- Flush Sticky Topbar (Zero top gap so scrolled content never peeks above header) -->
-              <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0F2117]/95 backdrop-blur-md border-b border-slate-200 dark:border-emerald-500/20 px-5 sm:px-8 py-3.5">
-                <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-                  <h1 class="font-display text-xl sm:text-2xl font-extrabold">${esc(visibleTabs.find((tb) => tb.id === state.activeTab)?.label || 'Dashboard')}</h1>
-                  <div class="flex flex-wrap items-center gap-2 relative">
+              <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#0F2117]/95 backdrop-blur-md border-b border-slate-200 dark:border-emerald-500/20 px-4 sm:px-8 py-3">
+                <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <button type="button" onclick="state.mobileSidebarOpen=true; render();" aria-label="Mở menu quản trị" class="lg:hidden w-9 h-9 rounded-xl bg-[#0D2317] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <h1 class="font-display text-lg sm:text-2xl font-extrabold truncate">${esc(visibleTabs.find((tb) => tb.id === state.activeTab)?.label || 'Dashboard')}</h1>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 relative">
                     <div class="relative">
-                      <button onclick="toggleNotifMenu()" title="Thông báo Lead mới" class="relative px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#132A1D] text-xs font-bold cursor-pointer">
+                      <button onclick="toggleNotifMenu()" title="Thông báo Lead mới" class="relative px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#132A1D] text-xs font-bold cursor-pointer">
                         🔔
                         ${unreadLeads.length > 0 ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm animate-pulse font-mono">${unreadLeads.length}</span>` : ''}
                       </button>
                       ${state.notifOpen ? `
-                        <div class="absolute right-0 mt-2 w-80 bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/25 shadow-xl p-3 z-40 space-y-2 anim-in">
+                        <div class="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/25 shadow-xl p-3 z-40 space-y-2 anim-in">
                           <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-emerald-500/15">
                             <span class="text-xs font-extrabold">Khách mới từ /bao-gia (${unreadLeads.length})</span>
                             ${unreadLeads.length > 0 ? `<button onclick="markNotifRead()" class="text-[11px] font-bold text-[#16A34A] cursor-pointer">Đánh dấu đã xem</button>` : ''}
@@ -3780,7 +3789,7 @@
                   </div>
                 </div>
               </header>
-              <div class="p-5 sm:p-8 max-w-7xl mx-auto w-full space-y-5">
+              <div class="p-4 sm:p-8 max-w-7xl mx-auto w-full space-y-5">
                 ${renderBody()}
               </div>
             </main>
