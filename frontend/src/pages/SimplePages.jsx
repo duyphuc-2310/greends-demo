@@ -188,7 +188,7 @@ export function NewsPage({ lang }) {
   const cms = useCms();
   // Posts published from /admin appear first, followed by WordPress archive
   const langPosts = useMemo(
-    () => [...cmsPostsToNews(cms), ...wpNewsIndex.filter((p) => isPostMatchingLang(p, lang))],
+    () => [...cmsPostsToNews(cms, lang), ...wpNewsIndex.filter((p) => isPostMatchingLang(p, lang))],
     [lang, cms]
   );
 

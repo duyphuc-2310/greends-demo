@@ -11,7 +11,7 @@ export default function NewsDetailPage({ lang }) {
   const [loading, setLoading] = useState(true);
 
   const cms = useCms();
-  const cmsPost = cmsPostsToNews(cms).find((p) => p.slug === slug);
+  const cmsPost = cmsPostsToNews(cms, lang).find((p) => p.slug === slug);
   const meta = wpNewsIndex.find((p) => p.slug === slug);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export default function NewsDetailPage({ lang }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, lang, meta?.lang, cmsPost?.id]);
+  }, [slug, lang, meta?.lang, cmsPost?.id, cmsPost?.title]);
 
   if (loading) {
     return (

@@ -23,6 +23,7 @@ import {
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import ScrollReveal from '../components/ScrollReveal';
 import { PRODUCT_GROUPS, PRODUCTS } from '../data/products';
+import { useCms, getMergedProducts, cmsPostsToNews } from '../data/cmsStore';
 import { UI_TEXT, COMPANY_INFO } from '../data/translations';
 import wpNews from '../data/wpNews.json';
 import wpProductImages from '../data/wpProductImages.json';
@@ -208,10 +209,11 @@ const CLIENT_LOGOS = [
 
 export default function HomePage({ lang }) {
   const t = UI_TEXT[lang];
+  const cms = useCms();
   const [openFaq, setOpenFaq] = useState(0);
   const [heroSlide, setHeroSlide] = useState(0);
   const [activeStep, setActiveStep] = useState(1);
-  const newsList = (lang === 'vi' ? wpNews.vi : wpNews.en).slice(0, 3);
+  const newsList = [...cmsPostsToNews(cms, lang), ...(lang === 'vi' ? wpNews.vi : wpNews.en)].slice(0, 3);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -220,8 +222,9 @@ export default function HomePage({ lang }) {
     return () => clearInterval(timer);
   }, []);
 
+  const mergedProducts = getMergedProducts(PRODUCTS, cms);
   const flagshipProducts = ['archicad', 'enscape', 'zwcad', 'bimcloud', 'geo5', 'v-ray']
-    .map((s) => PRODUCTS.find((p) => p.slug === s))
+    .map((s) => mergedProducts.find((p) => p.slug === s))
     .filter(Boolean);
 
   return (

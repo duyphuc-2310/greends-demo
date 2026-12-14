@@ -51,8 +51,28 @@ export function applyProductOverride(product, cms) {
   const ov = cms?.productOverrides?.[product?.slug];
   if (!product || !ov) return product;
   const merged = { ...product };
-  ['version', 'videoId', 'taglineVi', 'taglineEn', 'summaryVi', 'summaryEn', 'trialUrl', 'heroImg', 'sortOrder', 'beforeImage', 'afterImage'].forEach((key) => {
+  [
+    'name',
+    'vendor',
+    'group',
+    'version',
+    'videoId',
+    'taglineVi',
+    'taglineEn',
+    'summaryVi',
+    'summaryEn',
+    'trialUrl',
+    'logo',
+    'heroImg',
+    'sortOrder',
+    'beforeImage',
+    'afterImage',
+  ].forEach((key) => {
     if (ov[key] !== undefined && ov[key] !== '') merged[key] = ov[key];
+  });
+  if (ov.hasBeforeAfter !== undefined) merged.hasBeforeAfter = !!ov.hasBeforeAfter;
+  ['platforms', 'licenseOptions', 'formats', 'benefitsVi', 'benefitsEn', 'featureTabsVi', 'featureTabsEn'].forEach((key) => {
+    if (Array.isArray(ov[key]) && ov[key].length > 0) merged[key] = ov[key];
   });
   if (Array.isArray(ov.gallery) && ov.gallery.length > 0) {
     merged.gallery = [...ov.gallery, ...(merged.gallery || [])];
@@ -85,26 +105,47 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-// Convert admin-created posts into the same shape as the WordPress news index
-export function cmsPostsToNews(cms) {
+function sanitizeRichHtml(raw) {
+  return String(raw || '')
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript:/gi, '');
+}
+
+// Convert admin-created posts into the same shape as the WordPress news index (bilingual VI / EN + Rich HTML)
+export function cmsPostsToNews(cms, lang = 'vi') {
+  const isEn = lang === 'en';
   return (cms?.customPosts || []).map((p) => {
-    const paragraphs = String(p.contentVi || '')
-      .split(/\n{2,}|\r?\n/)
-      .filter((line) => line.trim())
-      .map((line) => `<p>${escapeHtml(line)}</p>`)
-      .join('');
+    const title = (isEn ? p.titleEn : p.titleVi) || p.titleVi || p.titleEn || '';
+    const rawContent = String((isEn ? p.contentEn : p.contentVi) || p.contentVi || p.contentEn || '');
+    const isHtml = /<(p|h[1-6]|ul|ol|li|strong|em|b|i|a|img|br|div|blockquote)\b/i.test(rawContent);
+    const bodyHtml = isHtml
+      ? sanitizeRichHtml(rawContent)
+      : rawContent
+          .split(/\n{2,}|\r?\n/)
+          .filter((line) => line.trim())
+          .map((line) => `<p>${escapeHtml(line)}</p>`)
+          .join('');
     const extraImgs = (Array.isArray(p.gallery) ? p.gallery.slice(1) : [])
-      .map((src) => `<p><img src="${src}" alt="${escapeHtml(p.titleVi)}" /></p>`)
+      .filter((src) => src && !bodyHtml.includes(src))
+      .map((src) => `<p><img src="${src}" alt="${escapeHtml(title)}" /></p>`)
       .join('');
+    const plainExcerpt =
+      (isEn ? p.excerptEn : p.excerptVi) ||
+      p.excerptVi ||
+      p.excerptEn ||
+      rawContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
     return {
       id: p.id,
       slug: p.slug,
-      title: p.titleVi,
+      title,
       date: String(p.createdAt || '').slice(0, 10),
-      categories: [p.category || 'Tin tức'],
+      categories: [p.category || (isEn ? 'BIM News' : 'Tin tức BIM')],
       image: p.image || '/images/wp/archicad-hero.jpg',
-      excerpt: p.excerptVi || String(p.contentVi || '').slice(0, 160),
-      html: paragraphs + extraImgs,
+      excerpt: plainExcerpt,
+      html: bodyHtml + extraImgs,
+      externalUrl: p.externalUrl || '',
       fromCms: true,
     };
   });

@@ -1121,6 +1121,14 @@ const server = http.createServer(async (req, res) => {
       }
       leads[idx].updatedAt = new Date().toISOString();
       writeLeads(leads);
+      appendAuditLog(cms, {
+        actor: session.name || session.role,
+        role: session.role,
+        action: 'LEAD_APPROVE_EMAIL',
+        target: leads[idx].leadId,
+        detail: `Duyệt & gửi email xác nhận tới ${leads[idx].email}`,
+      });
+      writeCms(cms);
       return sendJson(res, 200, { ok: true, lead: leads[idx], message: `Đã duyệt và gửi email tới ${leads[idx].email}` });
     } catch (err) {
       return sendJson(res, 500, { ok: false, error: err.message });
@@ -1135,14 +1143,37 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'PATCH') {
       const body = await parseBody(req);
-      if (body.status !== undefined) leads[idx].status = String(body.status);
-      if (body.internalNote !== undefined) leads[idx].internalNote = String(body.internalNote);
+      const prevStatus = leads[idx].status || 'new';
+      const changes = [];
+      if (body.status !== undefined && String(body.status) !== prevStatus) {
+        leads[idx].status = String(body.status);
+        changes.push(`trạng thái ${prevStatus} → ${leads[idx].status}`);
+      }
+      if (body.internalNote !== undefined) {
+        leads[idx].internalNote = String(body.internalNote);
+        changes.push('ghi chú nội bộ');
+      }
       if (body.priority !== undefined) leads[idx].priority = Number(body.priority) || 0;
-      if (body.estimatedValue !== undefined) leads[idx].estimatedValue = Math.max(0, Number(body.estimatedValue) || 0);
-      if (body.assignedTo !== undefined) leads[idx].assignedTo = String(body.assignedTo || '').trim();
+      if (body.estimatedValue !== undefined) {
+        leads[idx].estimatedValue = Math.max(0, Number(body.estimatedValue) || 0);
+        changes.push(`giá trị ${leads[idx].estimatedValue.toLocaleString('vi-VN')} VNĐ`);
+      }
+      if (body.assignedTo !== undefined) {
+        leads[idx].assignedTo = String(body.assignedTo || '').trim();
+        changes.push(`phụ trách: ${leads[idx].assignedTo || 'Chưa gán'}`);
+      }
       if (body.lostReason !== undefined) leads[idx].lostReason = String(body.lostReason || '').trim();
       leads[idx].updatedAt = new Date().toISOString();
       writeLeads(leads);
+      const cmsLog = readCms();
+      appendAuditLog(cmsLog, {
+        actor: session.name || session.role,
+        role: session.role,
+        action: 'LEAD_UPDATE',
+        target: leads[idx].leadId,
+        detail: `Cập nhật hồ sơ ${leads[idx].fullName}${changes.length ? ' (' + changes.join(', ') + ')' : ''}`,
+      });
+      writeCms(cmsLog);
       return sendJson(res, 200, { ok: true, lead: leads[idx] });
     }
 
@@ -1236,6 +1267,13 @@ const server = http.createServer(async (req, res) => {
     const body = await parseBody(req);
     const cms = readCms();
     cms.promoBanner = { ...cms.promoBanner, ...body };
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'BANNER_UPDATE',
+      target: 'Top Banner',
+      detail: `Cập nhật Top Banner: ${String(cms.promoBanner.textVi || cms.promoBanner.textEn || '').slice(0, 60)}`,
+    });
     writeCms(cms);
     return sendJson(res, 200, { ok: true, promoBanner: cms.promoBanner });
   }
@@ -1326,6 +1364,13 @@ function extractYoutubeId(input) {
       createdAt: new Date().toISOString(),
     };
     cms.customProducts = [prod, ...(cms.customProducts || []).filter((p) => p.slug !== slug)];
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'PRODUCT_CREATE',
+      target: slug,
+      detail: `Thêm phần mềm mới: ${name}`,
+    });
     writeCms(cms);
     return sendJson(res, 201, { ok: true, product: prod });
   }
@@ -1334,6 +1379,13 @@ function extractYoutubeId(input) {
     const slug = decodeURIComponent(url.pathname.replace('/api/cms/products/', ''));
     const cms = readCms();
     cms.customProducts = (cms.customProducts || []).filter((p) => p.slug !== slug);
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'PRODUCT_DELETE',
+      target: slug,
+      detail: `Xóa phần mềm tùy chỉnh: ${slug}`,
+    });
     writeCms(cms);
     return sendJson(res, 200, { ok: true });
   }
@@ -1393,6 +1445,13 @@ function extractYoutubeId(input) {
     } else {
       cms.customPosts.unshift(post);
     }
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: existingIdx >= 0 ? 'POST_UPDATE' : 'POST_CREATE',
+      target: post.slug,
+      detail: `${existingIdx >= 0 ? 'Cập nhật' : 'Đăng'} bài viết: ${post.titleVi || post.titleEn}`,
+    });
     writeCms(cms);
     return sendJson(res, existingIdx >= 0 ? 200 : 201, { ok: true, post });
   }
@@ -1400,7 +1459,15 @@ function extractYoutubeId(input) {
   if (req.method === 'DELETE' && url.pathname.startsWith('/api/cms/posts/')) {
     const id = decodeURIComponent(url.pathname.replace('/api/cms/posts/', ''));
     const cms = readCms();
+    const removedPost = (cms.customPosts || []).find((p) => p.id === id);
     cms.customPosts = cms.customPosts.filter((p) => p.id !== id);
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'POST_DELETE',
+      target: removedPost?.slug || id,
+      detail: `Xóa bài viết: ${removedPost?.titleVi || id}`,
+    });
     writeCms(cms);
     return sendJson(res, 200, { ok: true });
   }
@@ -1662,7 +1729,7 @@ function extractYoutubeId(input) {
       return sendJson(res, 403, { ok: false, error: 'Chỉ Ban Giám đốc mới có quyền xem nhật ký bảo mật.' });
     }
     const cms = readCms();
-    return sendJson(res, 200, { ok: true, logs: (cms.auditLogs || []).slice(0, 15) });
+    return sendJson(res, 200, { ok: true, logs: (cms.auditLogs || []).slice(0, 50) });
   }
 
   return sendJson(res, 404, { ok: false, error: 'Not found' });
