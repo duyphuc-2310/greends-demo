@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, ExternalLink, MessageCircle, Share2, X } from 'lucide-react';
+import { Phone, Mail, MapPin, ExternalLink, MessageCircle } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
+import SupportChatWidget from './SupportChatWidget';
 
 const YoutubeIcon = ({ className }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -23,7 +24,6 @@ const LinkedinIcon = ({ className }) => (
 
 export default function Footer({ lang }) {
   const [nearFooter, setNearFooter] = useState(false);
-  const [socialExpanded, setSocialExpanded] = useState(false);
   const footerRef = useRef(null);
   const offices = lang === 'vi' ? COMPANY_INFO.officesVi : COMPANY_INFO.officesEn;
 
@@ -168,62 +168,8 @@ export default function Footer({ lang }) {
         })}
       </div>
 
-      {/* Bottom-Right Floating Contact Cluster: Compact Quick-Social Expandable + Bilingual Zalo OA */}
-      <div className="fixed right-3.5 bottom-3.5 sm:right-5 sm:bottom-5 z-50 flex flex-col items-end gap-2">
-        {socialExpanded && (
-          <div className="flex flex-col gap-1.5 bg-white/95 dark:bg-[#0B2015]/95 backdrop-blur-xl p-1.5 rounded-2xl shadow-xl border border-slate-200 dark:border-emerald-500/30">
-            {socials.filter((s) => s.name !== 'Zalo').map((s) => {
-              const Icon = s.icon;
-              return (
-                <a
-                  key={s.name}
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={s.name}
-                  aria-label={s.name}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors ${s.hoverClass}`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{s.name}</span>
-                </a>
-              );
-            })}
-            <a
-              href={`tel:${COMPANY_INFO.hotlineRaw}`}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-[#14532D] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 transition-colors"
-            >
-              <Phone className="w-4 h-4 shrink-0" />
-              <span>{COMPANY_INFO.hotline}</span>
-            </a>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSocialExpanded((v) => !v)}
-            aria-label={lang === 'vi' ? 'Kênh liên hệ nhanh' : 'Quick social links'}
-            title={lang === 'vi' ? 'Kênh liên hệ nhanh' : 'Quick social links'}
-            className="2xl:hidden w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/95 dark:bg-[#0B2015]/95 text-slate-700 dark:text-emerald-300 border border-slate-200 dark:border-emerald-500/30 shadow-lg flex items-center justify-center hover:border-[#16A34A] transition-all cursor-pointer"
-          >
-            {socialExpanded ? <X className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-          </button>
-
-          <a
-            href={COMPANY_INFO.zaloUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[#0068FF] text-white font-bold text-xs sm:text-sm shadow-xl shadow-blue-600/35 hover:scale-105 transition-transform"
-          >
-            <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="sm:hidden">Zalo</span>
-            <span className="hidden sm:inline">
-              {lang === 'vi' ? 'Chat Zalo OA' : 'Zalo OA Support'}
-            </span>
-          </a>
-        </div>
-      </div>
+      {/* Bottom-Right GreenDS Smart Support Chat Widget + Zalo OA Launcher */}
+      <SupportChatWidget lang={lang} />
     </>
   );
 }
