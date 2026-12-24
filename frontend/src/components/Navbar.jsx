@@ -25,19 +25,17 @@ const PRODUCT_COLUMNS = [
       { slug: 'archicad', tagVi: 'Chủ lực', tagEn: 'Flagship' },
       { slug: 'bimcloud' },
       { slug: 'bimx' },
-      { slug: 'eptar' },
     ],
   },
   {
-    id: 'chaos-render',
-    titleVi: 'CHAOS & RENDER',
-    titleEn: 'CHAOS & RENDER',
+    id: 'chaos',
+    titleVi: 'CHAOS',
+    titleEn: 'CHAOS',
     items: [
       { slug: 'enscape', tagVi: 'Phổ biến', tagEn: 'Popular' },
       { slug: 'v-ray' },
       { slug: 'corona' },
       { slug: 'veras', tagVi: 'Mới', tagEn: 'New' },
-      { slug: 'd5-render' },
     ],
   },
   {
@@ -51,13 +49,15 @@ const PRODUCT_COLUMNS = [
     ],
   },
   {
-    id: 'cad-specialized',
-    titleVi: 'CAD & CHUYÊN DỤNG',
-    titleEn: 'CAD & SPECIALIZED',
+    id: 'cad-others',
+    titleVi: 'CAD & KHÁC',
+    titleEn: 'CAD & OTHERS',
     items: [
       { slug: 'zwcad' },
       { slug: 'geo5' },
       { slug: 'catenda' },
+      { slug: 'd5-render' },
+      { slug: 'eptar' },
     ],
   },
 ];
