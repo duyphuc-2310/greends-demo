@@ -66,6 +66,7 @@ const GALLERY_ITEMS = [
 export default function AboutPage({ lang }) {
   const offices = lang === 'vi' ? COMPANY_INFO.officesVi : COMPANY_INFO.officesEn;
   const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [certPreview, setCertPreview] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
 
   const pillars =
@@ -377,18 +378,25 @@ export default function AboutPage({ lang }) {
                 ? 'Năm 2018, GreenDS vinh dự nhận danh hiệu Best Seller khu vực Châu Á do hãng GRAPHISOFT trao tặng. Đài Truyền hình TP.HCM (HTV9) cũng đã thực hiện phóng sự ghi nhận hoạt động chuyển giao công nghệ BIM & Archicad của GreenDS tại Việt Nam.'
                 : 'In 2018, GreenDS received the GRAPHISOFT Asia Best Seller Award, and HTV9 Television broadcast a feature highlighting GreenDS’s BIM & Archicad technology transfer in Vietnam.'}
             </p>
-            <div className="flex items-center gap-4 pt-2">
-              <img
-                src="/images/wp/home/trophy-2018.jpg"
-                alt="Cúp vinh danh Graphisoft Best Seller 2018"
-                className="w-24 h-24 rounded-xl object-cover shadow-md"
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
+              <button
+                type="button"
+                onClick={() => setCertPreview(true)}
+                title={lang === 'vi' ? 'Bấm để phóng to chứng nhận' : 'Click to zoom certificate'}
+                className="group relative w-40 sm:w-44 aspect-[4/3] rounded-xl overflow-hidden bg-white logo-surface border border-slate-200 shadow-sm p-1 shrink-0 cursor-pointer hover:border-emerald-400 hover:shadow-md transition-all"
+              >
+                <img
+                  src="/images/wp/home/trophy-2018.jpg"
+                  alt="Chứng nhận GRAPHISOFT APPC2018 Deal of the Year Award - GreenDS"
+                  className="w-full h-full object-contain rounded-lg group-hover:scale-[1.03] transition-transform duration-300"
+                />
+              </button>
               <div className="text-xs sm:text-sm text-slate-700 space-y-1">
-                <div className="font-bold text-[#14532D]">GRAPHISOFT Asia Best Seller 2018</div>
-                <div className="text-slate-500">
+                <div className="font-bold text-[#14532D] dark:text-emerald-400">GRAPHISOFT APPC 2018 · Deal of the Year</div>
+                <div className="text-slate-500 dark:text-slate-300 leading-relaxed">
                   {lang === 'vi'
-                    ? 'Cam kết đồng hành lâu dài cùng cộng đồng Kiến trúc & Xây dựng Việt Nam.'
-                    : 'Long-term commitment to Vietnam’s AEC community.'}
+                    ? 'Chứng nhận danh hiệu khu vực Châu Á từ hãng GRAPHISOFT — khẳng định năng lực chuyển giao BIM hàng đầu Việt Nam.'
+                    : 'Asia region recognition certificate from GRAPHISOFT — affirming GreenDS’s leading BIM delivery in Vietnam.'}
                 </div>
               </div>
             </div>
@@ -562,6 +570,32 @@ export default function AboutPage({ lang }) {
           </div>
         </div>
       </section>
+
+      {/* CERTIFICATE ZOOM LIGHTBOX */}
+      {certPreview && (
+        <div
+          onClick={() => setCertPreview(false)}
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setCertPreview(false)}
+            aria-label="Đóng"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src="/images/wp/home/trophy-2018.jpg"
+            alt="Chứng nhận GRAPHISOFT APPC2018 Deal of the Year Award - GreenDS"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-4xl max-h-[82vh] w-auto rounded-2xl shadow-2xl object-contain bg-white p-2"
+          />
+          <div className="mt-4 text-white text-sm font-medium text-center">
+            GRAPHISOFT APPC 2018 — Deal of the Year Award · Green Dragon Solution (GreenDS)
+          </div>
+        </div>
+      )}
 
       {/* GALLERY LIGHTBOX */}
       {lightboxIdx !== null && (
