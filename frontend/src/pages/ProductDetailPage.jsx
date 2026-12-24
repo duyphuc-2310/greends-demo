@@ -641,14 +641,6 @@ export default function ProductDetailPage({ lang }) {
                     <span className="font-bold text-slate-900 dark:text-white">{product.vendor}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-2 sm:gap-6 px-6 py-3.5 items-center even:bg-slate-50/60 dark:even:bg-emerald-950/25">
-                    <span className="font-semibold text-slate-500 dark:text-slate-400">{lang === 'vi' ? 'Phiên bản' : 'Version'}</span>
-                    <div>
-                      <span className="inline-flex px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#14532D] dark:text-emerald-300 font-mono font-bold text-xs">
-                        {product.version || 'Latest'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-2 sm:gap-6 px-6 py-3.5 items-center even:bg-slate-50/60 dark:even:bg-emerald-950/25">
                     <span className="font-semibold text-slate-500 dark:text-slate-400">{lang === 'vi' ? 'Hệ điều hành' : 'OS & Devices'}</span>
                     <div className="flex flex-wrap gap-1.5">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-emerald-950/70 border border-slate-200 dark:border-emerald-500/25 text-xs font-bold text-slate-800 dark:text-slate-100">
