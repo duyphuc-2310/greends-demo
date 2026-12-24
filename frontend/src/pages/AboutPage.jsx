@@ -24,7 +24,7 @@ const TEAM_PHOTOS = [
     src: '/images/team/greends-team-ignite.jpg',
     captionVi: 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam',
     captionEn: 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam',
-    pos: 'object-top',
+    pos: 'object-[center_62%]',
   },
   {
     src: '/images/team/greends-team-workshop-2026.jpg',
@@ -412,17 +412,17 @@ export default function AboutPage({ lang }) {
             </Link>
           </div>
 
-          {/* Balanced 3-Photo Editorial Grid (1 Large Left + 2 Stacked Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Balanced 3-Photo Grid: Full-width Featured Team Photo (zero side crop) + 2 Side-by-Side Below */}
+          <div className="space-y-5">
             <button
               type="button"
               onClick={() => setTeamLightboxIdx(0)}
-              className="lg:col-span-7 group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[4/3] lg:aspect-auto lg:min-h-[440px]"
+              className="w-full group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[3/2] sm:aspect-[16/10]"
             >
               <img
                 src={TEAM_PHOTOS[0].src}
                 alt={lang === 'vi' ? TEAM_PHOTOS[0].captionVi : TEAM_PHOTOS[0].captionEn}
-                className={`w-full h-full object-cover ${TEAM_PHOTOS[0].pos} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
+                className={`w-full h-full object-cover ${TEAM_PHOTOS[0].pos} group-hover:scale-[1.02] transition-transform duration-700 ease-out`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
               <div className="absolute bottom-4 left-5 right-5 text-white space-y-1">
@@ -435,18 +435,18 @@ export default function AboutPage({ lang }) {
               </div>
             </button>
 
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {TEAM_PHOTOS.slice(1).map((photo, idx) => (
                 <button
                   type="button"
                   key={photo.src}
                   onClick={() => setTeamLightboxIdx(idx + 1)}
-                  className="group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[16/10]"
+                  className="group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[3/2]"
                 >
                   <img
                     src={photo.src}
                     alt={lang === 'vi' ? photo.captionVi : photo.captionEn}
-                    className={`w-full h-full object-cover ${photo.pos} group-hover:scale-[1.04] transition-transform duration-700 ease-out`}
+                    className={`w-full h-full object-cover ${photo.pos} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
                   <div className="absolute bottom-3.5 left-4 right-4 text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-2 drop-shadow-sm">
