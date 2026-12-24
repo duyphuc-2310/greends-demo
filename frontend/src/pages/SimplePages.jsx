@@ -175,7 +175,27 @@ function isPostMatchingLang(p, lang) {
 }
 
 function normalizeCatLabel(c) {
-  return c === 'Đào Tạo' ? 'Đào tạo' : c;
+  const s = String(c || '').trim();
+  if (/^đào tạo$/i.test(s)) return 'Đào tạo';
+  if (/^solibri model checker$/i.test(s)) return 'Solibri';
+  if (/^archicad$/i.test(s)) return 'Archicad';
+  if (/^tin tức$/i.test(s)) return 'Tin tức';
+  return s;
+}
+
+function formatDateVN(dateStr) {
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(dateStr || '');
+}
+
+function handleNewsImageFallback(e, post) {
+  e.currentTarget.onerror = null;
+  const txt = `${post.title} ${(post.categories || []).join(' ')}`.toUpperCase();
+  if (txt.includes('GEO5')) e.currentTarget.src = '/images/wp/news_7659.jpg';
+  else if (txt.includes('ZWCAD')) e.currentTarget.src = '/images/products/zwcad-card.jpg';
+  else if (txt.includes('SOLIBRI')) e.currentTarget.src = '/images/wp/revslides/solibri.png';
+  else if (txt.includes('SEMINAR') || txt.includes('WEBINAR')) e.currentTarget.src = '/images/wp/news_7679.png';
+  else e.currentTarget.src = '/images/wp/news_7667.jpg';
 }
 
 export function NewsPage({ lang }) {
@@ -197,6 +217,7 @@ export function NewsPage({ lang }) {
     for (const p of langPosts) {
       for (const rawC of p.categories || []) {
         const c = normalizeCatLabel(rawC);
+        if (!c) continue;
         counts[c] = (counts[c] || 0) + 1;
       }
     }
@@ -226,20 +247,26 @@ export function NewsPage({ lang }) {
     return [...list].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }, [langPosts, query, selectedCat, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPosts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const featuredPost = page === 1 && filtered.length > 0 ? filtered[0] : null;
+  const remainingAfterFeatured = filtered.length > 0 ? filtered.slice(1) : [];
+  const totalPages = Math.max(1, Math.ceil(remainingAfterFeatured.length / PAGE_SIZE));
+  const currentPosts =
+    page === 1
+      ? remainingAfterFeatured.slice(0, PAGE_SIZE)
+      : remainingAfterFeatured.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const sortOptions = [
-    { id: 'newest', labelVi: 'Mới nhất', labelEn: 'Newest', icon: Clock },
-    { id: 'oldest', labelVi: 'Cũ nhất', labelEn: 'Oldest', icon: Calendar },
-    { id: 'az', labelVi: 'A – Z', labelEn: 'A – Z', icon: ArrowUpDown },
-  ];
+  const rangeStart = filtered.length === 0 ? 0 : page === 1 ? 1 : (page - 1) * PAGE_SIZE + 2;
+  const rangeEnd =
+    filtered.length === 0
+      ? 0
+      : page === 1
+      ? Math.min(1 + currentPosts.length, filtered.length)
+      : Math.min(1 + page * PAGE_SIZE, filtered.length);
 
   return (
-    <div className="bg-white min-h-[75vh] pb-16">
-      {/* 1. VIETCAD-STYLE SUBTLE WAVE HERO BANNER */}
-      <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-r from-[#FAF9F6] via-[#ECFDF5]/60 to-[#FAF9F6] py-12 sm:py-16">
-        {/* Decorative subtle wave SVG */}
+    <div className="bg-white dark:bg-[#06130D] min-h-[75vh] pb-16">
+      {/* 1. SUBTLE WAVE HERO BANNER */}
+      <section className="relative overflow-hidden border-b border-slate-200/70 dark:border-emerald-500/20 bg-gradient-to-r from-[#FAF9F6] via-[#ECFDF5]/60 to-[#FAF9F6] dark:from-[#071A10] dark:via-[#0B2316] dark:to-[#071A10] py-12 sm:py-16">
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 220"
@@ -261,15 +288,15 @@ export function NewsPage({ lang }) {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3">
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               <Link to="/" className="hover:text-[#16A34A]">{lang === 'vi' ? 'Trang chủ' : 'Home'}</Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="font-semibold text-slate-800">{lang === 'vi' ? 'Tin tức & Tech Blog' : 'News & Tech Blog'}</span>
+              <span className="font-semibold text-slate-800 dark:text-slate-200">{lang === 'vi' ? 'Tin tức & Tech Blog' : 'News & Tech Blog'}</span>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               {lang === 'vi' ? 'Tech Blog & Sự kiện' : 'Tech Blog & Events'}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 max-w-2xl">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
               {lang === 'vi'
                 ? `Cập nhật thông tin mới nhất về sản phẩm BIM, công nghệ thiết kế, sự kiện và ưu đãi từ GreenDS (${langPosts.length} bài viết).`
                 : `Latest updates on BIM software, technology insights, events, and offers from GreenDS (${langPosts.length} articles).`}
@@ -287,241 +314,262 @@ export function NewsPage({ lang }) {
         </div>
       </section>
 
-      {/* 2. VIETCAD 2-COLUMN LAYOUT: LEFT SORT/SEARCH SIDEBAR + RIGHT CATEGORY PILLS & 3-COL GRID */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Sidebar (3 cols): Search + Sort Card */}
-          <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24">
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-5">
-              {/* Search */}
-              <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-                  {lang === 'vi' ? 'Tìm kiếm' : 'Search'}
-                </label>
-                <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setPage(1);
-                    }}
-                    placeholder={lang === 'vi' ? 'Archicad, ZWCAD, GEO5...' : 'Search articles...'}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#16A34A]"
-                  />
-                </div>
-              </div>
-
-              {/* Sort Options (VietCAD Style) */}
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <div className="text-sm font-bold text-slate-900 mb-2">
-                  {lang === 'vi' ? 'Sắp xếp' : 'Sort by'}
-                </div>
-                <div className="space-y-1">
-                  {sortOptions.map((opt) => {
-                    const Icon = opt.icon;
-                    const active = sortBy === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        onClick={() => {
-                          setSortBy(opt.id);
-                          setPage(1);
-                        }}
-                        className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition cursor-pointer ${
-                          active
-                            ? 'bg-emerald-50 dark:bg-emerald-500/20 text-[#14532D] dark:text-emerald-300 font-bold'
-                            : 'text-slate-700 dark:text-slate-300 hover:bg-emerald-50/70 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300'
-                        }`}
-                      >
-                        <span
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                            active ? 'border-[#16A34A] bg-[#16A34A]' : 'border-slate-300'
-                          }`}
-                        >
-                          {active && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                        </span>
-                        <Icon className="w-3.5 h-3.5 opacity-70" />
-                        <span>{lang === 'vi' ? opt.labelVi : opt.labelEn}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          {/* Right Main Area (9 cols): Category Pills + 3-Col Article Grid */}
-          <div className="lg:col-span-9 space-y-7">
-            {/* Category Pill Bar */}
-            <div className="flex flex-wrap items-center gap-2">
+      {/* 2. FULL-WIDTH HORIZONTAL TOOLBAR + FEATURED POST + 3-COLUMN GRID */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+        {/* Horizontal Filter, Search & Sort Toolbar */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-emerald-500/20">
+          {/* Category Pills */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => {
+                setSelectedCat('all');
+                setPage(1);
+              }}
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+                selectedCat === 'all'
+                  ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-200 hover:border-[#16A34A]'
+              }`}
+            >
+              {lang === 'vi' ? 'Tất cả' : 'All'}
+            </button>
+            {categories.map(([cat]) => (
               <button
+                key={cat}
                 onClick={() => {
-                  setSelectedCat('all');
+                  setSelectedCat(cat);
                   setPage(1);
                 }}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
-                  selectedCat === 'all'
+                  selectedCat === cat
                     ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-[#16A34A]'
+                    : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-200 hover:border-[#16A34A]'
                 }`}
               >
-                {lang === 'vi' ? 'Tất cả' : 'All'}
+                {cat}
               </button>
-              {categories.map(([cat]) => (
-                <button
-                  key={cat}
-                  onClick={() => {
-                    setSelectedCat(cat);
-                    setPage(1);
-                  }}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
-                    selectedCat === cat
-                      ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-[#16A34A]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            ))}
+          </div>
+
+          {/* Search Input + Sort Dropdown */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={lang === 'vi' ? 'Tìm Archicad, ZWCAD, GEO5...' : 'Search articles...'}
+                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-white dark:bg-[#0D2116] text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-[#16A34A]"
+              />
             </div>
 
-            {/* Result Summary */}
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
-              <span>
-                {filtered.length > 0
-                  ? lang === 'vi'
-                    ? `Hiển thị ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filtered.length)} / ${filtered.length} bài viết`
-                    : `Showing ${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, filtered.length)} of ${filtered.length} articles`
-                  : lang === 'vi'
-                  ? '0 bài viết'
-                  : '0 articles'}
-              </span>
+            <div className="relative flex items-center">
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
+              <select
+                aria-label={lang === 'vi' ? 'Sắp xếp bài viết' : 'Sort articles'}
+                value={sortBy}
+                onChange={(e) => {
+                  setSortBy(e.target.value);
+                  setPage(1);
+                }}
+                className="w-full sm:w-auto pl-8 pr-8 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-white dark:bg-[#0D2116] text-sm font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-[#16A34A] cursor-pointer"
+              >
+                <option value="newest">{lang === 'vi' ? 'Mới nhất' : 'Newest'}</option>
+                <option value="oldest">{lang === 'vi' ? 'Cũ nhất' : 'Oldest'}</option>
+                <option value="az">A – Z</option>
+              </select>
             </div>
-
-            {/* 3-Column Articles Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {currentPosts.map((post) => {
-                const badgeText =
-                  selectedCat !== 'all'
-                    ? selectedCat
-                    : normalizeCatLabel(post.categories?.[0] || 'Tech Blog');
-                return (
-                <Link
-                  key={post.id}
-                  to={`/tin-tuc/${post.slug}`}
-                  className="group bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#16A34A] shadow-2xs hover:shadow-lg transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-emerald-950/20 dark:bg-emerald-950/60">
-                      <div className="absolute inset-0 animate-pulse bg-emerald-950/20 dark:bg-emerald-950/60" />
-                      <img
-                        src={post.image || '/images/wp/news_7667.jpg'}
-                        alt={cleanPostTitle(post.title)}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          const txt = `${post.title} ${(post.categories || []).join(' ')}`.toUpperCase();
-                          if (txt.includes('GEO5')) e.currentTarget.src = '/images/wp/news_7659.jpg';
-                          else if (txt.includes('ZWCAD')) e.currentTarget.src = '/images/wp/revslides/zwcad.svg';
-                          else if (txt.includes('SOLIBRI')) e.currentTarget.src = '/images/wp/revslides/solibri.png';
-                          else if (txt.includes('SEMINAR') || txt.includes('WEBINAR')) e.currentTarget.src = '/images/wp/news_7679.png';
-                          else e.currentTarget.src = '/images/wp/news_7667.jpg';
-                        }}
-                        className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {/* Top-left Category Pill (Matched + Dark Translucent) */}
-                      <span className="relative-badge absolute top-3 left-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md text-emerald-300 border border-emerald-500/30 text-[11px] font-bold shadow-sm">
-                        <Tag className="w-3 h-3" />
-                        <span>{badgeText}</span>
-                      </span>
-                    </div>
-                    <div className="p-5 pb-3 space-y-2">
-                      <h2 className="font-display font-bold text-slate-900 text-base leading-snug line-clamp-2 group-hover:text-[#14532D] transition-colors">
-                        {cleanPostTitle(post.title)}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
-                        {cleanPostExcerpt(post.excerpt)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-5 pb-4 pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" /> {post.date}
-                    </span>
-                    <span className="font-bold text-[#16A34A] inline-flex items-center gap-1">
-                      {lang === 'vi' ? 'Đọc tiếp' : 'Read more'} <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              );
-              })}
-            </div>
-
-            {currentPosts.length === 0 && (
-              <div className="text-center py-12 text-slate-500 text-sm">
-                {lang === 'vi' ? 'Không tìm thấy bài viết phù hợp.' : 'No matching articles found.'}
-              </div>
-            )}
-
-            {/* Numbered Pagination */}
-            {totalPages > 1 && (() => {
-              const pageNums = [];
-              for (let i = 1; i <= totalPages; i++) {
-                if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) {
-                  pageNums.push(i);
-                } else if (pageNums[pageNums.length - 1] !== '...') {
-                  pageNums.push('...');
-                }
-              }
-              return (
-                <div className="pt-4 flex flex-wrap items-center justify-center gap-1.5">
-                  <button
-                    disabled={page <= 1}
-                    onClick={() => {
-                      setPage((p) => p - 1);
-                      window.scrollTo(0, 0);
-                    }}
-                    className="px-3.5 py-2 rounded-full bg-white dark:bg-[#0D2116] border border-slate-200 dark:border-emerald-500/25 hover:border-[#16A34A] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer"
-                  >
-                    ← {lang === 'vi' ? 'Trước' : 'Prev'}
-                  </button>
-                  {pageNums.map((num, idx) =>
-                    num === '...' ? (
-                      <span key={`dots-${idx}`} className="px-2 text-xs text-slate-400">...</span>
-                    ) : (
-                      <button
-                        key={num}
-                        onClick={() => {
-                          setPage(num);
-                          window.scrollTo(0, 0);
-                        }}
-                        className={`w-9 h-9 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
-                          page === num
-                            ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
-                            : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-300 hover:border-[#16A34A]'
-                        }`}
-                      >
-                        {num}
-                      </button>
-                    )
-                  )}
-                  <button
-                    disabled={page >= totalPages}
-                    onClick={() => {
-                      setPage((p) => p + 1);
-                      window.scrollTo(0, 0);
-                    }}
-                    className="px-3.5 py-2 rounded-full bg-white dark:bg-[#0D2116] border border-slate-200 dark:border-emerald-500/25 hover:border-[#16A34A] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer"
-                  >
-                    {lang === 'vi' ? 'Sau' : 'Next'} →
-                  </button>
-                </div>
-              );
-            })()}
           </div>
         </div>
+
+        {/* Result Count */}
+        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 -mt-3">
+          <span>
+            {filtered.length > 0
+              ? lang === 'vi'
+                ? `Hiển thị ${rangeStart}–${rangeEnd} / ${filtered.length} bài viết`
+                : `Showing ${rangeStart}–${rangeEnd} of ${filtered.length} articles`
+              : lang === 'vi'
+              ? '0 bài viết'
+              : '0 articles'}
+          </span>
+        </div>
+
+        {/* FEATURED POST CARD (Horizontal 2-Column: Image Left 55%, Content Right 45%) */}
+        {featuredPost && (() => {
+          const featBadge =
+            selectedCat !== 'all'
+              ? selectedCat
+              : normalizeCatLabel(featuredPost.categories?.[0] || 'Tin tức');
+          return (
+            <Link
+              to={`/tin-tuc/${featuredPost.slug}`}
+              className="group block bg-white dark:bg-[#0B2015] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-emerald-500/25 hover:border-[#16A34A] shadow-sm hover:shadow-xl transition-all"
+            >
+              <div className="flex flex-col lg:flex-row">
+                {/* Left 55%: Clean Unobstructed Image */}
+                <div className="lg:w-[55%] aspect-[16/10] lg:aspect-auto lg:min-h-[340px] relative overflow-hidden bg-slate-100 dark:bg-emerald-950/60 shrink-0">
+                  <img
+                    src={featuredPost.image || '/images/wp/news_7667.jpg'}
+                    alt={cleanPostTitle(featuredPost.title)}
+                    onError={(e) => handleNewsImageFallback(e, featuredPost)}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                </div>
+
+                {/* Right 45%: Meta, Title, Excerpt & CTA */}
+                <div className="lg:w-[45%] p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-5">
+                  <div className="space-y-3.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#14532D] text-white text-[11px] font-bold">
+                        {lang === 'vi' ? 'Nổi bật' : 'Featured'}
+                      </span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                        {featBadge}
+                      </span>
+                    </div>
+
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight group-hover:text-[#14532D] dark:group-hover:text-[#4ADE80] transition-colors">
+                      {cleanPostTitle(featuredPost.title)}
+                    </h2>
+
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                      {cleanPostExcerpt(featuredPost.excerpt)}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-100 dark:border-emerald-500/15 flex items-center justify-between text-xs sm:text-sm">
+                    <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-mono">
+                      <Calendar className="w-4 h-4" />
+                      {formatDateVN(featuredPost.date)}
+                    </span>
+                    <span className="font-bold text-[#16A34A] dark:text-[#4ADE80] inline-flex items-center gap-1.5 group-hover:translate-x-0.5 transition-transform">
+                      {lang === 'vi' ? 'Đọc bài viết' : 'Read article'} <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          );
+        })()}
+
+        {/* FULL-WIDTH 3-COLUMN ARTICLES GRID */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {currentPosts.map((post) => {
+            const badgeText =
+              selectedCat !== 'all'
+                ? selectedCat
+                : normalizeCatLabel(post.categories?.[0] || 'Tin tức');
+            return (
+              <Link
+                key={post.id}
+                to={`/tin-tuc/${post.slug}`}
+                className="group bg-white dark:bg-[#0B2015] rounded-2xl overflow-hidden border border-slate-200/80 dark:border-emerald-500/20 hover:border-[#16A34A] shadow-2xs hover:shadow-lg transition-all flex flex-col justify-between"
+              >
+                <div>
+                  {/* Clean Unobstructed Thumbnail (No overlaid badge) */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 dark:bg-emerald-950/60">
+                    <img
+                      src={post.image || '/images/wp/news_7667.jpg'}
+                      alt={cleanPostTitle(post.title)}
+                      loading="lazy"
+                      onError={(e) => handleNewsImageFallback(e, post)}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="p-5 pb-3 space-y-2.5">
+                    {/* Category Pill neatly placed above title */}
+                    <div>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                        {badgeText}
+                      </span>
+                    </div>
+                    <h2 className="font-display font-bold text-slate-900 dark:text-white text-base leading-snug line-clamp-2 group-hover:text-[#14532D] dark:group-hover:text-[#4ADE80] transition-colors">
+                      {cleanPostTitle(post.title)}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                      {cleanPostExcerpt(post.excerpt)}
+                    </p>
+                  </div>
+                </div>
+                <div className="px-5 pb-4 pt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-emerald-500/15">
+                  <span className="flex items-center gap-1.5 font-mono">
+                    <Calendar className="w-3.5 h-3.5" /> {formatDateVN(post.date)}
+                  </span>
+                  <span className="font-bold text-[#16A34A] dark:text-[#4ADE80] inline-flex items-center gap-1">
+                    {lang === 'vi' ? 'Đọc tiếp' : 'Read more'} <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+
+        {filtered.length === 0 && (
+          <div className="text-center py-12 text-slate-500 text-sm">
+            {lang === 'vi' ? 'Không tìm thấy bài viết phù hợp.' : 'No matching articles found.'}
+          </div>
+        )}
+
+        {/* Numbered Pagination */}
+        {totalPages > 1 && (() => {
+          const pageNums = [];
+          for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) {
+              pageNums.push(i);
+            } else if (pageNums[pageNums.length - 1] !== '...') {
+              pageNums.push('...');
+            }
+          }
+          return (
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-1.5">
+              <button
+                disabled={page <= 1}
+                onClick={() => {
+                  setPage((p) => p - 1);
+                  window.scrollTo(0, 0);
+                }}
+                className="px-3.5 py-2 rounded-full bg-white dark:bg-[#0D2116] border border-slate-200 dark:border-emerald-500/25 hover:border-[#16A34A] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer"
+              >
+                ← {lang === 'vi' ? 'Trước' : 'Prev'}
+              </button>
+              {pageNums.map((num, idx) =>
+                num === '...' ? (
+                  <span key={`dots-${idx}`} className="px-2 text-xs text-slate-400">...</span>
+                ) : (
+                  <button
+                    key={num}
+                    onClick={() => {
+                      setPage(num);
+                      window.scrollTo(0, 0);
+                    }}
+                    className={`w-9 h-9 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+                      page === num
+                        ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
+                        : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-300 hover:border-[#16A34A]'
+                    }`}
+                  >
+                    {num}
+                  </button>
+                )
+              )}
+              <button
+                disabled={page >= totalPages}
+                onClick={() => {
+                  setPage((p) => p + 1);
+                  window.scrollTo(0, 0);
+                }}
+                className="px-3.5 py-2 rounded-full bg-white dark:bg-[#0D2116] border border-slate-200 dark:border-emerald-500/25 hover:border-[#16A34A] text-xs sm:text-sm font-bold disabled:opacity-40 cursor-pointer"
+              >
+                {lang === 'vi' ? 'Sau' : 'Next'} →
+              </button>
+            </div>
+          );
+        })()}
       </section>
     </div>
   );

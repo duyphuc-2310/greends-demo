@@ -93,8 +93,8 @@ export default function NewsDetailPage({ lang }) {
               <Tag className="w-3 h-3" /> {c}
             </span>
           ))}
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5" /> {article.date}
+          <span className="inline-flex items-center gap-1 font-mono">
+            <Calendar className="w-3.5 h-3.5" /> {String(article.date || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1')}
           </span>
         </div>
 

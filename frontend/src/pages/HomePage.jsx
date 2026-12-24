@@ -754,7 +754,7 @@ export default function HomePage({ lang }) {
                     <div className="p-5 pb-4">
                       <div className="flex items-center justify-between text-xs text-slate-500 mb-2.5">
                         <span className="font-semibold text-[#16A34A]">{post.categories[0] || 'GreenDS'}</span>
-                        <span className="flex items-center gap-1"><Calendar className="w-3.5 h-3.5" /> {post.date}</span>
+                        <span className="flex items-center gap-1 font-mono"><Calendar className="w-3.5 h-3.5" /> {String(post.date || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1')}</span>
                       </div>
                       <h3 className="font-display font-bold text-slate-900 text-base leading-snug mb-2 line-clamp-2">
                         {cleanHomeTitle(post.title)}
