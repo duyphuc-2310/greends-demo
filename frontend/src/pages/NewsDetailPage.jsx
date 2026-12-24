@@ -1,14 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, Tag } from 'lucide-react';
 import wpNewsIndex from '../data/wpNewsIndex.json';
 import { useCms, cmsPostsToNews } from '../data/cmsStore';
 import { formatNewsTitle } from '../utils/formatText';
 
+function sanitizeArticleHtml(rawHtml) {
+  if (!rawHtml) return '';
+  return String(rawHtml).replace(/<img\b[^>]*>/gi, (tag) => {
+    // 1. Replace WordPress / Facebook emoji <img> tags with native inline Unicode emoji
+    const isEmoji =
+      /\bclass\s*=\s*["'][^"']*\b(emoji|wp-smiley)\b[^"']*["']/i.test(tag) ||
+      /s\.w\.org\/images\/core\/emoji|images\/emoji\.php|twemoji/i.test(tag);
+    if (isEmoji) {
+      const altMatch = tag.match(/\balt\s*=\s*["']([^"']*)["']/i);
+      const glyph = altMatch ? altMatch[1].trim() : '';
+      return glyph ? `<span class="inline align-text-bottom text-[1.05em] leading-none mx-0.5">${glyph}</span>` : '';
+    }
+    // 2. Strip dead local/staging WordPress image URLs so broken icons don't render
+    if (/src\s*=\s*["']https?:\/\/(localhost|greends\.chiliweb\.org|doimau\.webthongminh\.info)\b/i.test(tag)) {
+      return '';
+    }
+    return tag;
+  });
+}
+
 export default function NewsDetailPage({ lang }) {
   const { slug } = useParams();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const contentRef = useRef(null);
 
   const cms = useCms();
   const cmsPost = cmsPostsToNews(cms, lang).find((p) => p.slug === slug);
@@ -106,6 +127,34 @@ export default function NewsDetailPage({ lang }) {
     };
   }, [article, meta?.image]);
 
+  const cleanHtml = useMemo(() => sanitizeArticleHtml(article?.html), [article?.html]);
+
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container) return undefined;
+    const imgs = container.querySelectorAll('img');
+    const cleanups = [];
+    imgs.forEach((img) => {
+      const attrW = parseInt(img.getAttribute('width') || '0', 10);
+      const attrH = parseInt(img.getAttribute('height') || '0', 10);
+      if ((attrW > 0 && attrW <= 32) || (attrH > 0 && attrH <= 32)) {
+        img.style.display = 'inline-block';
+        img.style.margin = '0 3px';
+        img.style.verticalAlign = 'middle';
+        img.style.borderRadius = '0';
+      }
+      const onError = () => {
+        img.style.display = 'none';
+      };
+      img.addEventListener('error', onError);
+      cleanups.push(() => img.removeEventListener('error', onError));
+      if (img.complete && img.naturalWidth === 0) {
+        img.style.display = 'none';
+      }
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, [cleanHtml]);
+
   if (loading) {
     return (
       <div className="py-20 text-center text-slate-500">
@@ -154,8 +203,9 @@ export default function NewsDetailPage({ lang }) {
         </h1>
 
         <div
-          className="text-slate-700 leading-relaxed space-y-4 [&_p]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#14532D] [&_h2]:mt-6 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#14532D] [&_h3]:mt-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-[#16A34A] [&_a]:underline [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full"
-          dangerouslySetInnerHTML={{ __html: article.html }}
+          ref={contentRef}
+          className="text-slate-700 leading-relaxed space-y-4 [&_p]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#14532D] [&_h2]:mt-6 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#14532D] [&_h3]:mt-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-[#16A34A] [&_a]:underline [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_img]:my-4 [&_img]:mx-auto [&_img.emoji]:!inline [&_img.emoji]:!w-5 [&_img.emoji]:!h-5 [&_img.emoji]:!my-0 [&_img.emoji]:!rounded-none [&_iframe]:max-w-full [&_iframe]:rounded-xl"
+          dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
 
         <div className="mt-12 p-6 rounded-2xl bg-green-50 border border-green-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
