@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Search, Layers, Puzzle, Check, Minus } from 'lucide-react';
 import { PRODUCTS as ALL_PRODUCTS, PRODUCT_GROUPS } from '../data/products';
@@ -129,24 +129,37 @@ const ADDONS_LIST = [
 export default function ProductsListPage({ lang }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const activeGroup = searchParams.get('group') || 'all';
+  const activeVendor = searchParams.get('vendor') || '';
   const [query, setQuery] = useState('');
   const [activeAnchor, setActiveAnchor] = useState('plans');
   const cms = useCms();
   // Merge custom products added in Admin, hide switched-off ones, and apply overrides
   const PRODUCTS = useMemo(() => getMergedProducts(ALL_PRODUCTS, cms), [cms]);
 
+  useEffect(() => {
+    if (activeVendor) {
+      setActiveAnchor('products');
+      setTimeout(() => {
+        const el = document.getElementById('products');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+  }, [activeVendor]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const vq = activeVendor.trim().toLowerCase();
     return PRODUCTS.filter((p) => {
       const matchGroup = activeGroup === 'all' || p.group === activeGroup;
+      const matchVendor = !vq || (p.vendor || '').toLowerCase().includes(vq) || (p.name || '').toLowerCase().includes(vq);
       const matchQ =
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.vendor.toLowerCase().includes(q) ||
         (p.summaryVi || '').toLowerCase().includes(q);
-      return matchGroup && matchQ;
+      return matchGroup && matchVendor && matchQ;
     });
-  }, [activeGroup, query, PRODUCTS]);
+  }, [activeGroup, activeVendor, query, PRODUCTS]);
 
   const scrollToSection = (id) => {
     setActiveAnchor(id);
@@ -360,12 +373,12 @@ export default function ProductsListPage({ lang }) {
           </div>
         </div>
 
-        {/* Group Filter Pills */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        {/* Group & Vendor Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2 mb-8">
           <button
             onClick={() => setSearchParams({})}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
-              activeGroup === 'all'
+              activeGroup === 'all' && !activeVendor
                 ? 'bg-[#14532D] text-white'
                 : 'bg-[#FAF9F6] text-slate-700 hover:bg-emerald-50'
             }`}
@@ -377,7 +390,7 @@ export default function ProductsListPage({ lang }) {
               key={g.id}
               onClick={() => setSearchParams({ group: g.id })}
               className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
-                activeGroup === g.id
+                activeGroup === g.id && !activeVendor
                   ? 'bg-[#14532D] text-white'
                   : 'bg-[#FAF9F6] text-slate-700 hover:bg-emerald-50'
               }`}
@@ -385,6 +398,15 @@ export default function ProductsListPage({ lang }) {
               {lang === 'vi' ? g.nameVi : g.nameEn}
             </button>
           ))}
+          {activeVendor && (
+            <button
+              onClick={() => setSearchParams({})}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-100 text-[#14532D] border border-emerald-300 text-xs font-extrabold cursor-pointer hover:bg-emerald-200 transition-colors"
+            >
+              <span>{lang === 'vi' ? `Hãng: ${activeVendor}` : `Vendor: ${activeVendor}`}</span>
+              <span>✕</span>
+            </button>
+          )}
         </div>
 
         {/* Clean Product Grid */}

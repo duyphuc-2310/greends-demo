@@ -5,183 +5,62 @@ import { PRODUCTS } from '../data/products';
 import { UI_TEXT } from '../data/translations';
 import { useCms, getMergedProducts } from '../data/cmsStore';
 
-const USECASE_COLUMNS = [
-  {
-    id: 'bim-design',
-    titleVi: 'BIM THIẾT KẾ',
-    titleEn: 'BIM DESIGN',
-    subtitleVi: 'Kiến trúc · Kết cấu · Cộng tác',
-    subtitleEn: 'Architecture · Structure · Teamwork',
-    slugs: ['archicad', 'allplan', 'bimcloud', 'bimx'],
-  },
-  {
-    id: 'render-ai',
-    titleVi: 'DIỄN HỌA 3D & AI',
-    titleEn: '3D RENDERING & AI',
-    subtitleVi: 'Render Real-time & Ray-tracing',
-    subtitleEn: 'Real-time & Photorealistic AI',
-    slugs: ['enscape', 'v-ray', 'corona', 'd5-render', 'veras'],
-  },
-  {
-    id: 'qaqc-cde',
-    titleVi: 'QA/QC & CDE',
-    titleEn: 'QA/QC & CDE',
-    subtitleVi: 'Kiểm định mô hình · Dữ liệu chung',
-    subtitleEn: 'Model Checking · OpenBIM CDE',
-    slugs: ['solibri', 'bluebeam', 'catenda'],
-  },
-  {
-    id: 'cad-tech',
-    titleVi: 'CAD & KỸ THUẬT',
-    titleEn: 'CAD & ENGINEERING',
-    subtitleVi: 'CAD 2D/3D · Địa kỹ thuật · Add-on',
-    subtitleEn: '2D/3D CAD · Geotech · Add-ons',
-    slugs: ['zwcad', 'geo5', 'eptar'],
-  },
+const VENDOR_DIRECTORY = [
+  { label: 'Graphisoft', to: '/san-pham?vendor=Graphisoft#products' },
+  { label: 'Chaos', to: '/san-pham?vendor=Chaos#products' },
+  { label: 'Nemetschek', to: '/san-pham?vendor=Nemetschek#products' },
+  { label: 'ZWSOFT', to: '/san-pham?vendor=ZWSOFT#products' },
+  { label: 'FINE (GEO5)', to: '/san-pham?vendor=Fine#products' },
+  { label: 'D5 Render', to: '/san-pham/d5-render' },
+  { label: 'Catenda', to: '/san-pham/catenda' },
+  { label: 'EPTAR', to: '/san-pham/eptar' },
 ];
 
-const SHORT_DESC = {
-  archicad: { vi: 'Thiết kế BIM Kiến trúc', en: 'Architectural BIM design' },
-  allplan: { vi: 'BIM Kết cấu & Hạ tầng', en: 'Structural & civil BIM' },
-  bimcloud: { vi: 'Cộng tác BIM thời gian thực', en: 'Real-time BIM collaboration' },
-  bimx: { vi: 'Trình diễn 3D & bản vẽ 2D', en: '3D & 2D presentation app' },
-  enscape: { vi: 'Render Real-time & VR', en: 'Real-time rendering & VR' },
-  'v-ray': { vi: 'Render chuẩn điện ảnh', en: 'Photorealistic ray-tracing' },
-  corona: { vi: 'Diễn họa Kiến trúc & Nội thất', en: 'ArchViz & interior render' },
-  'd5-render': { vi: 'Render Real-time tích hợp AI', en: 'Real-time AI rendering' },
-  veras: { vi: 'Tạo phương án diễn họa AI', en: 'AI design visualization' },
-  solibri: { vi: 'Kiểm tra xung đột & QA/QC', en: 'Clash detection & QA/QC' },
-  bluebeam: { vi: 'Đo bóc & duyệt bản vẽ PDF', en: 'PDF takeoff & review' },
-  catenda: { vi: 'Môi trường dữ liệu OpenBIM', en: 'OpenBIM CDE platform' },
-  zwcad: { vi: 'CAD 2D/3D chuẩn DWG', en: '2D/3D DWG-native CAD' },
-  geo5: { vi: 'Phân tích Địa kỹ thuật', en: 'Geotechnical engineering' },
-  eptar: { vi: 'Add-on Cốt thép & Địa hình', en: 'Rebar & terrain add-ons' },
-};
-
-// Uniform 24x24 square brand app-icons (eliminates mismatched photos and oversized/tiny wordmarks)
-function ProductMenuIcon({ slug, name }) {
-  const s = slug || '';
-  switch (s) {
-    case 'archicad':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#0086D1" />
-          <path d="M12 5.2L6.2 18.2h2.7l1.2-2.9h3.8l1.2 2.9h2.7L12 5.2zm-1 7.8l1-2.5 1 2.5h-2z" fill="#fff" />
-        </svg>
-      );
-    case 'allplan':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#00529B" />
-          <path d="M5.5 18L11 6h2l5.5 12h-2.6l-1.1-2.6H9.2L8.1 18H5.5zm4.6-4.8h3.8L12 8.7l-1.9 4.5z" fill="#fff" />
-        </svg>
-      );
-    case 'bimcloud':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#0D9488" />
-          <path d="M8.5 16.8h7.6a3.2 3.2 0 0 0 .5-6.36A4.7 4.7 0 0 0 7.5 9.6a3.5 3.5 0 0 0 1 7.2z" fill="#fff" />
-        </svg>
-      );
-    case 'bimx':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#F59E0B" />
-          <path d="M6.8 14.8c-1.4 0-2.5-1.1-2.5-2.8s1.1-2.8 2.5-2.8c1.9 0 3.3 2 5.2 2.8 1.9.8 3.3 2.8 5.2 2.8 1.4 0 2.5-1.1 2.5-2.8s-1.1-2.8-2.5-2.8c-1.9 0-3.3 2-5.2 2.8-1.9.8-3.3 2.8-5.2 2.8z" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" />
-        </svg>
-      );
-    case 'enscape':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#F26522" />
-          <path d="M12 4.8L18.2 8.4v7.2L12 19.2l-6.2-3.6V8.4L12 4.8z" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinejoin="round" />
-          <path d="M12 12l6.2-3.6M12 12v7.2M12 12L5.8 8.4" stroke="#fff" strokeWidth="1.7" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'v-ray':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#1D4ED8" />
-          <circle cx="12" cy="12" r="6.8" fill="none" stroke="#93C5FD" strokeWidth="1.5" />
-          <path d="M8.2 8.6L12 16.4l3.8-7.8" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'corona':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#EA580C" />
-          <circle cx="12" cy="12" r="4.2" fill="#fff" />
-          <path d="M12 4.5v2.1M12 17.4v2.1M4.5 12h2.1M17.4 12h2.1M6.7 6.7l1.5 1.5M15.8 15.8l1.5 1.5M17.3 6.7l-1.5 1.5M8.2 15.8l-1.5 1.5" stroke="#FED7AA" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-      );
-    case 'd5-render':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#0F766E" />
-          <text x="12" y="15.8" textAnchor="middle" fill="#fff" fontSize="10.5" fontWeight="800" fontFamily="system-ui, sans-serif">D5</text>
-        </svg>
-      );
-    case 'veras':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#7C3AED" />
-          <path d="M12 4.8l1.7 4.7 4.7 1.7-4.7 1.7L12 17.6l-1.7-4.7-4.7-1.7 4.7-1.7L12 4.8z" fill="#fff" />
-        </svg>
-      );
-    case 'solibri':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#1E293B" />
-          <path d="M7.2 12.4l3.1 3.2 6.6-6.8" fill="none" stroke="#4ADE80" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'bluebeam':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#0284C7" />
-          <path d="M7.8 6.8h4.8c2 0 3.2 1 3.2 2.6 0 1.1-.6 1.9-1.6 2.2 1.3.3 2.1 1.2 2.1 2.5 0 1.8-1.4 3-3.6 3H7.8V6.8zm2.4 4h2c.8 0 1.3-.4 1.3-1.1s-.5-1-1.3-1h-2v2.1zm0 4.3h2.3c.9 0 1.5-.4 1.5-1.2s-.6-1.2-1.5-1.2h-2.3v2.4z" fill="#fff" />
-        </svg>
-      );
-    case 'catenda':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#047857" />
-          <circle cx="8.2" cy="12" r="2.2" fill="#fff" />
-          <circle cx="15.8" cy="8.2" r="2" fill="#A7F3D0" />
-          <circle cx="15.8" cy="15.8" r="2" fill="#A7F3D0" />
-          <path d="M10.1 11.1l3.9-2M10.1 12.9l3.9 2" stroke="#fff" strokeWidth="1.6" />
-        </svg>
-      );
-    case 'zwcad':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#0369A1" />
-          <path d="M6.8 7.6h10.4L8.6 16.4h8.6" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'geo5':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#15803D" />
-          <path d="M5.5 9.5l6.5-3 6.5 3-6.5 3-6.5-3z" fill="#fff" />
-          <path d="M5.5 13l6.5 3 6.5-3M5.5 16.2l6.5 3 6.5-3" fill="none" stroke="#BBF7D0" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    case 'eptar':
-      return (
-        <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-          <rect width="24" height="24" rx="5.5" fill="#14532D" />
-          <path d="M6.5 8.5h11M6.5 15.5h11M9 6v12M15 6v12" stroke="#4ADE80" strokeWidth="1.9" strokeLinecap="round" />
-        </svg>
-      );
-    default:
-      return (
-        <span className="w-6 h-6 rounded-md bg-[#14532D] text-white text-[10px] font-extrabold flex items-center justify-center">
-          {String(name || 'PM').slice(0, 2).toUpperCase()}
-        </span>
-      );
-  }
-}
+const PRODUCT_COLUMNS = [
+  {
+    id: 'graphisoft',
+    titleVi: 'GRAPHISOFT',
+    titleEn: 'GRAPHISOFT',
+    items: [
+      { slug: 'archicad', tagVi: 'Chủ lực', tagEn: 'Flagship' },
+      { slug: 'bimcloud' },
+      { slug: 'bimx' },
+      { slug: 'eptar' },
+    ],
+  },
+  {
+    id: 'chaos-render',
+    titleVi: 'CHAOS & RENDER',
+    titleEn: 'CHAOS & RENDER',
+    items: [
+      { slug: 'enscape', tagVi: 'Phổ biến', tagEn: 'Popular' },
+      { slug: 'v-ray' },
+      { slug: 'corona' },
+      { slug: 'veras', tagVi: 'Mới', tagEn: 'New' },
+      { slug: 'd5-render' },
+    ],
+  },
+  {
+    id: 'nemetschek',
+    titleVi: 'NEMETSCHEK',
+    titleEn: 'NEMETSCHEK',
+    items: [
+      { slug: 'solibri' },
+      { slug: 'allplan' },
+      { slug: 'bluebeam' },
+    ],
+  },
+  {
+    id: 'cad-specialized',
+    titleVi: 'CAD & CHUYÊN DỤNG',
+    titleEn: 'CAD & SPECIALIZED',
+    items: [
+      { slug: 'zwcad' },
+      { slug: 'geo5' },
+      { slug: 'catenda' },
+    ],
+  },
+];
 
 export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) {
   const [showPromo, setShowPromo] = useState(true);
@@ -201,24 +80,23 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
   const menuColumns = useMemo(() => {
     const bySlug = new Map(mergedProducts.map((p) => [p.slug, p]));
     const placed = new Set();
-    const cols = USECASE_COLUMNS.map((col) => {
-      const items = col.slugs
-        .map((s) => bySlug.get(s))
-        .filter((p) => {
-          if (!p) return false;
-          placed.add(p.slug);
-          return true;
-        });
+    const cols = PRODUCT_COLUMNS.map((col) => {
+      const items = col.items
+        .map((cfg) => {
+          const prod = bySlug.get(cfg.slug);
+          if (!prod) return null;
+          placed.add(prod.slug);
+          return { ...prod, menuTagVi: cfg.tagVi || '', menuTagEn: cfg.tagEn || '' };
+        })
+        .filter(Boolean);
       return { ...col, items };
     });
-    // Append any newly created custom products from Admin to the appropriate column
+    // Include any custom products added via Admin into Column 5
     const extras = mergedProducts.filter((p) => !placed.has(p.slug));
     for (const p of extras) {
-      const targetIdx =
-        p.group === 'render-ai' ? 1 : p.group === 'geotech' || p.group === 'electrical' ? 3 : 0;
-      cols[targetIdx].items.push(p);
+      cols[3].items.push({ ...p, menuTagVi: p.badgeVi || '', menuTagEn: p.badgeEn || '' });
     }
-    return cols.filter((col) => col.items.length > 0);
+    return cols;
   }, [mergedProducts]);
 
   const closeAllMenus = () => {
@@ -463,94 +341,88 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
           </div>
         </div>
 
-        {/* 4-Column Use-Case Products Mega Menu (Uniform 36x36 square app icons + crisp 2-line horizontal items) */}
+        {/* Minimalist VietCAD-Style 5-Column Text-Only Products Mega Menu */}
         {megaOpen && (
-          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white/98 dark:bg-[#081A11]/98 backdrop-blur-xl border-t border-slate-100 dark:border-emerald-500/20 border-b border-slate-200/80 rounded-b-3xl shadow-2xl shadow-slate-900/15 z-40">
-            <div className="max-w-7xl mx-auto px-8 pt-7 pb-6">
-              <div className="grid grid-cols-4 gap-7">
-                {menuColumns.map((col) => (
-                  <div key={col.id} className="space-y-2.5">
-                    <div className="pb-2 border-b border-slate-100 dark:border-emerald-500/15">
-                      <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                        <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#14532D] dark:text-[#4ADE80]">
-                          {lang === 'vi' ? col.titleVi : col.titleEn}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 pl-3.5">
-                        {lang === 'vi' ? col.subtitleVi : col.subtitleEn}
-                      </div>
-                    </div>
+          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white dark:bg-[#081A11] border-t border-slate-100 dark:border-emerald-500/20 border-b border-slate-200/80 shadow-2xl shadow-slate-900/10 z-40">
+            <div className="max-w-7xl mx-auto px-8 pb-6">
+              <div className="grid grid-cols-5 gap-8 py-8">
+                {/* Col 1: THEO HANG */}
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-4">
+                    {lang === 'vi' ? 'THEO HÃNG' : 'BY VENDOR'}
+                  </div>
+                  <ul className="space-y-3">
+                    {VENDOR_DIRECTORY.map((v) => (
+                      <li key={v.label}>
+                        <Link
+                          to={v.to}
+                          onClick={closeAllMenus}
+                          className="text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition"
+                        >
+                          {v.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-                    <div className="space-y-1">
+                {/* Cols 2–5: Software Groups */}
+                {menuColumns.map((col) => (
+                  <div key={col.id}>
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-4">
+                      {lang === 'vi' ? col.titleVi : col.titleEn}
+                    </div>
+                    <ul className="space-y-3">
                       {col.items.map((p) => {
-                        const shortDesc = SHORT_DESC[p.slug]
-                          ? lang === 'vi'
-                            ? SHORT_DESC[p.slug].vi
-                            : SHORT_DESC[p.slug].en
-                          : lang === 'vi'
-                          ? p.taglineVi
-                          : p.taglineEn;
-                        const badgeText = lang === 'vi' ? p.badgeVi : p.badgeEn;
+                        const tag = lang === 'vi' ? p.menuTagVi : p.menuTagEn;
                         return (
-                          <Link
-                            key={p.slug}
-                            to={`/san-pham/${p.slug}`}
-                            onClick={closeAllMenus}
-                            className="group flex items-center gap-3 p-2.5 -mx-2 rounded-xl hover:bg-emerald-50/70 dark:hover:bg-emerald-500/15 transition"
-                          >
-                            <div className="w-9 h-9 rounded-lg border border-slate-100 dark:border-emerald-500/20 bg-slate-50 dark:bg-[#0E261A] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                              <ProductMenuIcon slug={p.slug} name={p.name} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-[#14532D] dark:group-hover:text-[#4ADE80] truncate">
-                                  {p.name}
+                          <li key={p.slug}>
+                            <Link
+                              to={`/san-pham/${p.slug}`}
+                              onClick={closeAllMenus}
+                              className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition"
+                            >
+                              <span>{p.name}</span>
+                              {tag && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                                  {tag}
                                 </span>
-                                {badgeText && (
-                                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-500/20 text-[#14532D] dark:text-[#4ADE80] text-[10px] font-bold shrink-0">
-                                    {badgeText}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
-                                {shortDesc}
-                              </div>
-                            </div>
-                          </Link>
+                              )}
+                            </Link>
+                          </li>
                         );
                       })}
-                    </div>
+                    </ul>
                   </div>
                 ))}
               </div>
 
-              {/* Clean Compact Bottom Bar */}
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-emerald-500/15 flex items-center justify-between gap-4">
+              {/* Clean Footer Bar */}
+              <div className="border-t border-slate-100 dark:border-emerald-500/15 pt-4 flex items-center justify-between gap-4">
                 <Link
                   to="/san-pham"
                   onClick={closeAllMenus}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#14532D] dark:text-[#4ADE80] hover:text-[#16A34A] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition"
                 >
                   <span>
                     {lang === 'vi'
-                      ? `Xem tất cả ${mergedProducts.length} phần mềm bản quyền`
-                      : `Explore all ${mergedProducts.length} licensed products`}
+                      ? `Khám phá tất cả ${mergedProducts.length} phần mềm`
+                      : `Explore all ${mergedProducts.length} software products`}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
                 <div className="flex items-center gap-3 text-xs font-bold">
                   <Link
                     to="/dung-thu"
                     onClick={closeAllMenus}
-                    className="px-3.5 py-1.5 rounded-full border border-slate-300 dark:border-emerald-500/30 text-slate-700 dark:text-slate-200 hover:border-[#14532D] hover:text-[#14532D] dark:hover:text-[#4ADE80] transition-colors"
+                    className="px-4 py-2 rounded-full border border-slate-300 dark:border-emerald-500/30 text-slate-700 dark:text-slate-200 hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-400 transition"
                   >
                     {lang === 'vi' ? 'Đăng ký Dùng thử' : 'Free Trial'}
                   </Link>
                   <Link
                     to="/bao-gia"
                     onClick={closeAllMenus}
-                    className="px-4 py-1.5 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white transition-colors"
+                    className="px-4 py-2 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white transition"
                   >
                     {lang === 'vi' ? 'Nhận Báo giá →' : 'Request Quote →'}
                   </Link>
@@ -576,7 +448,7 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
                 <div className="pl-3 border-l-2 border-emerald-500/30 space-y-3 py-1.5 mb-1">
                   {menuColumns.map((col) => (
                     <div key={col.id} className="space-y-1.5">
-                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#16A34A]">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                         {lang === 'vi' ? col.titleVi : col.titleEn}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
@@ -585,10 +457,9 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
                             key={p.slug}
                             to={`/san-pham/${p.slug}`}
                             onClick={() => setMobileOpen(false)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-emerald-950/60 border border-slate-200/80 dark:border-emerald-500/20 text-xs font-bold text-slate-700 dark:text-slate-200"
+                            className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-emerald-950/60 border border-slate-200/80 dark:border-emerald-500/20 text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-emerald-700"
                           >
-                            <ProductMenuIcon slug={p.slug} name={p.name} />
-                            <span>{p.name}</span>
+                            {p.name}
                           </Link>
                         ))}
                       </div>
@@ -597,9 +468,9 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
                   <Link
                     to="/san-pham"
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#14532D] dark:text-[#4ADE80] pt-1"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 pt-1"
                   >
-                    {lang === 'vi' ? 'Xem tất cả sản phẩm →' : 'View all products →'}
+                    {lang === 'vi' ? `Khám phá tất cả ${mergedProducts.length} phần mềm →` : `Explore all ${mergedProducts.length} products →`}
                   </Link>
                 </div>
               )}
