@@ -1,15 +1,59 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, Building2, Sparkles, Globe, Zap, ArrowRight, ArrowUpRight, Sun, Moon } from 'lucide-react';
-import { PRODUCTS, PRODUCT_GROUPS } from '../data/products';
+import { ChevronDown, Menu, X, ArrowRight, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { PRODUCTS } from '../data/products';
+import { PRODUCT_MEDIA_MAP } from '../data/productVisualsMap';
 import { UI_TEXT } from '../data/translations';
-import { useCms } from '../data/cmsStore';
+import { useCms, getMergedProducts } from '../data/cmsStore';
 
-const GROUP_ICONS = {
-  building: Building2,
-  sparkles: Sparkles,
-  globe: Globe,
-  zap: Zap,
+const VENDOR_GROUPS = [
+  {
+    id: 'graphisoft',
+    title: 'GRAPHISOFT',
+    subtitleVi: 'Official Partner cao nhất VN',
+    subtitleEn: 'Highest Official Partner VN',
+    match: (p) => /graphisoft|eptar/i.test(p.vendor || '') || ['archicad', 'bimcloud', 'bimx', 'eptar'].includes(p.slug),
+  },
+  {
+    id: 'chaos',
+    title: 'CHAOS',
+    subtitleVi: 'Diễn họa 3D & AI Visualization',
+    subtitleEn: '3D Rendering & AI Visualization',
+    match: (p) => /chaos|evolvelab/i.test(p.vendor || '') || ['enscape', 'v-ray', 'corona', 'veras'].includes(p.slug),
+  },
+  {
+    id: 'nemetschek',
+    title: 'NEMETSCHEK',
+    subtitleVi: 'BIM QA/QC · Kết cấu · PDF',
+    subtitleEn: 'BIM QA/QC · Structural · PDF',
+    match: (p) => /nemetschek|solibri|allplan|bluebeam/i.test(p.vendor || '') || ['solibri', 'allplan', 'bluebeam'].includes(p.slug),
+  },
+  {
+    id: 'partners',
+    title: 'ZWSOFT · FINE · KHÁC',
+    titleEn: 'ZWSOFT · FINE · OTHERS',
+    subtitleVi: 'CAD 2D/3D · Địa kỹ thuật · CDE',
+    subtitleEn: '2D/3D CAD · Geotech · OpenBIM CDE',
+    match: () => true,
+  },
+];
+
+const SHORT_DESC = {
+  archicad: { vi: 'Thiết kế BIM Kiến trúc hàng đầu', en: 'Leading Architectural BIM software' },
+  bimcloud: { vi: 'Cộng tác BIM thời gian thực', en: 'Real-time BIM team collaboration' },
+  bimx: { vi: 'Trình diễn mô hình 3D & bản vẽ 2D', en: 'Interactive 3D & 2D presentation' },
+  eptar: { vi: 'Add-on Cốt thép 3D & Địa hình', en: '3D Rebar & Terrain add-ons' },
+  enscape: { vi: 'Render Real-time & Thực tế ảo VR', en: 'Real-time rendering & VR plugin' },
+  'v-ray': { vi: 'Render Ray-tracing chuẩn điện ảnh', en: 'Photorealistic ray-tracing engine' },
+  corona: { vi: 'Diễn họa Kiến trúc & Nội thất', en: 'Architectural & interior rendering' },
+  veras: { vi: 'Tạo phương án diễn họa bằng AI', en: 'AI-powered design visualization' },
+  solibri: { vi: 'Kiểm tra xung đột & QA/QC BIM', en: 'BIM model checking & QA/QC' },
+  allplan: { vi: 'BIM Kết cấu, Cốt thép & Hạ tầng', en: 'Structural & Civil BIM suite' },
+  bluebeam: { vi: 'Đánh dấu, đo bóc & duyệt PDF', en: 'AEC PDF markup & takeoffs' },
+  zwcad: { vi: 'CAD 2D/3D tương thích 100% DWG', en: 'Perpetual 100% DWG-native CAD' },
+  geo5: { vi: 'Phân tích Địa kỹ thuật & Nền móng', en: 'Geotechnical & foundation suite' },
+  catenda: { vi: 'Môi trường dữ liệu chung OpenBIM', en: 'ISO 19650 OpenBIM CDE platform' },
+  'd5-render': { vi: 'Diễn họa Real-time tích hợp AI', en: 'Next-gen real-time AI renderer' },
 };
 
 export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) {
@@ -20,10 +64,27 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
   const [serviceOpen, setServiceOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileProdOpen, setMobileProdOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const suppressHoverUntilRef = useRef(0);
   const { pathname, hash } = useLocation();
   const t = UI_TEXT[lang];
+
+  const mergedProducts = useMemo(() => getMergedProducts(PRODUCTS, cms), [cms]);
+  const vendorColumns = useMemo(() => {
+    const used = new Set();
+    return VENDOR_GROUPS.map((grp) => {
+      const items = mergedProducts.filter((p) => {
+        if (used.has(p.slug)) return false;
+        if (grp.match(p)) {
+          used.add(p.slug);
+          return true;
+        }
+        return false;
+      });
+      return { ...grp, items };
+    }).filter((col) => col.items.length > 0);
+  }, [mergedProducts]);
 
   const closeAllMenus = () => {
     suppressHoverUntilRef.current = Date.now() + 450;
@@ -267,269 +328,104 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
           </div>
         </div>
 
-        {/* Graphisoft-Style 4-Column Mega Menu Dropdown */}
+        {/* Clean 4-Column Vendor-Based Products Mega Menu */}
         {megaOpen && (
-          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white/98 backdrop-blur-xl border-t border-slate-100 border-b border-slate-200/80 rounded-b-3xl shadow-2xl shadow-slate-900/10 z-40">
-            <div className="max-w-7xl mx-auto px-8 py-8 grid grid-cols-12 gap-8">
-              {/* Col 1: Featured Products & Extend Capabilities */}
-              <div className="col-span-3 space-y-6">
-                <div className="space-y-3">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                    {lang === 'vi' ? 'SẢN PHẨM CHỦ LỰC' : 'FEATURED PRODUCTS'}
-                  </div>
-                  <div className="space-y-2">
-                    {[
-                      { slug: 'archicad', name: 'Archicad 29', logo: '/images/wp/banners/1.svg', tag: lang === 'vi' ? 'Chủ lực' : 'Flagship' },
-                      { slug: 'enscape', name: 'Enscape 4', logo: '/images/wp/banners/12.svg', tag: lang === 'vi' ? 'Phổ biến' : 'Popular' },
-                      { slug: 'zwcad', name: 'ZWCAD 2026', logo: '/images/wp/prod_zwcad.png', tag: null },
-                      { slug: 'solibri', name: 'Solibri', logo: '/images/wp/banners/9.svg', tag: null },
-                      { slug: 'geo5', name: 'GEO5 2026', logo: '/images/wp/banners/10.svg', tag: null },
-                    ].map((item) => (
-                      <Link
-                        key={item.slug}
-                        to={`/san-pham/${item.slug}`}
-                        onClick={() => setMegaOpen(false)}
-                        className="group flex items-center gap-3 py-1.5 rounded-xl hover:bg-emerald-50/60 px-2 -mx-2 transition-colors"
-                      >
-                        <div className="w-8 h-8 rounded-lg bg-[#FAF9F6] border border-slate-200/70 flex items-center justify-center p-1 shrink-0 overflow-hidden">
-                          <img src={item.logo} alt={item.name} className="w-full h-full object-contain" />
-                        </div>
-                        <span className="font-display font-bold text-sm text-slate-900 group-hover:text-[#14532D]">
-                          {item.name}
+          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white/98 dark:bg-[#081A11]/98 backdrop-blur-xl border-t border-slate-100 dark:border-emerald-500/20 border-b border-slate-200/80 rounded-b-3xl shadow-2xl shadow-slate-900/15 z-40">
+            <div className="max-w-7xl mx-auto px-8 pt-7 pb-6">
+              <div className="grid grid-cols-4 gap-7">
+                {vendorColumns.map((col) => (
+                  <div key={col.id} className="space-y-3">
+                    <div className="pb-2 border-b border-slate-100 dark:border-emerald-500/15">
+                      <div className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
+                        <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#14532D] dark:text-[#4ADE80]">
+                          {lang === 'en' && col.titleEn ? col.titleEn : col.title}
                         </span>
-                        {item.tag && (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">
-                            {item.tag}
-                          </span>
-                        )}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+                      </div>
+                      <div className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5 pl-3.5">
+                        {lang === 'vi' ? col.subtitleVi : col.subtitleEn}
+                      </div>
+                    </div>
 
-                <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                    {lang === 'vi' ? 'NHÓM GIẢI PHÁP' : 'EXTEND CAPABILITIES'}
+                    <div className="space-y-1">
+                      {col.items.map((p) => {
+                        const logoSrc = p.logo || PRODUCT_MEDIA_MAP[p.slug]?.logo;
+                        const shortDesc = SHORT_DESC[p.slug]
+                          ? lang === 'vi'
+                            ? SHORT_DESC[p.slug].vi
+                            : SHORT_DESC[p.slug].en
+                          : lang === 'vi'
+                          ? p.taglineVi
+                          : p.taglineEn;
+                        const badgeText = lang === 'vi' ? p.badgeVi : p.badgeEn;
+                        return (
+                          <Link
+                            key={p.slug}
+                            to={`/san-pham/${p.slug}`}
+                            onClick={closeAllMenus}
+                            className="group flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-emerald-50/80 dark:hover:bg-emerald-500/15 transition-colors"
+                          >
+                            <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-2xs">
+                              {logoSrc ? (
+                                <img src={logoSrc} alt={p.name} className="w-full h-full object-contain" />
+                              ) : (
+                                <span className="font-display font-extrabold text-xs text-[#14532D]">
+                                  {p.name.slice(0, 2).toUpperCase()}
+                                </span>
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-[#14532D] dark:group-hover:text-[#4ADE80] truncate">
+                                  {p.name}
+                                </span>
+                                {badgeText && (
+                                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-500/20 text-[#14532D] dark:text-[#4ADE80] text-[10px] font-bold shrink-0">
+                                    {badgeText}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                {shortDesc}
+                              </div>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Link
-                      to="/san-pham?group=bim-cad-cde"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'BIM, CAD & OpenBIM CDE' : 'BIM, CAD & OpenBIM CDE'}
-                    </Link>
-                    <Link
-                      to="/san-pham?group=render-ai"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Diễn họa 3D & AI Solutions' : '3D Rendering & AI Solutions'}
-                    </Link>
-                    <Link
-                      to="/san-pham?group=geotech"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Địa kỹ thuật & Hạ tầng' : 'Geotech & Infrastructure'}
-                    </Link>
-                    <Link
-                      to="/san-pham?group=electrical"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Điện & Mở rộng BIM' : 'Electrical & BIM Add-ons'}
-                    </Link>
-                  </div>
-                </div>
+                ))}
+              </div>
 
+              {/* Clean Compact Bottom Bar */}
+              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-emerald-500/15 flex items-center justify-between gap-4">
                 <Link
                   to="/san-pham"
-                  onClick={() => setMegaOpen(false)}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-slate-400 hover:border-[#14532D] text-[11px] font-bold uppercase tracking-wider text-slate-800 hover:text-[#14532D] transition-colors"
+                  onClick={closeAllMenus}
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#14532D] dark:text-[#4ADE80] hover:text-[#16A34A] transition-colors"
                 >
-                  <span>{lang === 'vi' ? 'TẤT CẢ 15 SẢN PHẨM' : 'ALL PLANS & PRODUCTS'}</span>
+                  <span>
+                    {lang === 'vi'
+                      ? `Xem tất cả ${mergedProducts.length} phần mềm bản quyền`
+                      : `Explore all ${mergedProducts.length} licensed products`}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-              </div>
-
-              {/* Col 2: Subscription Plans */}
-              <div className="col-span-3 space-y-4">
-                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                  {lang === 'vi' ? 'GÓI THUÊ BAO & CẤP PHÉP' : 'SUBSCRIPTION PLANS'}
-                </div>
-                <div className="space-y-4">
+                <div className="flex items-center gap-3 text-xs font-bold">
                   <Link
-                    to="/san-pham/archicad"
-                    onClick={() => setMegaOpen(false)}
-                    className="block group"
+                    to="/dung-thu"
+                    onClick={closeAllMenus}
+                    className="px-3.5 py-1.5 rounded-full border border-slate-300 dark:border-emerald-500/30 text-slate-700 dark:text-slate-200 hover:border-[#14532D] hover:text-[#14532D] dark:hover:text-[#4ADE80] transition-colors"
                   >
-                    <div className="font-display font-bold text-sm text-slate-900 group-hover:text-[#16A34A]">
-                      Archicad Studio
-                    </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      {lang === 'vi' ? 'Cho kiến trúc sư & nhóm thiết kế nội bộ' : 'For solo architects and local teams'}
-                    </div>
+                    {lang === 'vi' ? 'Đăng ký Dùng thử' : 'Free Trial'}
                   </Link>
-
-                  <Link
-                    to="/san-pham/archicad"
-                    onClick={() => setMegaOpen(false)}
-                    className="block group"
-                  >
-                    <div className="font-display font-bold text-sm text-slate-900 group-hover:text-[#16A34A]">
-                      Archicad Collaborate
-                    </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      {lang === 'vi' ? 'Cộng tác đám mây BIMcloud đa bộ môn' : 'For multidisciplinary cloud teamwork'}
-                    </div>
-                  </Link>
-
-                  <Link
-                    to="/san-pham/zwcad"
-                    onClick={() => setMegaOpen(false)}
-                    className="block group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="font-display font-bold text-sm text-slate-900 group-hover:text-[#16A34A]">
-                        ZWCAD Perpetual
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-[#14532D] text-[10px] font-bold">
-                        {lang === 'vi' ? 'Vĩnh viễn' : 'Perpetual'}
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      {lang === 'vi' ? 'Tương thích 100% DWG, tối ưu chi phí dài hạn' : '100% DWG compatible with perpetual license'}
-                    </div>
-                  </Link>
-                </div>
-
-                <div className="pt-2">
                   <Link
                     to="/bao-gia"
-                    onClick={() => setMegaOpen(false)}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-slate-400 hover:border-[#14532D] text-[11px] font-bold uppercase tracking-wider text-slate-800 hover:text-[#14532D] transition-colors"
+                    onClick={closeAllMenus}
+                    className="px-4 py-1.5 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white transition-colors"
                   >
-                    <span>{lang === 'vi' ? 'XEM BÁO GIÁ' : 'SEE PRICING'}</span>
+                    {lang === 'vi' ? 'Nhận Báo giá →' : 'Request Quote →'}
                   </Link>
-                </div>
-              </div>
-
-              {/* Col 3: Special Offers & Useful Links */}
-              <div className="col-span-2 space-y-6">
-                <div className="space-y-2.5">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                    {lang === 'vi' ? 'ƯU ĐÃI & DÙNG THỬ' : 'SPECIAL OFFERS'}
-                  </div>
-                  <div className="space-y-2">
-                    <Link
-                      to="/tin-tuc/chuyen-doi-ban-quyen-bien-thach-thuc-thanh-co-hoi"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Chuyển đổi bản quyền' : 'Convert to Subscription'}
-                    </Link>
-                    <Link
-                      to="/dung-thu"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Dùng thử chính hãng' : 'Official Free Trial'}
-                    </Link>
-                    <Link
-                      to="/bao-gia"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Ưu đãi Doanh nghiệp' : 'Enterprise Licensing'}
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                    {lang === 'vi' ? 'LIÊN KẾT HỮU ÍCH' : 'USEFUL LINKS'}
-                  </div>
-                  <div className="space-y-2">
-                    <Link
-                      to="/ve-greends"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Đối tác ủy quyền' : 'Where to buy?'}
-                    </Link>
-                    <Link
-                      to="/dich-vu/dao-tao"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Đào tạo chuẩn hãng' : 'Certified Training'}
-                    </Link>
-                    <Link
-                      to="/dich-vu/tu-van-trien-khai"
-                      onClick={() => setMegaOpen(false)}
-                      className="block text-sm font-bold text-slate-800 hover:text-[#16A34A]"
-                    >
-                      {lang === 'vi' ? 'Tư vấn triển khai BIM' : 'BIM Consulting'}
-                    </Link>
-                  </div>
-                </div>
-              </div>
-
-              {/* Col 4: What's New (Visual Editorial Cards) */}
-              <div className="col-span-4 space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                  {lang === 'vi' ? 'TIN MỚI & NỔI BẬT' : "WHAT'S NEW"}
-                </div>
-                <div className="space-y-3">
-                  {[
-                    {
-                      to: '/tin-tuc/ignite-discover-whats-new-in-bim-archicad-30',
-                      img: '/images/wp/news_7679.png',
-                      titleVi: 'IGNITE — Khám phá BIM Archicad 30',
-                      titleEn: 'IGNITE — What’s New in Archicad 30',
-                      descVi: 'Cập nhật ứng dụng AI và quy trình OpenBIM thế hệ mới từ Graphisoft.',
-                      descEn: 'Explore AI workflows and next-gen OpenBIM collaboration from Graphisoft.',
-                    },
-                    {
-                      to: '/tin-tuc/archicad-30-kham-pha-nhung-tinh-nang-moi',
-                      img: '/images/wp/news_7667.jpg',
-                      titleVi: 'Archicad 30: Những tính năng mới',
-                      titleEn: 'Archicad 30: Key New Features',
-                      descVi: 'Tổng hợp cải tiến hiệu năng, mô hình hóa và cộng tác cho Kiến trúc sư.',
-                      descEn: 'Performance, modeling, and collaboration upgrades for architects.',
-                    },
-                    {
-                      to: '/tin-tuc/geo5-tai-geotec-hanoi-2026-ket-noi-cong-nghe-kien-tao-ha-tang-ben-vung',
-                      img: '/images/wp/news_7659.jpg',
-                      titleVi: 'GEO5 tại GEOTEC HANOI 2026',
-                      titleEn: 'GEO5 at GEOTEC HANOI 2026',
-                      descVi: 'Giải pháp địa kỹ thuật & hạ tầng bền vững chuẩn Châu Âu tại Việt Nam.',
-                      descEn: 'European geotechnical & sustainable infrastructure solutions in Vietnam.',
-                    },
-                  ].map((news) => (
-                    <Link
-                      key={news.to}
-                      to={news.to}
-                      onClick={() => setMegaOpen(false)}
-                      className="group flex items-start gap-3 p-1.5 -mx-1.5 rounded-xl hover:bg-[#FAF9F6] transition-colors"
-                    >
-                      <div className="w-24 h-16 rounded-lg overflow-hidden bg-slate-100 shrink-0">
-                        <img
-                          src={news.img}
-                          alt={news.titleVi}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-display font-bold text-xs sm:text-sm text-slate-900 group-hover:text-[#14532D] line-clamp-1">
-                          {lang === 'vi' ? news.titleVi : news.titleEn}
-                        </div>
-                        <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 mt-0.5 leading-relaxed">
-                          {lang === 'vi' ? news.descVi : news.descEn}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
                 </div>
               </div>
             </div>
@@ -539,7 +435,46 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
         {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="lg:hidden bg-white dark:bg-[#0A1F14] border-t border-slate-200 dark:border-emerald-500/20 px-4 py-4 space-y-2 max-h-[calc(100vh-74px)] overflow-y-auto">
-            <Link to="/san-pham" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">{t.navProducts} (15+)</Link>
+            <div>
+              <button
+                type="button"
+                onClick={() => setMobileProdOpen((v) => !v)}
+                className="w-full flex items-center justify-between py-2 font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
+              >
+                <span>{t.navProducts} ({mergedProducts.length})</span>
+                <ChevronDown className={`w-4 h-4 transition-transform ${mobileProdOpen ? 'rotate-180 text-[#16A34A]' : ''}`} />
+              </button>
+              {mobileProdOpen && (
+                <div className="pl-3 border-l-2 border-emerald-500/30 space-y-3 py-1.5 mb-1">
+                  {vendorColumns.map((col) => (
+                    <div key={col.id} className="space-y-1">
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#16A34A]">
+                        {lang === 'en' && col.titleEn ? col.titleEn : col.title}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {col.items.map((p) => (
+                          <Link
+                            key={p.slug}
+                            to={`/san-pham/${p.slug}`}
+                            onClick={() => setMobileOpen(false)}
+                            className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-emerald-950/60 border border-slate-200/80 dark:border-emerald-500/20 text-xs font-bold text-slate-700 dark:text-slate-200"
+                          >
+                            {p.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <Link
+                    to="/san-pham"
+                    onClick={() => setMobileOpen(false)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#14532D] dark:text-[#4ADE80] pt-1"
+                  >
+                    {lang === 'vi' ? 'Xem tất cả sản phẩm →' : 'View all products →'}
+                  </Link>
+                </div>
+              )}
+            </div>
             <div className="pl-3 border-l-2 border-emerald-500/30 space-y-1">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#16A34A] pt-1">{t.navServices}</div>
               <Link to="/dich-vu/dao-tao" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{lang === 'vi' ? 'Đào tạo BIM / Archicad' : 'BIM / Archicad Training'}</Link>
