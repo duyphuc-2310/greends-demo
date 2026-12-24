@@ -305,7 +305,7 @@ export default function ProductDetailPage({ lang }) {
                 <img
                   src={heroCardImg}
                   alt={product.name}
-                  className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                  className={`w-full h-full ${heroCardImg.endsWith('.svg') || /prod_catenda|bimcloud_2/i.test(heroCardImg) ? 'object-contain p-2' : 'object-cover'} group-hover:scale-[1.03] transition-transform duration-500`}
                 />
                 <button
                   onClick={() => setShowVideo(true)}
@@ -950,8 +950,8 @@ export default function ProductDetailPage({ lang }) {
                       className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#16A34A] transition-all flex flex-col justify-between"
                     >
                       <div>
-                        <div className="logo-surface relative aspect-[16/9] bg-white border-b border-slate-100 flex items-center justify-center p-2">
-                          <img src={rImg} alt={r.name} className="w-full h-full object-contain" />
+                        <div className="logo-surface relative aspect-[16/9] bg-white border-b border-slate-100 flex items-center justify-center overflow-hidden">
+                          <img src={rImg} alt={r.name} className={`w-full h-full ${rImg.endsWith('.svg') || /prod_catenda|bimcloud_2/i.test(rImg) ? 'object-contain p-2' : 'object-cover'}`} />
                           <span className="logo-text-dark absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/95 border border-green-200 text-[10px] font-bold text-[#14532D]">
                             {r.vendor}
                           </span>

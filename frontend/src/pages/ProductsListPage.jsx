@@ -413,7 +413,7 @@ export default function ProductsListPage({ lang }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((p) => {
             const imgSrc = p.heroImg || wpProductImages[p.slug] || '/images/after_render.jpg';
-            const isPhoto = /\.(jpe?g|png|webp)$/i.test(imgSrc);
+            const isDiagram = imgSrc.endsWith('.svg') || /prod_catenda|bimcloud_2/i.test(imgSrc);
             return (
               <div
                 key={p.slug}
@@ -425,7 +425,7 @@ export default function ProductsListPage({ lang }) {
                       src={imgSrc}
                       alt={p.name}
                       loading="lazy"
-                      className={`w-full h-full ${isPhoto ? 'object-cover' : 'object-contain'} group-hover:scale-[1.03] transition-transform duration-300`}
+                      className={`w-full h-full ${isDiagram ? 'object-contain p-2' : 'object-cover'} group-hover:scale-[1.03] transition-transform duration-300`}
                     />
                   </div>
                   <div className="p-6 pb-4 space-y-2.5">

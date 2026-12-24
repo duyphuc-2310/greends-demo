@@ -594,8 +594,8 @@ export default function HomePage({ lang }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {flagshipProducts.map((p) => {
-              const imgSrc = wpProductImages[p.slug] || '/images/after_render.jpg';
-              const isPhoto = imgSrc.endsWith('.jpg');
+              const imgSrc = p.heroImg || wpProductImages[p.slug] || '/images/after_render.jpg';
+              const isDiagram = imgSrc.endsWith('.svg') || /prod_catenda|bimcloud_2/i.test(imgSrc);
               return (
                 <div
                   key={p.slug}
@@ -606,7 +606,7 @@ export default function HomePage({ lang }) {
                       <img
                         src={imgSrc}
                         alt={p.name}
-                        className={`w-full h-full ${isPhoto ? 'object-cover' : 'object-contain'} group-hover:scale-[1.03] transition-transform duration-300`}
+                        className={`w-full h-full ${isDiagram ? 'object-contain p-2' : 'object-cover'} group-hover:scale-[1.03] transition-transform duration-300`}
                       />
                     </div>
                     <div className="p-5 pb-3">
