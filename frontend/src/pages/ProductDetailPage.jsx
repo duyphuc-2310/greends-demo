@@ -242,7 +242,7 @@ export default function ProductDetailPage({ lang }) {
             <span>/</span>
             <Link to="/san-pham" className="hover:text-[#14532D] dark:hover:text-white">{lang === 'vi' ? 'Sản phẩm' : 'Products'}</Link>
             <span>/</span>
-            <span className="font-bold text-slate-900 dark:text-white">{product.name} {product.version || ''}</span>
+            <span className="font-bold text-slate-900 dark:text-white">{product.name}</span>
           </div>
 
           <div className="grid lg:grid-cols-12 gap-10 items-center">
@@ -269,7 +269,7 @@ export default function ProductDetailPage({ lang }) {
 
               {/* Hero Display Headline */}
               <h1 className="font-display text-3xl sm:text-5xl lg:text-[48px] font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white">
-                {product.name} {product.version || ''}: {lang === 'vi' ? product.taglineVi : product.taglineEn}
+                {product.name}: {lang === 'vi' ? product.taglineVi : product.taglineEn}
               </h1>
 
               <p className="text-base sm:text-lg text-slate-700 dark:text-emerald-100/85 leading-relaxed max-w-2xl">
@@ -972,7 +972,7 @@ export default function ProductDetailPage({ lang }) {
                         </div>
                         <div className="p-4 space-y-1">
                           <h3 className="font-display text-base font-bold text-slate-900">
-                            {r.name} {r.version || ''}
+                            {r.name}
                           </h3>
                           <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                             {lang === 'vi' ? r.summaryVi : r.summaryEn}

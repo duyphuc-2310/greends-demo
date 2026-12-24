@@ -61,16 +61,16 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/archicad.svg',
     logo: '/images/wp/banners/1.svg',
-    badge: 'Archicad 29 · AI-enabled BIM',
+    badge: 'Archicad · AI-enabled BIM',
     titleVi: 'BEST DESIGN EXPERIENCE',
     titleEn: 'BEST DESIGN EXPERIENCE',
-    descVi: 'Giải phóng sáng tạo với Archicad 29 — phần mềm BIM kiến trúc hàng đầu thế giới từ ý tưởng thiết kế đến hồ sơ thi công và BIMx.',
-    descEn: 'Unleash your creativity with Archicad 29 — trusted OpenBIM tools from concept to delivery.',
+    descVi: 'Giải phóng sáng tạo với Archicad — phần mềm BIM kiến trúc hàng đầu thế giới từ ý tưởng thiết kế đến hồ sơ thi công và BIMx.',
+    descEn: 'Unleash your creativity with Archicad — trusted OpenBIM tools from concept to delivery.',
     primaryTo: '/san-pham/archicad',
-    primaryLabelVi: 'KHÁM PHÁ ARCHICAD 29',
-    primaryLabelEn: 'EXPLORE ARCHICAD 29',
+    primaryLabelVi: 'KHÁM PHÁ ARCHICAD',
+    primaryLabelEn: 'EXPLORE ARCHICAD',
     trialUrl: 'https://graphisoft.com/try-archicad',
-    credit: 'Graphisoft Archicad 29 · Official Partner Vietnam',
+    credit: 'Graphisoft Archicad · Official Partner Vietnam',
   },
   {
     src: '/images/wp/revslides/products-2.svg',
@@ -103,21 +103,21 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/zwcad.svg',
     logo: '/images/wp/prod_zwcad.png',
-    badge: 'ZWCAD 2026 · 100% DWG',
-    titleVi: 'ZWCAD 2026 — NHANH & TIẾT KIỆM',
-    titleEn: 'ZWCAD 2026 — FAST & DWG NATIVE',
+    badge: 'ZWCAD · 100% DWG',
+    titleVi: 'ZWCAD — NHANH & TIẾT KIỆM',
+    titleEn: 'ZWCAD — FAST & DWG NATIVE',
     descVi: 'Giải pháp CAD 2D/3D tương thích hoàn toàn file DWG, giao diện quen thuộc và hỗ trợ bản quyền vĩnh viễn tối ưu chi phí cho doanh nghiệp.',
     descEn: '100% DWG-compatible 2D/3D CAD with familiar UI and cost-effective perpetual licensing.',
     primaryTo: '/san-pham/zwcad',
-    primaryLabelVi: 'CHI TIẾT ZWCAD 2026',
-    primaryLabelEn: 'EXPLORE ZWCAD 2026',
+    primaryLabelVi: 'CHI TIẾT ZWCAD',
+    primaryLabelEn: 'EXPLORE ZWCAD',
     trialUrl: 'https://www.zwsoft.com/product/zwcad/download',
-    credit: 'ZWSOFT ZWCAD 2026 · Authorized Partner',
+    credit: 'ZWSOFT ZWCAD · Authorized Partner',
   },
   {
     src: '/images/wp/revslides/greends-main.svg',
     logo: '/images/wp/prod_bluebeam.jpg',
-    badge: 'Bluebeam Revu 21 · PDF Markup',
+    badge: 'Bluebeam Revu · PDF Markup',
     titleVi: 'BLUEBEAM REVU — CỘNG TÁC HỒ SƠ PDF',
     titleEn: 'BLUEBEAM REVU — PDF COLLABORATION',
     descVi: 'Tiêu chuẩn toàn cầu cho kiểm tra bản vẽ, bóc tách khối lượng, đánh dấu phản hồi và làm việc nhóm thời gian thực qua Studio.',
@@ -126,7 +126,7 @@ const HERO_SLIDES = [
     primaryLabelVi: 'KHÁM PHÁ BLUEBEAM',
     primaryLabelEn: 'EXPLORE BLUEBEAM',
     trialUrl: 'https://www.bluebeam.com/trials/',
-    credit: 'Bluebeam Revu 21 · Nemetschek Group',
+    credit: 'Bluebeam Revu · Nemetschek Group',
   },
   {
     src: '/images/wp/revslides/solibri.png',
@@ -145,16 +145,16 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/geo5.svg',
     logo: '/images/wp/banners/10.svg',
-    badge: 'GEO5 2026 · 30+ Modules',
+    badge: 'GEO5 · 30+ Modules',
     titleVi: 'ĐỊA KỸ THUẬT & NỀN MÓNG GEO5',
     titleEn: 'GEO5 GEOTECHNICAL SUITE',
     descVi: 'Bộ phần mềm phân tích địa kỹ thuật chuẩn Châu Âu: tường chắn, ổn định mái dốc, móng cọc, hố đào sâu và mô hình địa tầng 3D.',
     descEn: 'European geotechnical suite for retaining walls, slope stability, pile foundations, and 3D stratigraphy.',
     primaryTo: '/san-pham/geo5',
-    primaryLabelVi: 'KHÁM PHÁ GEO5 2026',
-    primaryLabelEn: 'EXPLORE GEO5 2026',
+    primaryLabelVi: 'KHÁM PHÁ GEO5',
+    primaryLabelEn: 'EXPLORE GEO5',
     trialUrl: 'https://www.finesoftware.vn/geotechnical-software/trial-version/',
-    credit: 'Fine Software GEO5 2026 · Authorized Partner',
+    credit: 'Fine Software GEO5 · Authorized Partner',
   },
   {
     src: '/images/wp/revslides/shop-drawing.jpg',
@@ -607,7 +607,7 @@ export default function HomePage({ lang }) {
                     <div className="aspect-[16/9] w-full bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center">
                       <img
                         src={imgSrc}
-                        alt={`${p.name} ${p.version || ''}`}
+                        alt={p.name}
                         className={`w-full h-full ${isPhoto ? 'object-cover' : 'object-contain'} group-hover:scale-[1.03] transition-transform duration-300`}
                       />
                     </div>
@@ -627,7 +627,7 @@ export default function HomePage({ lang }) {
                         )}
                       </div>
                       <h3 className="font-display text-lg font-bold text-slate-900 mb-1.5">
-                        {p.name} {p.version || ''}
+                        {p.name}
                       </h3>
                       <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                         {lang === 'vi' ? p.summaryVi : p.summaryEn}

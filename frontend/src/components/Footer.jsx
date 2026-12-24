@@ -101,7 +101,7 @@ export default function Footer({ lang }) {
               {lang === 'vi' ? 'Giải pháp & Dịch vụ' : 'Solutions & Services'}
             </h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/san-pham/archicad" className="hover:text-[#4ade80]">Archicad 29</Link></li>
+              <li><Link to="/san-pham/archicad" className="hover:text-[#4ade80]">Archicad</Link></li>
               <li><Link to="/san-pham/enscape" className="hover:text-[#4ade80]">Enscape &amp; Chaos V-Ray</Link></li>
               <li><Link to="/san-pham/zwcad" className="hover:text-[#4ade80]">ZWCAD · GEO5 · Solibri</Link></li>
               <li><Link to="/dich-vu/dao-tao" className="hover:text-[#4ade80]">{lang === 'vi' ? 'Đào tạo BIM / Archicad' : 'BIM Training'}</Link></li>

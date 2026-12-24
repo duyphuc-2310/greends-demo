@@ -401,7 +401,7 @@ export default function ProductsListPage({ lang }) {
                   <div className="aspect-[16/9] w-full bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center">
                     <img
                       src={imgSrc}
-                      alt={`${p.name} ${p.version || ''}`}
+                      alt={p.name}
                       loading="lazy"
                       className={`w-full h-full ${isPhoto ? 'object-cover' : 'object-contain'} group-hover:scale-[1.03] transition-transform duration-300`}
                     />
@@ -416,7 +416,7 @@ export default function ProductsListPage({ lang }) {
                       )}
                     </div>
                     <h3 className="font-display text-xl font-bold text-slate-900">
-                      {p.name} {p.version || ''}
+                      {p.name}
                     </h3>
                     {p.licenseOptions?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-0.5">

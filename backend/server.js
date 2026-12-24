@@ -87,10 +87,10 @@ const DEFAULT_CMS = {
   promoBanner: {
     enabled: true,
     badgeVi: 'ƯU ĐÃI HÃNG',
-    textVi: 'Ưu đãi bản quyền Archicad 29 & Enscape — Giảm đến 15% cho doanh nghiệp đăng ký trong tháng này',
+    textVi: 'Ưu đãi bản quyền Archicad & Enscape — Giảm đến 15% cho doanh nghiệp đăng ký trong tháng này',
     ctaVi: 'Liên hệ ngay →',
     badgeEn: 'VENDOR PROMO',
-    textEn: 'Archicad 29 & Enscape Business Bundle — Save up to 15% for teams registering this month',
+    textEn: 'Archicad & Enscape Business Bundle — Save up to 15% for teams registering this month',
     ctaEn: 'Contact Us →',
     link: '/bao-gia',
     autoDisableAfter: '',

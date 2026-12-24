@@ -42,7 +42,7 @@ export const COMPANY_INFO = {
 export const UI_TEXT = {
   vi: {
     promoBadge: 'ƯU ĐÃI HÃNG',
-    promoText: 'Ưu đãi bản quyền Archicad 28 & Enscape — Giảm đến 15% cho doanh nghiệp đăng ký trong tháng này',
+    promoText: 'Ưu đãi bản quyền Archicad & Enscape — Giảm đến 15% cho doanh nghiệp đăng ký trong tháng này',
     promoCta: 'Nhận ưu đãi →',
     navProducts: 'Sản phẩm',
     navServices: 'Dịch vụ',
@@ -91,7 +91,7 @@ export const UI_TEXT = {
   },
   en: {
     promoBadge: 'VENDOR PROMO',
-    promoText: 'Archicad 28 & Enscape Business Bundle — Save up to 15% for teams registering this month',
+    promoText: 'Archicad & Enscape Business Bundle — Save up to 15% for teams registering this month',
     promoCta: 'Claim Offer →',
     navProducts: 'Products',
     navServices: 'Services',
