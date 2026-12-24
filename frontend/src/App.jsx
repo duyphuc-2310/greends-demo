@@ -25,6 +25,7 @@ const ROUTE_TITLES = {
   '/dich-vu/tu-van-trien-khai': 'Tư vấn Triển khai OpenBIM Doanh nghiệp | GreenDS',
   '/tin-tuc': 'Tin tức, Sự kiện & Kiến thức BIM | GreenDS',
   '/cuoc-thi-bim': 'Cuộc thi Archicad BIM Việt Nam | GreenDS',
+  '/archicad-bim-competition': 'Cuộc thi Archicad BIM Competition | GreenDS',
   '/ve-greends': 'Về GreenDS — Đối tác Chính thức Graphisoft tại Việt Nam',
   '/bao-gia': 'Liên hệ & Tư vấn Giải pháp GreenDS',
 };
@@ -104,6 +105,7 @@ function AnimatedRoutes({ lang }) {
           <Route path="/tin-tuc" element={<NewsPage lang={lang} />} />
           <Route path="/tin-tuc/:slug" element={<NewsDetailPage lang={lang} />} />
           <Route path="/cuoc-thi-bim" element={<CompetitionPage lang={lang} />} />
+          <Route path="/archicad-bim-competition" element={<CompetitionPage lang={lang} />} />
           <Route path="/ve-greends" element={<AboutPage lang={lang} />} />
           <Route path="/bao-gia" element={<LeadFormPage lang={lang} mode="quote" />} />
           <Route path="/dung-thu" element={<LeadFormPage lang={lang} mode="trial" />} />

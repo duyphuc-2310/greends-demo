@@ -12,15 +12,41 @@ import {
   X,
   Users,
   Calendar,
+  GraduationCap,
+  Briefcase,
 } from 'lucide-react';
 
 const COMPETITION_GALLERY = [
-  '/images/wp/news_7621.jpg',
-  '/images/wp/full/competition/c_3.png',
-  '/images/wp/full/competition/c_9.jpg',
-  '/images/wp/full/competition/c_6.png',
-  '/images/wp/full/competition/c_8.png',
-  '/images/wp/services/train-vgu-1.jpg',
+  {
+    src: '/images/wp/news_7621.jpg',
+    captionVi: 'Lễ Vinh danh & Trao giải Archicad BIM Competition',
+    captionEn: 'Archicad BIM Competition Awards & Recognition Ceremony',
+  },
+  {
+    src: '/images/wp/full/competition/c_3.png',
+    captionVi: 'Phản biện & Trình diễn mô hình BIMx trước Hội đồng',
+    captionEn: 'Live BIMx Model Presentation & Jury Q&A Session',
+  },
+  {
+    src: '/images/wp/full/competition/c_9.jpg',
+    captionVi: 'Khoảnh khắc các đội thi xuất sắc nhận giải thưởng',
+    captionEn: 'Winning Student Teams Celebrating on Stage',
+  },
+  {
+    src: '/images/wp/full/competition/c_6.png',
+    captionVi: 'Không gian trưng bày & đánh giá tác phẩm Archicad BIM',
+    captionEn: 'Archicad BIM Project Showcase & Jury Evaluation',
+  },
+  {
+    src: '/images/wp/full/competition/c_8.png',
+    captionVi: 'Giao lưu sinh viên Kiến trúc & Xây dựng toàn quốc',
+    captionEn: 'Nationwide Architecture & Civil Engineering Exchange',
+  },
+  {
+    src: '/images/wp/services/train-vgu-1.jpg',
+    captionVi: 'Khóa đào tạo Archicad miễn phí dành cho các đội Vòng 2',
+    captionEn: 'Free Archicad Training Workshop for Round 2 Teams',
+  },
 ];
 
 export default function CompetitionPage({ lang }) {
@@ -37,19 +63,93 @@ export default function CompetitionPage({ lang }) {
     return () => clearInterval(timer);
   }, [heroImages.length]);
 
-  const prizes =
+  const milestones =
     lang === 'vi'
       ? [
-          { value: '50.000.000đ', label: 'Giải Nhất · Kèm chứng nhận Graphisoft & GreenDS' },
-          { value: '25.000.000đ', label: 'Giải Nhì · Kèm chứng nhận chính thức' },
-          { value: '15.000.000đ', label: 'Giải Ba · Kèm chứng nhận chính thức' },
-          { value: '10+ Năm', label: 'Tổ chức thường niên từ 2014 trên toàn quốc' },
+          { value: 'Từ 2014', label: 'Sân chơi học thuật thường niên uy tín' },
+          { value: 'Toàn quốc', label: 'Các trường ĐH Kiến trúc & Xây dựng' },
+          { value: '3 Thành viên/đội', label: 'Sinh viên Kiến trúc & Xây dựng' },
+          { value: 'Miễn phí', label: 'Đào tạo Archicad cho các đội Vòng 2' },
         ]
       : [
-          { value: '50,000,000 VND', label: 'First Prize · Official Graphisoft & GreenDS Certificate' },
-          { value: '25,000,000 VND', label: 'Second Prize · Official Certificate' },
-          { value: '15,000,000 VND', label: 'Third Prize · Official Certificate' },
-          { value: '10+ Years', label: 'Annual nationwide competition since 2014' },
+          { value: 'Since 2014', label: 'Prestigious annual academic competition' },
+          { value: 'Nationwide', label: 'Architecture & Civil Engineering universities' },
+          { value: '3 Members/Team', label: 'Architecture & Construction students' },
+          { value: 'Free Training', label: 'Archicad training for Round 2 teams' },
+        ];
+
+  const roadmapSteps =
+    lang === 'vi'
+      ? [
+          {
+            num: '01',
+            title: 'Vòng 1 · Nộp ý tưởng',
+            desc: 'Các đội gửi đề xuất ý tưởng thiết kế bền vững, bản vẽ thể hiện mặt bằng – mặt cắt – phối cảnh để Hội đồng giảng viên chấm sơ khảo.',
+          },
+          {
+            num: '02',
+            title: 'Đào tạo Archicad miễn phí (Vòng 2)',
+            desc: 'Các đội vượt qua Vòng 1 được kỹ sư GreenDS đào tạo Archicad miễn phí, triển khai mô hình BIM hoàn chỉnh, xuất bản vẽ A1 và BIMx.',
+          },
+          {
+            num: '03',
+            title: 'Chung kết & Vinh danh',
+            desc: 'Top 10 đội xuất sắc thuyết trình phản biện trực tiếp bằng mô hình BIMx trước Hội đồng Graphisoft & doanh nghiệp, trao giải và chứng nhận.',
+          },
+        ]
+      : [
+          {
+            num: '01',
+            title: 'Round 1 · Concept Submission',
+            desc: 'Student teams submit sustainable architectural concepts, plans, sections, and renderings for preliminary university jury review.',
+          },
+          {
+            num: '02',
+            title: 'Free Archicad Training (Round 2)',
+            desc: 'Qualified teams join free Archicad training led by GreenDS BIM engineers to develop full BIM models, A1 sheets, and BIMx hyper-models.',
+          },
+          {
+            num: '03',
+            title: 'Grand Finale & Awards',
+            desc: 'Top 10 finalists present live interactive BIMx models to Graphisoft & industry judges, competing for awards and official certificates.',
+          },
+        ];
+
+  const benefits =
+    lang === 'vi'
+      ? [
+          {
+            icon: Award,
+            title: 'Chứng nhận từ Graphisoft & GreenDS',
+            desc: 'Nhận giấy chứng nhận chính thức từ hãng phần mềm Graphisoft và GreenDS — điểm sáng giá trị cho hồ sơ năng lực, học bổng và du học quốc tế.',
+          },
+          {
+            icon: GraduationCap,
+            title: 'Đào tạo BIM thực chiến miễn phí',
+            desc: 'Được đội ngũ kỹ sư BIM giàu kinh nghiệm trực tiếp đào tạo Archicad, BIMx và quy trình triển khai dự án chuyên nghiệp hoàn toàn miễn phí tại Vòng 2.',
+          },
+          {
+            icon: Briefcase,
+            title: 'Kết nối cơ hội nghề nghiệp',
+            desc: 'Gặp gỡ, phản biện trực tiếp cùng Hội đồng chuyên gia, các công ty thiết kế – tổng thầu hàng đầu và mở rộng cơ hội thực tập, tuyển dụng ngay sau cuộc thi.',
+          },
+        ]
+      : [
+          {
+            icon: Award,
+            title: 'Graphisoft & GreenDS Certificates',
+            desc: 'Receive official recognition certificates co-signed by Graphisoft and GreenDS — a standout credential for portfolios, scholarships, and career applications.',
+          },
+          {
+            icon: GraduationCap,
+            title: 'Free Hands-On BIM Training',
+            desc: 'Round 2 teams receive complimentary practical Archicad & BIMx coaching directly from certified GreenDS BIM engineers.',
+          },
+          {
+            icon: Briefcase,
+            title: 'Career & Industry Networking',
+            desc: 'Engage directly with jury professors, Graphisoft specialists, and leading AEC firms to unlock internship and recruitment opportunities.',
+          },
         ];
 
   const rounds =
@@ -170,8 +270,8 @@ export default function CompetitionPage({ lang }) {
                 <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-1" />
                 <span>
                   {lang === 'vi'
-                    ? 'Chủ đề: Trung tâm Tư vấn, Hỗ trợ Phát triển Năng lực (SDG & COP26)'
-                    : 'Theme: Capacity Development & Advisory Center (UN SDGs & COP26)'}
+                    ? 'Định hướng: Thiết kế bền vững, Công trình xanh & Ứng dụng công nghệ BIM'
+                    : 'Focus: Sustainable Design, Green Architecture & BIM Technology'}
                 </span>
               </div>
               <div className="flex items-start gap-2.5">
@@ -212,25 +312,25 @@ export default function CompetitionPage({ lang }) {
           {/* Right: Smooth Hero Carousel */}
           <div className="lg:col-span-6 relative group">
             <div className="relative aspect-[16/10] rounded-2xl overflow-hidden shadow-xl bg-slate-100">
-              {heroImages.map((imgSrc, idx) => {
+              {heroImages.map((slide, idx) => {
                 const active = heroIdx === idx;
                 return (
                   <div
-                    key={imgSrc}
+                    key={slide.src}
                     className={`absolute inset-0 transition-all duration-1000 ease-out ${
                       active ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-105 z-0 pointer-events-none'
                     }`}
                   >
                     <img
-                      src={imgSrc}
-                      alt={`Archicad BIM Competition ${idx + 1}`}
+                      src={slide.src}
+                      alt={lang === 'vi' ? slide.captionVi : slide.captionEn}
                       className="w-full h-full object-cover"
                     />
                   </div>
                 );
               })}
 
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/45 to-transparent z-20" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/25 to-transparent z-20" />
 
               <button
                 onClick={() => setHeroIdx((i) => (i - 1 + heroImages.length) % heroImages.length)}
@@ -260,25 +360,111 @@ export default function CompetitionPage({ lang }) {
                 ))}
               </div>
 
-              <div className="absolute bottom-3.5 right-4 z-30 rounded-xl bg-slate-950/70 backdrop-blur-md text-white px-3.5 py-1.5 text-xs font-semibold">
-                {lang === 'vi' ? 'Sân chơi thường niên từ 2014 – Nay' : 'Annual BIM Competition · 2014 – Present'}
+              <div className="absolute bottom-3.5 right-4 left-24 sm:left-auto z-30 rounded-xl bg-slate-950/75 backdrop-blur-md text-white px-3.5 py-1.5 text-xs font-semibold text-right truncate">
+                {lang === 'vi' ? heroImages[heroIdx].captionVi : heroImages[heroIdx].captionEn}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. PRIZE STRUCTURE STRIP */}
-      <section className="py-8 border-y border-slate-200/80 dark:border-emerald-500/15 bg-white/70 dark:bg-emerald-950/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-8">
-          {prizes.map((pr) => (
-            <div key={pr.value} className="border-l-2 border-[#16A34A] dark:border-emerald-400 pl-4">
-              <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#14532D] dark:text-emerald-400">
-                {pr.value}
+      {/* 3. ACADEMIC HIGHLIGHTS STRIP (4 COLUMNS) */}
+      <section className="py-9 border-y border-slate-200/80 dark:border-emerald-500/15 bg-white dark:bg-emerald-950/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          {milestones.map((item) => (
+            <div key={item.value} className="border-l-2 border-[#16A34A] dark:border-emerald-400 pl-4">
+              <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#14532D] dark:text-emerald-400 tracking-tight">
+                {item.value}
               </div>
-              <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">{pr.label}</div>
+              <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-snug">
+                {item.label}
+              </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* 4. 3-STEP HORIZONTAL COMPETITION ROADMAP (01 - 02 - 03) */}
+      <section className="py-14 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-2xl">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
+              {lang === 'vi' ? 'LỘ TRÌNH CUỘC THI' : 'COMPETITION ROADMAP'}
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              {lang === 'vi' ? '3 Chặng hành trình từ Ý tưởng đến Vinh danh' : '3 Stages from Concept to Grand Finale'}
+            </h2>
+          </div>
+
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Horizontal connecting line on desktop */}
+            <div className="hidden md:block pointer-events-none absolute top-7 left-[16%] right-[16%] border-t-2 border-dashed border-emerald-300/80 dark:border-emerald-500/30 z-0" />
+            {roadmapSteps.map((step, idx) => (
+              <button
+                type="button"
+                key={step.num}
+                onClick={() => {
+                  setActiveRound(idx);
+                  document.getElementById('round-details')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="relative z-10 text-left bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-6 shadow-xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-1 transition-all duration-200 cursor-pointer space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#14532D] to-[#16A34A] text-white font-display font-extrabold text-lg flex items-center justify-center shadow-sm">
+                    {step.num}
+                  </span>
+                  <span className="text-xs font-bold text-[#16A34A] inline-flex items-center gap-1">
+                    {lang === 'vi' ? 'Xem yêu cầu' : 'Details'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. STUDENT BENEFITS & PARTNERSHIP VALUE (3 WHITE ROUNDED CARDS) */}
+      <section className="py-14 sm:py-16 bg-white/70 dark:bg-emerald-950/30 border-y border-slate-200/80 dark:border-emerald-500/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-2xl">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
+              {lang === 'vi' ? 'GIÁ TRỊ ĐỒNG HÀNH' : 'STUDENT BENEFITS & VALUE'}
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              {lang === 'vi' ? 'Quyền lợi sinh viên & Cơ cấu đồng hành' : 'Student Benefits & Academic Support'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {benefits.map((b) => {
+              const Icon = b.icon;
+              return (
+                <div
+                  key={b.title}
+                  className="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-6 sm:p-7 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 space-y-4"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#16A34A] dark:text-emerald-400 flex items-center justify-center">
+                    <Icon className="w-6 h-6" strokeWidth={1.75} />
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    {b.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {b.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -331,7 +517,7 @@ export default function CompetitionPage({ lang }) {
             </div>
 
             {/* 3 Competition Rounds (Interactive Tabs) */}
-            <div className="space-y-6 pt-4 border-t border-slate-200/80">
+            <div id="round-details" className="scroll-mt-28 space-y-6 pt-4 border-t border-slate-200/80">
               <div>
                 <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
                   {lang === 'vi' ? 'LỘ TRÌNH TRANH TÀI' : 'COMPETITION ROUNDS'}
@@ -394,7 +580,7 @@ export default function CompetitionPage({ lang }) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                {COMPETITION_GALLERY.map((img, i) => {
+                {COMPETITION_GALLERY.map((item, i) => {
                   const spanClass =
                     i === 0
                       ? 'sm:col-span-7 aspect-[16/10]'
@@ -404,17 +590,20 @@ export default function CompetitionPage({ lang }) {
                   return (
                     <button
                       type="button"
-                      key={img}
+                      key={item.src}
                       onClick={() => setLightboxIdx(i)}
-                      className={`group relative rounded-2xl overflow-hidden shadow-sm cursor-pointer ${spanClass}`}
+                      className={`group relative rounded-2xl overflow-hidden shadow-sm cursor-pointer text-left ${spanClass}`}
                     >
                       <img
-                        src={img}
-                        alt={`Archicad BIM Competition ${i + 1}`}
+                        src={item.src}
+                        alt={lang === 'vi' ? item.captionVi : item.captionEn}
                         loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
-                      <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/15 transition-colors" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-85 group-hover:opacity-100 transition-opacity" />
+                      <div className="absolute bottom-3 left-3.5 right-3.5 text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-2 drop-shadow-sm">
+                        {lang === 'vi' ? item.captionVi : item.captionEn}
+                      </div>
                     </button>
                   );
                 })}
@@ -503,12 +692,16 @@ export default function CompetitionPage({ lang }) {
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <img
-            src={COMPETITION_GALLERY[lightboxIdx]}
-            alt={`Archicad BIM Competition ${lightboxIdx + 1}`}
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl max-h-[85vh] w-auto rounded-2xl shadow-2xl object-contain"
-          />
+          <div className="flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={COMPETITION_GALLERY[lightboxIdx].src}
+              alt={lang === 'vi' ? COMPETITION_GALLERY[lightboxIdx].captionVi : COMPETITION_GALLERY[lightboxIdx].captionEn}
+              className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain"
+            />
+            <div className="text-white text-sm font-medium text-center max-w-2xl">
+              {lang === 'vi' ? COMPETITION_GALLERY[lightboxIdx].captionVi : COMPETITION_GALLERY[lightboxIdx].captionEn}
+            </div>
+          </div>
           <button
             onClick={(e) => {
               e.stopPropagation();
