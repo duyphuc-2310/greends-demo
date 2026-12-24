@@ -1,6 +1,24 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { CheckCircle2, Send, ExternalLink, AlertCircle, Loader2, Phone, Mail, MapPin, MessageCircle, Lock, ChevronDown, Check, X, Search } from 'lucide-react';
+import {
+  CheckCircle2,
+  Send,
+  ExternalLink,
+  AlertCircle,
+  Loader2,
+  Phone,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Lock,
+  ChevronDown,
+  Check,
+  X,
+  Search,
+  User,
+  Building2,
+  Clock,
+} from 'lucide-react';
 import { PRODUCTS } from '../data/products';
 import { COMPANY_INFO } from '../data/translations';
 
@@ -30,11 +48,12 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
     phone: '',
     email: '',
     company: '',
-    taxCode: '',
+    customerType: 'business',
     products: initialProduct ? [initialProduct] : [],
     requestType: resolvedInitialType,
-    licenseQty: '1 (Cá nhân)',
+    licenseQty: '2–5',
     osPlatform: 'Windows',
+    referralSource: '',
     notes: initialNote,
     website: '', // honeypot chống spam
   });
@@ -86,7 +105,7 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
     const nameTrim = form.fullName.trim();
     const phoneClean = form.phone.replace(/[\s.\-()]/g, '');
     const emailTrim = form.email.trim();
-    const taxClean = form.taxCode.trim();
+    const companyTrim = form.company.trim();
 
     if (nameTrim.length < 2) {
       errs.fullName = lang === 'vi' ? 'Vui lòng nhập họ tên đầy đủ (tối thiểu 2 ký tự).' : 'Please enter your full name.';
@@ -94,7 +113,7 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
     if (!/^(0|\+?84)(3|5|7|8|9)\d{8}$/.test(phoneClean)) {
       errs.phone =
         lang === 'vi'
-          ? 'Số điện thoại phải đúng chuẩn VN 10 số (VD: 0903 877 966 hoặc +84903877966).'
+          ? 'Số điện thoại phải đúng chuẩn VN 10 số (VD: 0912 345 678 hoặc +84912345678).'
           : 'Please enter a valid 10-digit Vietnam phone number.';
     }
     if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(emailTrim)) {
@@ -103,11 +122,11 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
           ? 'Email chưa đúng định dạng (VD: ten@congty.com).'
           : 'Please enter a valid email address.';
     }
-    if (taxClean && !/^\d{10}(-\d{3})?$/.test(taxClean)) {
-      errs.taxCode =
+    if (form.customerType === 'business' && companyTrim.length < 2) {
+      errs.company =
         lang === 'vi'
-          ? 'Mã số thuế không hợp lệ (10 số hoặc 10-3 số, VD: 0313456789).'
-          : 'Invalid Tax ID (10 digits or 10-3 digits).';
+          ? 'Vui lòng nhập Tên công ty / Tổ chức.'
+          : 'Please enter your company or organization name.';
     }
     const requiresProduct = form.requestType === 'quote' || form.requestType === 'trial' || form.requestType === 'consult';
     if (requiresProduct && (!form.products || form.products.length === 0)) {
@@ -126,12 +145,13 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
     setSubmitting(true);
 
     try {
-      const extraNote =
-        form.requestType === 'quote'
-          ? `[Số lượng license dự kiến: ${form.licenseQty || '1 (Cá nhân)'}]`
-          : form.requestType === 'trial'
-          ? `[Hệ điều hành: ${form.osPlatform || 'Windows'}]`
-          : '';
+      const metaParts = [
+        `Đối tượng: ${form.customerType === 'business' ? 'Doanh nghiệp' : 'Cá nhân'}`,
+        form.licenseQty ? `SL bản quyền dự kiến: ${form.licenseQty}` : '',
+        form.requestType === 'trial' && form.osPlatform ? `HĐH: ${form.osPlatform}` : '',
+        form.referralSource ? `Biết đến qua: ${form.referralSource}` : '',
+      ].filter(Boolean);
+      const extraNote = metaParts.length ? `[${metaParts.join(' | ')}]` : '';
       const combinedNotes = [extraNote, form.notes.trim()].filter(Boolean).join('\n');
       const res = await fetch('/api/leads', {
         method: 'POST',
@@ -173,12 +193,16 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
     { id: 'training', vi: 'Tư vấn Đào tạo', en: 'BIM Training' },
     { id: 'outsourcing', vi: 'Gia công Bản vẽ', en: 'Shop Drawing' },
   ];
-  const inputCls = (hasErr) =>
-    `w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-[#08150E] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-all ${
+  const inputCls = (hasErr, hasLeftIcon = false) =>
+    `w-full ${hasLeftIcon ? 'pl-10 pr-4' : 'px-4'} py-2.5 rounded-xl border bg-white dark:bg-[#08150E] text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-4 transition-all text-sm ${
       hasErr
         ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
         : 'border-slate-200 dark:border-emerald-500/25 focus:border-emerald-500 focus:ring-emerald-500/10'
     }`;
+  const referralOptions =
+    lang === 'vi'
+      ? ['Google', 'Facebook', 'Hội thảo / Sự kiện', 'Đối tác / Bạn bè giới thiệu', 'Khác']
+      : ['Google Search', 'Facebook', 'Webinar / Event', 'Partner / Colleague Referral', 'Other'];
 
   return (
     <div className="py-12 bg-gradient-to-b from-green-50/70 to-white dark:from-[#07140e] dark:to-[#07120c] min-h-[75vh]">
@@ -295,139 +319,174 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Họ và tên *' : 'Full Name *'}
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={form.fullName}
-                      onChange={(e) => {
-                        setForm({ ...form, fullName: e.target.value });
-                        if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: '' }));
-                      }}
-                      placeholder={lang === 'vi' ? 'Nguyễn Văn A' : 'John Doe'}
-                      className={inputCls(fieldErrors.fullName)}
-                    />
-                    {fieldErrors.fullName && (
-                      <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.fullName}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Số điện thoại *' : 'Phone Number *'}
-                    </label>
-                    <input
-                      required
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) => {
-                        setForm({ ...form, phone: e.target.value });
-                        if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: '' }));
-                      }}
-                      placeholder="0912 345 678"
-                      className={inputCls(fieldErrors.phone)}
-                    />
-                    {fieldErrors.phone && (
-                      <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.phone}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">Email *</label>
-                    <input
-                      required
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => {
-                        setForm({ ...form, email: e.target.value });
-                        if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-                      }}
-                      placeholder="name@company.com"
-                      className={inputCls(fieldErrors.email)}
-                    />
-                    {fieldErrors.email && (
-                      <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.email}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Tên doanh nghiệp' : 'Company Name'}
-                    </label>
-                    <input
-                      type="text"
-                      value={form.company}
-                      onChange={(e) => setForm({ ...form, company: e.target.value })}
-                      placeholder={lang === 'vi' ? 'Công ty TNHH...' : 'Company name...'}
-                      className={inputCls(false)}
-                    />
+                {/* Customer Type Radio: Doanh nghiệp (default) / Cá nhân */}
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
+                    {lang === 'vi' ? 'Quý khách cần tư vấn cho *' : 'Consultation for *'}
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { id: 'business', vi: 'Doanh nghiệp', en: 'Business / Organization', icon: Building2 },
+                      { id: 'individual', vi: 'Cá nhân', en: 'Individual', icon: User },
+                    ].map((opt) => {
+                      const active = form.customerType === opt.id;
+                      const Icon = opt.icon;
+                      return (
+                        <label
+                          key={opt.id}
+                          className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-sm font-bold cursor-pointer transition-all ${
+                            active
+                              ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/15 text-[#14532D] dark:text-emerald-300 ring-2 ring-emerald-500/15'
+                              : 'border-slate-200 dark:border-emerald-500/25 bg-white dark:bg-[#08150E] text-slate-700 dark:text-slate-200 hover:border-emerald-400'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="customerType"
+                            value={opt.id}
+                            checked={active}
+                            onChange={() => {
+                              setForm((p) => ({
+                                ...p,
+                                customerType: opt.id,
+                                licenseQty: opt.id === 'individual' ? '1 (Cá nhân)' : p.licenseQty === '1 (Cá nhân)' ? '2–5' : p.licenseQty,
+                              }));
+                              if (opt.id === 'individual' && fieldErrors.company) {
+                                setFieldErrors((p) => ({ ...p, company: '' }));
+                              }
+                            }}
+                            className="accent-emerald-600 w-4 h-4 shrink-0"
+                          />
+                          <Icon className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <span>{lang === 'vi' ? opt.vi : opt.en}</span>
+                        </label>
+                      );
+                    })}
                   </div>
                 </div>
 
-                <div className={`grid gap-4 ${form.requestType === 'quote' || form.requestType === 'trial' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Mã số thuế (MST — nếu là doanh nghiệp)' : 'Company Tax ID (VAT Invoice)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={form.taxCode}
-                      onChange={(e) => {
-                        setForm({ ...form, taxCode: e.target.value });
-                        if (fieldErrors.taxCode) setFieldErrors((p) => ({ ...p, taxCode: '' }));
-                      }}
-                      placeholder="VD: 0313456789"
-                      className={inputCls(fieldErrors.taxCode)}
-                    />
-                    {fieldErrors.taxCode && (
-                      <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.taxCode}</p>
-                    )}
+                {/* GROUP 1: THÔNG TIN LIÊN HỆ */}
+                <div className="pt-3 border-t border-slate-100 dark:border-emerald-500/15 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-[#14532D] dark:text-emerald-300 text-[11px] font-extrabold flex items-center justify-center">
+                      1
+                    </span>
+                    <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#14532D] dark:text-emerald-400">
+                      {lang === 'vi' ? 'Thông tin liên hệ' : 'Contact Information'}
+                    </h2>
                   </div>
 
-                  {form.requestType === 'quote' && (
+                  <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                        {lang === 'vi' ? 'Số lượng license dự kiến' : 'Estimated License Count'}
+                        {lang === 'vi' ? 'Họ và tên *' : 'Full Name *'}
                       </label>
                       <div className="relative">
-                        <select
-                          value={form.licenseQty || '1 (Cá nhân)'}
-                          onChange={(e) => setForm((p) => ({ ...p, licenseQty: e.target.value }))}
-                          className={`${inputCls(false)} appearance-none pr-10 cursor-pointer`}
-                        >
-                          <option value="1 (Cá nhân)">{lang === 'vi' ? '1 (Cá nhân)' : '1 (Individual)'}</option>
-                          <option value="2–5">{lang === 'vi' ? '2–5 license' : '2–5 licenses'}</option>
-                          <option value="6–10">{lang === 'vi' ? '6–10 license' : '6–10 licenses'}</option>
-                          <option value=">10">{lang === 'vi' ? 'Trên 10 license (Doanh nghiệp)' : '>10 licenses (Enterprise)'}</option>
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                        <User className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          required
+                          type="text"
+                          value={form.fullName}
+                          onChange={(e) => {
+                            setForm({ ...form, fullName: e.target.value });
+                            if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: '' }));
+                          }}
+                          placeholder={lang === 'vi' ? 'Nguyễn Văn A' : 'John Doe'}
+                          className={inputCls(fieldErrors.fullName, true)}
+                        />
                       </div>
+                      {fieldErrors.fullName && (
+                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.fullName}</p>
+                      )}
                     </div>
-                  )}
-
-                  {form.requestType === 'trial' && (
                     <div>
                       <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                        {lang === 'vi' ? 'Hệ điều hành sử dụng' : 'Operating System'}
+                        {lang === 'vi' ? 'Số điện thoại *' : 'Phone Number *'}
                       </label>
                       <div className="relative">
-                        <select
-                          value={form.osPlatform || 'Windows'}
-                          onChange={(e) => setForm((p) => ({ ...p, osPlatform: e.target.value }))}
-                          className={`${inputCls(false)} appearance-none pr-10 cursor-pointer`}
-                        >
-                          <option value="Windows">Windows (64-bit)</option>
-                          <option value="macOS">macOS (Apple Silicon / Intel)</option>
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                        <Phone className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          required
+                          type="tel"
+                          value={form.phone}
+                          onChange={(e) => {
+                            setForm({ ...form, phone: e.target.value });
+                            if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: '' }));
+                          }}
+                          placeholder="0912 345 678"
+                          className={inputCls(fieldErrors.phone, true)}
+                        />
                       </div>
+                      {fieldErrors.phone && (
+                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.phone}</p>
+                      )}
                     </div>
-                  )}
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+                        {lang === 'vi' ? 'Email công việc *' : 'Work Email *'}
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          required
+                          type="email"
+                          value={form.email}
+                          onChange={(e) => {
+                            setForm({ ...form, email: e.target.value });
+                            if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+                          }}
+                          placeholder="name@company.com"
+                          className={inputCls(fieldErrors.email, true)}
+                        />
+                      </div>
+                      {fieldErrors.email && (
+                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.email}</p>
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+                        {form.customerType === 'business'
+                          ? lang === 'vi'
+                            ? 'Tên công ty / Tổ chức *'
+                            : 'Company / Organization *'
+                          : lang === 'vi'
+                          ? 'Tên công ty / Tổ chức (tùy chọn)'
+                          : 'Company / Organization (optional)'}
+                      </label>
+                      <div className="relative">
+                        <Building2 className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          required={form.customerType === 'business'}
+                          type="text"
+                          value={form.company}
+                          onChange={(e) => {
+                            setForm({ ...form, company: e.target.value });
+                            if (fieldErrors.company) setFieldErrors((p) => ({ ...p, company: '' }));
+                          }}
+                          placeholder={lang === 'vi' ? 'Công ty TNHH / Tập đoàn...' : 'Company or organization name...'}
+                          className={inputCls(fieldErrors.company, true)}
+                        />
+                      </div>
+                      {fieldErrors.company && (
+                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.company}</p>
+                      )}
+                    </div>
+                  </div>
                 </div>
+
+                {/* GROUP 2: NỘI DUNG CẦN TƯ VẤN */}
+                <div className="pt-3 border-t border-slate-100 dark:border-emerald-500/15 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-[#14532D] dark:text-emerald-300 text-[11px] font-extrabold flex items-center justify-center">
+                      2
+                    </span>
+                    <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#14532D] dark:text-emerald-400">
+                      {lang === 'vi' ? 'Nội dung cần tư vấn' : 'Consultation Details'}
+                    </h2>
+                  </div>
 
                 <div ref={prodMenuRef} className="relative">
                   <div className="flex items-center justify-between mb-1">
@@ -583,16 +642,84 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                   )}
                 </div>
 
+                {/* License Qty + Referral Source (+ OS if Trial) */}
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+                      {lang === 'vi' ? 'Số lượng bản quyền dự kiến' : 'Estimated License Count'}
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.licenseQty || '2–5'}
+                        onChange={(e) => setForm((p) => ({ ...p, licenseQty: e.target.value }))}
+                        className={`${inputCls(false)} appearance-none pr-10 cursor-pointer`}
+                      >
+                        <option value="1 (Cá nhân)">{lang === 'vi' ? '1 bản quyền (Cá nhân)' : '1 license (Individual)'}</option>
+                        <option value="2–5">{lang === 'vi' ? '2–5 bản quyền' : '2–5 licenses'}</option>
+                        <option value="6–10">{lang === 'vi' ? '6–10 bản quyền' : '6–10 licenses'}</option>
+                        <option value=">10">{lang === 'vi' ? 'Trên 10 bản quyền (Doanh nghiệp)' : '>10 licenses (Enterprise)'}</option>
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+                      {lang === 'vi' ? 'Bạn biết đến GreenDS qua đâu?' : 'How did you hear about GreenDS?'}
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.referralSource}
+                        onChange={(e) => setForm((p) => ({ ...p, referralSource: e.target.value }))}
+                        className={`${inputCls(false)} appearance-none pr-10 cursor-pointer`}
+                      >
+                        <option value="">{lang === 'vi' ? '— Chọn nguồn (tùy chọn) —' : '— Select source (optional) —'}</option>
+                        {referralOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
+                  </div>
+                </div>
+
+                {form.requestType === 'trial' && (
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
+                      {lang === 'vi' ? 'Hệ điều hành sử dụng' : 'Operating System'}
+                    </label>
+                    <div className="relative">
+                      <select
+                        value={form.osPlatform || 'Windows'}
+                        onChange={(e) => setForm((p) => ({ ...p, osPlatform: e.target.value }))}
+                        className={`${inputCls(false)} appearance-none pr-10 cursor-pointer`}
+                      >
+                        <option value="Windows">Windows (64-bit)</option>
+                        <option value="macOS">macOS (Apple Silicon / Intel)</option>
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    {lang === 'vi' ? 'Ghi chú (nhu cầu chi tiết, thời gian triển khai...)' : 'Notes (project scope, timeline...)'}
+                    {lang === 'vi' ? 'Ghi chú / Nhu cầu chi tiết' : 'Notes / Detailed Requirements'}
                   </label>
                   <textarea
                     rows={3}
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                    placeholder={
+                      lang === 'vi'
+                        ? 'Chia sẻ thêm về quy mô dự án, thời gian dự kiến triển khai hoặc yêu cầu đặc biệt...'
+                        : 'Share project scope, expected timeline, or any specific requirements...'
+                    }
                     className={inputCls(false)}
                   />
+                </div>
                 </div>
 
                 {submitError && (
@@ -650,6 +777,17 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                 <MessageCircle className="w-4 h-4 shrink-0" />
                 <span>Zalo OA: 0903 877 966</span>
               </a>
+              <div className="flex items-start gap-2.5 pt-2 border-t border-slate-100 dark:border-emerald-500/15 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                <Clock className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-bold text-slate-900 dark:text-white">
+                    {lang === 'vi' ? 'Giờ làm việc' : 'Business Hours'}
+                  </div>
+                  <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                    {lang === 'vi' ? 'Thứ 2 – Thứ 6, 9:00 – 17:00' : 'Monday – Friday, 9:00 AM – 5:00 PM'}
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="pt-3 border-t border-slate-100 dark:border-emerald-500/15 space-y-3 text-xs">

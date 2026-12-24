@@ -774,6 +774,9 @@ const server = http.createServer(async (req, res) => {
       const email = String(body.email || '').trim();
       const company = String(body.company || '').trim();
       const taxCode = String(body.taxCode || '').trim();
+      const customerType = body.customerType === 'individual' ? 'individual' : 'business';
+      const referralSource = String(body.referralSource || '').trim();
+      const licenseQty = String(body.licenseQty || '').trim();
       const rawProducts = Array.isArray(body.products)
         ? body.products
         : String(body.product || '').split(',');
@@ -819,6 +822,9 @@ const server = http.createServer(async (req, res) => {
         phone,
         email,
         company,
+        customerType,
+        referralSource,
+        licenseQty,
         taxCode,
         product,
         products,
