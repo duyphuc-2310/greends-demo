@@ -13,8 +13,32 @@ import {
   CheckCircle2,
   Plus,
   Minus,
+  Users,
+  Headphones,
+  GraduationCap,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
+
+const TEAM_PHOTOS = [
+  {
+    src: '/images/team/greends-team-ignite.jpg',
+    captionVi: 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam',
+    captionEn: 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam',
+    pos: 'object-top',
+  },
+  {
+    src: '/images/team/greends-team-workshop-2026.jpg',
+    captionVi: 'Workshop Archicad Offline 2026 — Design Intelligence: Kiến tạo tương lai thiết kế',
+    captionEn: 'Archicad Offline Workshop 2026 — Design Intelligence',
+    pos: 'object-center',
+  },
+  {
+    src: '/images/team/greends-team-booth.jpg',
+    captionVi: 'Đội ngũ kỹ thuật & tư vấn GreenDS hỗ trợ trải nghiệm giải pháp BIM trực tiếp',
+    captionEn: 'GreenDS technical & consulting specialists hosting live BIM demos',
+    pos: 'object-center',
+  },
+];
 
 const VENDOR_PARTNERS = [
   { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/archicad' },
@@ -66,6 +90,7 @@ const GALLERY_ITEMS = [
 export default function AboutPage({ lang }) {
   const offices = lang === 'vi' ? COMPANY_INFO.officesVi : COMPANY_INFO.officesEn;
   const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [teamLightboxIdx, setTeamLightboxIdx] = useState(null);
   const [certPreview, setCertPreview] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -361,6 +386,133 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
+      {/* 4B. OUR TEAM — ĐỘI NGŨ GREENDS */}
+      <section className="py-14 sm:py-16 border-t border-slate-200/80 dark:border-emerald-500/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
+                {lang === 'vi' ? 'CON NGƯỜI GREENDS' : 'OUR PEOPLE'}
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+                {lang === 'vi' ? 'Đội ngũ Chuyên gia & Kỹ sư GreenDS' : 'Meet the GreenDS Team'}
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                {lang === 'vi'
+                  ? 'Tập hợp các kỹ sư BIM, chuyên viên tư vấn bản quyền và đội ngũ đào tạo trẻ trung, nhiệt huyết — luôn đồng hành sát cánh cùng doanh nghiệp từ khâu tư vấn giải pháp đến triển khai thực chiến.'
+                  : 'A dedicated team of BIM engineers, licensing advisors, and certified trainers partnering closely with AEC firms from consultation to project delivery.'}
+              </p>
+            </div>
+            <Link
+              to="/bao-gia"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14532D] dark:text-emerald-400 hover:text-[#16A34A] shrink-0"
+            >
+              <span>{lang === 'vi' ? 'Kết nối với đội ngũ tư vấn' : 'Connect with our specialists'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Balanced 3-Photo Editorial Grid (1 Large Left + 2 Stacked Right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <button
+              type="button"
+              onClick={() => setTeamLightboxIdx(0)}
+              className="lg:col-span-7 group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[4/3] lg:aspect-auto lg:min-h-[440px]"
+            >
+              <img
+                src={TEAM_PHOTOS[0].src}
+                alt={lang === 'vi' ? TEAM_PHOTOS[0].captionVi : TEAM_PHOTOS[0].captionEn}
+                className={`w-full h-full object-cover ${TEAM_PHOTOS[0].pos} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute bottom-4 left-5 right-5 text-white space-y-1">
+                <div className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/85 backdrop-blur-xs text-[11px] font-bold uppercase tracking-wider">
+                  Green Dragon Solution
+                </div>
+                <div className="text-sm sm:text-base font-bold leading-snug drop-shadow-sm">
+                  {lang === 'vi' ? TEAM_PHOTOS[0].captionVi : TEAM_PHOTOS[0].captionEn}
+                </div>
+              </div>
+            </button>
+
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
+              {TEAM_PHOTOS.slice(1).map((photo, idx) => (
+                <button
+                  type="button"
+                  key={photo.src}
+                  onClick={() => setTeamLightboxIdx(idx + 1)}
+                  className="group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[16/10]"
+                >
+                  <img
+                    src={photo.src}
+                    alt={lang === 'vi' ? photo.captionVi : photo.captionEn}
+                    className={`w-full h-full object-cover ${photo.pos} group-hover:scale-[1.04] transition-transform duration-700 ease-out`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute bottom-3.5 left-4 right-4 text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-2 drop-shadow-sm">
+                    {lang === 'vi' ? photo.captionVi : photo.captionEn}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 3 Compact Team Pillars */}
+          <div className="grid sm:grid-cols-3 gap-5">
+            {(lang === 'vi'
+              ? [
+                  {
+                    icon: Users,
+                    title: 'Đội ngũ Kỹ sư BIM thực chiến',
+                    desc: 'Trực tiếp triển khai dự án Shop Drawing chuẩn Nhật Bản, Châu Âu và tư vấn quy trình OpenBIM.',
+                  },
+                  {
+                    icon: GraduationCap,
+                    title: 'Giảng viên Đào tạo chuẩn Hãng',
+                    desc: 'Tổ chức các khóa đào tạo Archicad, workshop kỹ thuật và hội thảo chuyên đề trên toàn quốc.',
+                  },
+                  {
+                    icon: Headphones,
+                    title: 'Tư vấn & Hỗ trợ Tận tâm',
+                    desc: 'Đề xuất đúng cấu hình bản quyền tối ưu chi phí và hỗ trợ kỹ thuật nhanh chóng trong suốt quá trình sử dụng.',
+                  },
+                ]
+              : [
+                  {
+                    icon: Users,
+                    title: 'Hands-On BIM Engineers',
+                    desc: 'Delivering Japan & EU standard Shop Drawings and enterprise OpenBIM implementation.',
+                  },
+                  {
+                    icon: GraduationCap,
+                    title: 'Vendor-Aligned Trainers',
+                    desc: 'Leading nationwide Archicad courses, technical workshops, and academic seminars.',
+                  },
+                  {
+                    icon: Headphones,
+                    title: 'Dedicated Consulting & Support',
+                    desc: 'Right-sizing software licenses and providing responsive technical support throughout your journey.',
+                  },
+                ]
+            ).map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200/80 dark:border-emerald-500/20 p-5 space-y-2.5 shadow-2xs"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#16A34A] dark:text-emerald-400 flex items-center justify-center">
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* 5. AWARD & HTV9 MEDIA FEATURE */}
       <section className="py-14 sm:py-16 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
@@ -570,6 +722,54 @@ export default function AboutPage({ lang }) {
           </div>
         </div>
       </section>
+
+      {/* TEAM PHOTO LIGHTBOX */}
+      {teamLightboxIdx !== null && (
+        <div
+          onClick={() => setTeamLightboxIdx(null)}
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setTeamLightboxIdx(null)}
+            aria-label="Đóng"
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setTeamLightboxIdx((i) => (i - 1 + TEAM_PHOTOS.length) % TEAM_PHOTOS.length);
+            }}
+            aria-label="Ảnh trước"
+            className="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <img
+            src={TEAM_PHOTOS[teamLightboxIdx].src}
+            alt={TEAM_PHOTOS[teamLightboxIdx].captionVi}
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain"
+          />
+          <div className="mt-4 text-white text-sm font-medium text-center max-w-2xl">
+            {lang === 'vi' ? TEAM_PHOTOS[teamLightboxIdx].captionVi : TEAM_PHOTOS[teamLightboxIdx].captionEn}
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setTeamLightboxIdx((i) => (i + 1) % TEAM_PHOTOS.length);
+            }}
+            aria-label="Ảnh sau"
+            className="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </div>
+      )}
 
       {/* CERTIFICATE ZOOM LIGHTBOX */}
       {certPreview && (
