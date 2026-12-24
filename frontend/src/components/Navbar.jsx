@@ -148,15 +148,15 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[74px] flex items-center justify-between gap-4">
-          {/* Logo */}
+          {/* Logo (Unboxed for strict brand guidelines) */}
           <Link
             to="/"
-            className="logo-surface cta-contact-btn group flex items-center shrink-0 rounded-2xl px-3 py-1.5 bg-white/95 dark:bg-emerald-50/90 border border-emerald-500/15 dark:border-emerald-400/25 shadow-xs hover:shadow-md hover:shadow-emerald-500/20 hover:scale-[1.04] transition-all duration-300"
+            className="group flex items-center shrink-0 py-1 transition-transform duration-300 hover:scale-[1.03]"
           >
             <img
               src="/images/wp/greends-logo-main.png"
               alt="Green Dragon Solution — GreenDS"
-              className="h-11 sm:h-[52px] w-auto object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              className="h-11 sm:h-[50px] w-auto object-contain dark:brightness-0 dark:invert transition-transform duration-300"
             />
           </Link>
 
@@ -328,26 +328,26 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
           </div>
         </div>
 
-        {/* Clean 4-Column Vendor-Based Products Mega Menu */}
+        {/* Clean 4-Column Vendor-Based Products Mega Menu (Pure white surface so unboxed vendor logos preserve original brand colors & proportions) */}
         {megaOpen && (
-          <div className="hidden lg:block absolute left-0 right-0 top-full bg-white/98 dark:bg-[#081A11]/98 backdrop-blur-xl border-t border-slate-100 dark:border-emerald-500/20 border-b border-slate-200/80 rounded-b-3xl shadow-2xl shadow-slate-900/15 z-40">
+          <div className="logo-surface hidden lg:block absolute left-0 right-0 top-full bg-white border-t border-slate-100 border-b border-slate-200/80 rounded-b-3xl shadow-2xl shadow-slate-900/15 z-40">
             <div className="max-w-7xl mx-auto px-8 pt-7 pb-6">
-              <div className="grid grid-cols-4 gap-7">
+              <div className="grid grid-cols-4 gap-8">
                 {vendorColumns.map((col) => (
                   <div key={col.id} className="space-y-3">
-                    <div className="pb-2 border-b border-slate-100 dark:border-emerald-500/15">
+                    <div className="pb-2.5 border-b border-slate-100">
                       <div className="flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                        <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#14532D] dark:text-[#4ADE80]">
+                        <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#14532D]">
                           {lang === 'en' && col.titleEn ? col.titleEn : col.title}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 dark:text-slate-400 mt-0.5 pl-3.5">
+                      <div className="text-[11px] text-slate-500 mt-0.5 pl-3.5">
                         {lang === 'vi' ? col.subtitleVi : col.subtitleEn}
                       </div>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {col.items.map((p) => {
                         const logoSrc = p.logo || PRODUCT_MEDIA_MAP[p.slug]?.logo;
                         const shortDesc = SHORT_DESC[p.slug]
@@ -363,31 +363,33 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
                             key={p.slug}
                             to={`/san-pham/${p.slug}`}
                             onClick={closeAllMenus}
-                            className="group flex items-center gap-3 p-2 -mx-2 rounded-xl hover:bg-emerald-50/80 dark:hover:bg-emerald-500/15 transition-colors"
+                            className="group block px-3 py-2.5 -mx-3 rounded-xl hover:bg-emerald-50/75 transition-colors"
                           >
-                            <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-2xs">
+                            <div className="flex items-center justify-between gap-2 min-h-[28px]">
                               {logoSrc ? (
-                                <img src={logoSrc} alt={p.name} className="w-full h-full object-contain" />
+                                <img
+                                  src={logoSrc}
+                                  alt={p.name}
+                                  className="h-7 w-auto max-w-[140px] object-contain object-left transition-transform duration-200 group-hover:scale-[1.03]"
+                                />
                               ) : (
-                                <span className="font-display font-extrabold text-xs text-[#14532D]">
-                                  {p.name.slice(0, 2).toUpperCase()}
+                                <span className="font-display font-extrabold text-sm text-slate-900 group-hover:text-[#14532D]">
+                                  {p.name}
+                                </span>
+                              )}
+                              {badgeText && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100/90 text-[#14532D] text-[10px] font-bold shrink-0">
+                                  {badgeText}
                                 </span>
                               )}
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-display font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-[#14532D] dark:group-hover:text-[#4ADE80] truncate">
-                                  {p.name}
-                                </span>
-                                {badgeText && (
-                                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-100/90 dark:bg-emerald-500/20 text-[#14532D] dark:text-[#4ADE80] text-[10px] font-bold shrink-0">
-                                    {badgeText}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                {shortDesc}
-                              </div>
+                            <div className="mt-1.5 flex items-baseline gap-1.5">
+                              <span className="font-display font-bold text-xs text-slate-800 group-hover:text-[#14532D] shrink-0">
+                                {p.name}
+                              </span>
+                              <span className="text-[11px] text-slate-500 truncate">
+                                · {shortDesc}
+                              </span>
                             </div>
                           </Link>
                         );
@@ -398,11 +400,11 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               </div>
 
               {/* Clean Compact Bottom Bar */}
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-emerald-500/15 flex items-center justify-between gap-4">
+              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
                 <Link
                   to="/san-pham"
                   onClick={closeAllMenus}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#14532D] dark:text-[#4ADE80] hover:text-[#16A34A] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#14532D] hover:text-[#16A34A] transition-colors"
                 >
                   <span>
                     {lang === 'vi'
@@ -415,7 +417,7 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
                   <Link
                     to="/dung-thu"
                     onClick={closeAllMenus}
-                    className="px-3.5 py-1.5 rounded-full border border-slate-300 dark:border-emerald-500/30 text-slate-700 dark:text-slate-200 hover:border-[#14532D] hover:text-[#14532D] dark:hover:text-[#4ADE80] transition-colors"
+                    className="px-3.5 py-1.5 rounded-full border border-slate-300 text-slate-700 hover:border-[#14532D] hover:text-[#14532D] transition-colors"
                   >
                     {lang === 'vi' ? 'Đăng ký Dùng thử' : 'Free Trial'}
                   </Link>

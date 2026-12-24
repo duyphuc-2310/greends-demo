@@ -247,20 +247,14 @@ export default function ProductDetailPage({ lang }) {
 
           <div className="grid lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              {/* Official Software Logo + Vendor Badge */}
-              <div className="inline-flex flex-wrap items-center gap-3">
-                {productLogo ? (
-                  <div className="logo-surface h-11 px-3.5 rounded-xl bg-white shadow-md flex items-center justify-center border border-emerald-200/80 dark:border-white/20">
-                    <img
-                      src={productLogo}
-                      alt={`${product.name} logo`}
-                      className="h-7 w-auto max-w-[135px] object-contain"
-                    />
-                  </div>
-                ) : (
-                  <span className="w-10 h-10 rounded-xl bg-[#14532D] text-white font-display font-extrabold text-sm flex items-center justify-center shadow-md">
-                    {product.name.charAt(0)}
-                  </span>
+              {/* Official Software Logo (Unboxed to preserve original vendor brand structure) + Vendor Badge */}
+              <div className="inline-flex flex-wrap items-center gap-4">
+                {productLogo && (
+                  <img
+                    src={productLogo}
+                    alt={`${product.name} logo`}
+                    className="h-10 sm:h-12 w-auto max-w-[190px] object-contain object-left"
+                  />
                 )}
                 <span className="text-xs sm:text-sm font-bold tracking-wider text-[#14532D] dark:text-emerald-300 uppercase">
                   {product.vendor} · Official Partner Vietnam

@@ -235,15 +235,13 @@ export default function HomePage({ lang }) {
           {/* Left Column: Compact Frosted Content Panel (4 cols) */}
           <div className="lg:col-span-4 bg-gradient-to-br from-[#FAF9F6] via-[#FAF9F6]/92 to-[#ECFDF5]/65 dark:from-[#0E2418] dark:via-[#0B1D13] dark:to-[#112C1D] backdrop-blur-xl p-5 sm:p-6 lg:p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200/70 dark:border-emerald-500/20">
             <div className="space-y-3">
-              {/* Top Row: Product Logo + Feature Badge */}
+              {/* Top Row: Unboxed Product Logo + Feature Badge */}
               <div className="flex items-center justify-between gap-2">
-                <div className="h-12 sm:h-14 flex items-center overflow-visible dark:bg-white dark:px-3 dark:py-1.5 dark:rounded-xl">
+                <div className="h-11 sm:h-12 flex items-center">
                   <img
                     src={HERO_SLIDES[heroSlide].logo}
                     alt={HERO_SLIDES[heroSlide].titleVi}
-                    className={`h-full w-auto max-w-[200px] object-contain ${
-                      HERO_SLIDES[heroSlide].logo.endsWith('.svg') ? 'scale-110 origin-left' : ''
-                    }`}
+                    className="h-full w-auto max-w-[190px] object-contain object-left"
                   />
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-emerald-950/80 backdrop-blur-sm border border-slate-200/80 dark:border-emerald-500/30 text-[10px] font-bold text-slate-700 dark:text-emerald-200 shadow-2xs shrink-0">
