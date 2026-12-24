@@ -3800,14 +3800,13 @@
                   <button type="button" onclick="state.previewPostModal=false; renderModals();" class="text-sm font-bold text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
                 </div>
                 <div class="p-6 overflow-y-auto space-y-4">
-                  ${pImg ? `<img src="${esc(pImg)}" class="w-full max-h-64 object-cover rounded-xl border" />` : ''}
                   <div class="flex flex-wrap items-center gap-2">
                     ${d.featured ? `<span class="px-2.5 py-0.5 rounded-full bg-[#14532D] text-white text-[11px] font-bold">⭐ Nổi bật</span>` : ''}
                     <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium">${esc(d.category)}</span>
                     <span class="font-mono text-xs text-slate-400">${esc(formatDateVN(d.publishedDate || new Date().toISOString().slice(0, 10)))}</span>
                     <span class="font-mono text-xs text-slate-400">· /tin-tuc/${esc(d.slug || 'bai-viet-moi')}</span>
                   </div>
-                  <h2 class="font-display text-2xl font-extrabold">${esc(pTitle)}</h2>
+                  <h2 class="font-display text-2xl font-extrabold border-b border-slate-100 dark:border-emerald-500/15 pb-4">${esc(pTitle)}</h2>
                   ${pExc ? `<p class="text-sm text-slate-500 italic">${esc(pExc)}</p>` : ''}
                   <div class="prose prose-sm max-w-none dark:prose-invert leading-relaxed space-y-3 [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_a]:text-[#16A34A] [&_a]:underline">${pHtml}</div>
                 </div>

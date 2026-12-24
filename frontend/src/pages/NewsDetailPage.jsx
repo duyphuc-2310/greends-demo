@@ -55,6 +55,57 @@ export default function NewsDetailPage({ lang }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, lang, meta?.lang, cmsPost?.id, cmsPost?.title]);
 
+  const normalizeCategory = (cat) => {
+    const raw = String(cat || '').trim();
+    if (!raw) return lang === 'vi' ? 'Tin tức' : 'News';
+    if (/^archicad$/i.test(raw)) return 'Archicad';
+    if (/^solibri(\s+model\s+checker)?$/i.test(raw)) return 'Solibri';
+    return raw;
+  };
+
+  useEffect(() => {
+    if (!article) return undefined;
+    const prevTitle = document.title;
+    const ogTitleEl = document.querySelector('meta[property="og:title"]');
+    const ogDescEl = document.querySelector('meta[property="og:description"]');
+    const ogImageEl = document.querySelector('meta[property="og:image"]');
+    const descEl = document.querySelector('meta[name="description"]');
+
+    const prevOgTitle = ogTitleEl?.getAttribute('content') || '';
+    const prevOgDesc = ogDescEl?.getAttribute('content') || '';
+    const prevOgImage = ogImageEl?.getAttribute('content') || '';
+    const prevDesc = descEl?.getAttribute('content') || '';
+
+    const cleanTitle = formatNewsTitle(article.title);
+    const rawThumb = article.image || meta?.image || '';
+    const ogThumb = rawThumb
+      ? rawThumb.startsWith('http')
+        ? rawThumb
+        : `${window.location.origin}${rawThumb.startsWith('/') ? '' : '/'}${rawThumb}`
+      : prevOgImage;
+    const plainExcerpt =
+      article.excerpt ||
+      String(article.html || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 160);
+
+    document.title = `${cleanTitle} | GreenDS`;
+    if (ogTitleEl) ogTitleEl.setAttribute('content', cleanTitle);
+    if (ogDescEl && plainExcerpt) ogDescEl.setAttribute('content', plainExcerpt);
+    if (descEl && plainExcerpt) descEl.setAttribute('content', plainExcerpt);
+    if (ogImageEl && ogThumb) ogImageEl.setAttribute('content', ogThumb);
+
+    return () => {
+      document.title = prevTitle;
+      if (ogTitleEl) ogTitleEl.setAttribute('content', prevOgTitle);
+      if (ogDescEl) ogDescEl.setAttribute('content', prevOgDesc);
+      if (descEl) descEl.setAttribute('content', prevDesc);
+      if (ogImageEl) ogImageEl.setAttribute('content', prevOgImage);
+    };
+  }, [article, meta?.image]);
+
   if (loading) {
     return (
       <div className="py-20 text-center text-slate-500">
@@ -89,8 +140,8 @@ export default function NewsDetailPage({ lang }) {
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-3">
           {article.categories?.map((c) => (
-            <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-50 text-[#14532D] font-bold">
-              <Tag className="w-3 h-3" /> {c}
+            <span key={c} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium">
+              <Tag className="w-3 h-3" /> {normalizeCategory(c)}
             </span>
           ))}
           <span className="inline-flex items-center gap-1 font-mono">
@@ -98,23 +149,9 @@ export default function NewsDetailPage({ lang }) {
           </span>
         </div>
 
-        <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-[#14532D] leading-tight mb-6">
+        <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-[#14532D] leading-tight pb-6 mb-6 border-b border-slate-100">
           {formatNewsTitle(article.title)}
         </h1>
-
-        {(article.image || meta?.image) && (
-          <div className="rounded-2xl overflow-hidden border border-slate-200 mb-8 bg-slate-50">
-            <img
-              src={article.image || meta?.image}
-              alt={article.title}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = '/images/wp/news_7667.jpg';
-              }}
-              className="w-full max-h-[460px] object-cover"
-            />
-          </div>
-        )}
 
         <div
           className="text-slate-700 leading-relaxed space-y-4 [&_p]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#14532D] [&_h2]:mt-6 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#14532D] [&_h3]:mt-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-[#16A34A] [&_a]:underline [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full"
