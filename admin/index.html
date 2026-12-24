@@ -134,20 +134,37 @@
     }
 
     .ql-toolbar.ql-snow {
+      position: sticky;
+      top: 124px;
+      z-index: 15;
       border-radius: 0.75rem 0.75rem 0 0;
       border-color: #cbd5e1;
-      background: #f8fafc;
+      background: rgba(248, 250, 252, 0.96);
+      backdrop-filter: blur(8px);
     }
 
     .ql-container.ql-snow {
       border-radius: 0 0 0.75rem 0.75rem;
       border-color: #cbd5e1;
-      min-height: 210px;
-      font-size: 14px;
+      min-height: 440px;
+      font-size: 15px;
+    }
+
+    .ql-editor {
+      min-height: 440px;
+      line-height: 1.75;
+      padding: 18px 20px;
+    }
+
+    .ql-editor img {
+      border-radius: 0.75rem;
+      max-width: 100%;
+      height: auto;
+      margin: 12px 0;
     }
 
     .dark .ql-toolbar.ql-snow {
-      background: #132A1D;
+      background: rgba(19, 42, 29, 0.96);
       border-color: rgba(16, 185, 129, 0.25);
     }
 
@@ -1397,6 +1414,31 @@
       }
     }
 
+    async function uploadPostThumbnail(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      syncPostDraftFromInputs();
+      showToast('⏳ Đang tải ảnh đại diện...');
+      try {
+        const dataUrl = await readAsDataUrl(file);
+        const res = await api('/api/cms/upload', {
+          method: 'POST',
+          body: JSON.stringify({ name: file.name.replace(/\.[^.]+$/, ''), dataUrl }),
+        });
+        if (res?.ok && res.url) {
+          state.postDraft.image = res.url;
+          state.newPostGallery = [res.url];
+          showToast('✓ Đã cập nhật ảnh đại diện');
+          render();
+        } else {
+          showToast(res?.error || 'Không thể tải ảnh lên. Vui lòng thử ảnh PNG/JPG/WEBP.', 'error');
+        }
+      } catch (err) {
+        showToast(err?.message || 'Lỗi kết nối khi tải ảnh.', 'error');
+      }
+      inputEl.value = '';
+    }
+
     function selectPostThumbnail(url) {
       syncPostDraftFromInputs();
       state.postDraft.image = url;
@@ -1857,12 +1899,20 @@
         theme: 'snow',
         placeholder: state.postFormLang === 'en' ? 'Write article content here...' : 'Nhập nội dung chi tiết bài viết (có thể bôi đậm, H2/H3, chèn link, ảnh)...',
         modules: {
-          toolbar: [
-            [{ header: [2, 3, false] }],
-            ['bold', 'italic', 'underline', 'strike'],
-            [{ list: 'ordered' }, { list: 'bullet' }],
-            ['link', 'blockquote', 'clean'],
-          ],
+          toolbar: {
+            container: [
+              [{ header: [2, 3, false] }],
+              ['bold', 'italic', 'underline', 'strike'],
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              ['link', 'image', 'blockquote', 'clean'],
+            ],
+            handlers: {
+              image: () => {
+                const inp = document.getElementById('quill-inline-img-input');
+                if (inp) inp.click();
+              },
+            },
+          },
         },
       });
       const initialHtml = state.postDraft[state.postFormLang === 'en' ? 'contentEn' : 'contentVi'] || '';
@@ -1973,8 +2023,18 @@
       await saveBanner(payload);
     }
 
+    async function savePostWithStatus(forcedStatus) {
+      syncPostDraftFromInputs();
+      if (forcedStatus) {
+        state.postDraft.status = forcedStatus;
+        const stEl = document.getElementById('post-status');
+        if (stEl) stEl.value = forcedStatus;
+      }
+      await createPost();
+    }
+
     async function createPost(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
       syncPostDraftFromInputs();
       const d = state.postDraft;
       const gallery = state.newPostGallery || [];
@@ -2781,130 +2841,116 @@
                   <button type="button" onclick="saveBannerFromCard()" class="cta-shine px-5 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#16A34A] text-white text-xs font-bold cursor-pointer">${t('saveBanner')}</button>
                 </div>
               ` : state.showPostEditor ? `
-                <!-- Tab 1 (Editor View): Publish / Edit News & Event Article Card -->
-                <form onsubmit="createPost(event)" class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-6 space-y-4">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <h2 class="font-display text-lg font-bold">${d.id ? '✏️ Chỉnh sửa bài viết' : '📰 Đăng bài Tin tức / Sự kiện mới'}</h2>
-                      <button type="button" onclick="resetPostDraft(false)" class="text-xs font-bold text-slate-500 hover:text-red-600 cursor-pointer">(Hủy)</button>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <button type="button" onclick="autoTranslatePostToEn()" ${state.busyKey === 'translatePost' ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#14532D] dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-emerald-100 disabled:opacity-60">✨ Dịch VI → EN</button>
+                <!-- Tab 1 (Editor View): 2-Column WordPress/Notion-style Post Editor -->
+                <form onsubmit="createPost(event)" class="space-y-5">
+                  <!-- Sticky Top Action Bar -->
+                  <div class="sticky top-[60px] z-20 bg-white/95 dark:bg-[#0F2117]/95 backdrop-blur-md rounded-2xl border border-slate-200 dark:border-emerald-500/20 px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <h2 class="font-display text-base sm:text-lg font-bold">${d.id ? '✏️ Chỉnh sửa bài viết' : '📰 Đăng bài viết mới'}</h2>
                       <div class="inline-flex rounded-xl bg-slate-100 dark:bg-[#132A1D] p-1 border border-slate-200 dark:border-emerald-500/20 text-xs font-bold">
                         <button type="button" onclick="switchPostFormLang('vi')" class="px-2.5 py-1 rounded-lg cursor-pointer ${pLang === 'vi' ? 'bg-[#14532D] text-white' : 'text-slate-600 dark:text-slate-300'}">Tiếng Việt (VI)</button>
                         <button type="button" onclick="switchPostFormLang('en')" class="px-2.5 py-1 rounded-lg cursor-pointer ${pLang === 'en' ? 'bg-[#14532D] text-white' : 'text-slate-600 dark:text-slate-300'}">Tiếng Anh (EN)</button>
                       </div>
+                      <button type="button" onclick="autoTranslatePostToEn()" ${state.busyKey === 'translatePost' ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#14532D] dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-emerald-100 disabled:opacity-60">✨ Dịch VI → EN</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" onclick="openPostPreview()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 bg-white dark:bg-[#132A1D] hover:border-sky-400 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">👁️ Xem trước</button>
+                      <button type="button" onclick="savePostWithStatus('draft')" ${state.busyKey === 'savePost' ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#132A1D] hover:bg-slate-200 dark:hover:bg-[#183525] border border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer disabled:opacity-60">📝 Lưu nháp</button>
+                      <button type="button" onclick="savePostWithStatus(state.postDraft.id ? state.postDraft.status : 'published')" ${state.busyKey === 'savePost' ? 'disabled' : ''} class="cta-shine px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer shadow-xs">${state.busyKey === 'savePost' ? '<span class="btn-spinner"></span>Đang lưu...' : (d.id ? '💾 Lưu bài viết' : '🚀 Xuất bản')}</button>
                     </div>
                   </div>
 
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
-                    <div class="lg:col-span-2">
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tiêu đề bài viết (${pLang.toUpperCase()}) *</label>
-                      <input id="post-title" type="text" value="${esc(pLang === 'en' ? d.titleEn : d.titleVi)}" oninput="onPostTitleInput(this.value)" placeholder="${pLang === 'en' ? 'Enter English title...' : 'Nhập tiêu đề bài viết...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Danh mục chuyên mục (đồng bộ bộ lọc Web)</label>
-                      <select id="post-cat" onchange="state.postDraft.category=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-bold">
-                        ${(cats.includes(d.category) ? cats : [d.category, ...cats].filter(Boolean)).map((c) => `<option value="${esc(c)}" ${d.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn bài viết (Slug)</label>
-                      <div class="flex items-center rounded-xl border border-slate-300 dark:border-emerald-500/25 overflow-hidden bg-slate-50 dark:bg-[#132A1D]">
-                        <span class="px-2.5 text-xs text-slate-400 shrink-0 font-mono">/tin-tuc/</span>
-                        <input id="post-slug" type="text" value="${esc(d.slug)}" oninput="state.postDraft.slug=this.value; state.postDraft.slugTouched=true;" placeholder="tu-dong-sinh-tu-tieu-de" class="w-full py-2 pr-3 bg-transparent text-xs font-mono focus:outline-none" />
+                  <!-- 2-Column Main Editor Grid -->
+                  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Left Column (8 cols): Title, Excerpt & Roomy Rich Text Editor -->
+                    <div class="lg:col-span-8 bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5 sm:p-6 space-y-5">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tiêu đề bài viết (${pLang.toUpperCase()}) *</label>
+                        <input id="post-title" type="text" value="${esc(pLang === 'en' ? d.titleEn : d.titleVi)}" oninput="onPostTitleInput(this.value)" placeholder="${pLang === 'en' ? 'Enter article title...' : 'Nhập tiêu đề bài viết...'}" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-emerald-500/25 dark:bg-[#132A1D] text-base font-bold focus:outline-none focus:border-[#16A34A]" />
                       </div>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Ngày đăng (hiển thị DD/MM/YYYY)</label>
-                      <input id="post-date" type="date" value="${esc(d.publishedDate || todayIso)}" oninput="state.postDraft.publishedDate=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-mono text-xs" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Trạng thái đăng bài</label>
-                      <select id="post-status" onchange="state.postDraft.status=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-bold">
-                        <option value="published" ${d.status !== 'draft' ? 'selected' : ''}>✅ Xuất bản ngay (Hiển thị Web)</option>
-                        <option value="draft" ${d.status === 'draft' ? 'selected' : ''}>📝 Lưu nháp (Chưa đẩy lên Web)</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Link chuyển hướng ngoài (IGNITE...)</label>
-                      <input id="post-ext-url" type="url" value="${esc(d.externalUrl)}" oninput="state.postDraft.externalUrl=this.value" placeholder="https://... (tuỳ chọn)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
-                    </div>
-                  </div>
 
-                  <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-xs font-bold text-[#14532D] dark:text-emerald-300 cursor-pointer">
-                    <input id="post-featured" type="checkbox" ${d.featured ? 'checked' : ''} onchange="state.postDraft.featured=this.checked" class="rounded accent-[#16A34A]" />
-                    <span>⭐ Ghim làm Bài viết Nổi bật (hiển thị thẻ lớn 2 cột 55/45 ngay đầu trang Tech Blog &amp; Sự kiện)</span>
-                  </label>
-
-                  <div class="grid sm:grid-cols-12 gap-3 text-sm items-end">
-                    <div class="sm:col-span-6">
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn Ảnh đại diện (Thumbnail)</label>
-                      <input id="post-img" type="text" value="${esc(imgPreview)}" oninput="state.postDraft.image=this.value; this.dataset.touched='1'; const p=document.getElementById('post-img-preview'); if(p) p.src=toPublicUrl(this.value);" placeholder="/images/wp/archicad-hero.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-mono text-xs" />
-                    </div>
-                    <div class="sm:col-span-4">
-                      <label class="inline-flex w-full items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#14532D] cursor-pointer hover:bg-emerald-100">
-                        📁 Tải ảnh lên (nhiều ảnh)
-                        <input type="file" accept="image/*" multiple class="hidden" onchange="syncPostDraftFromInputs(); uploadMultipleImages(this, 'newPostGallery', 'post-img')" />
-                      </label>
-                    </div>
-                    <div class="sm:col-span-2 flex justify-end">
-                      <img id="post-img-preview" src="${esc(imgSrc)}" onerror="this.src='/greends-logo.png'" alt="Xem trước ảnh đại diện" class="w-24 h-14 rounded-xl object-cover border border-slate-200 dark:border-emerald-500/30 shadow-xs" />
-                    </div>
-                  </div>
-                  ${(state.newPostGallery || []).length ? `
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#132A1D] border border-slate-200 dark:border-emerald-500/20 space-y-2">
-                      <div class="text-[11px] font-bold text-slate-500 dark:text-slate-300">Ảnh đã tải lên (${state.newPostGallery.length}) — bấm ảnh để chọn làm Thumbnail hoặc bấm "Chèn bài" để đưa vào nội dung:</div>
-                      <div class="flex flex-wrap gap-2.5">
-                        ${state.newPostGallery.map((u, idx) => {
-                          const isThumb = imgPreview === u;
-                          return `
-                            <div class="relative group flex flex-col items-center gap-1 p-1.5 rounded-xl border ${isThumb ? 'border-[#16A34A] bg-emerald-50/70 dark:bg-emerald-500/15 ring-2 ring-[#16A34A]/30' : 'border-slate-200 dark:border-emerald-500/20 bg-white dark:bg-[#0F2117]'}">
-                              <img src="${esc(toPublicUrl(u))}" onclick="selectPostThumbnail('${esc(u)}')" title="Chọn làm ảnh đại diện" class="h-16 w-24 object-cover rounded-lg cursor-pointer" />
-                              <div class="flex items-center gap-1 w-full justify-between text-[10px]">
-                                <button type="button" onclick="selectPostThumbnail('${esc(u)}')" class="px-1.5 py-0.5 rounded font-bold cursor-pointer ${isThumb ? 'bg-[#16A34A] text-white' : 'bg-slate-100 dark:bg-[#132A1D] text-slate-600 dark:text-slate-300'}">${isThumb ? '✓ Đại diện' : 'Đặt đại diện'}</button>
-                                <button type="button" onclick="insertUrlToQuill('${esc(u)}')" class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold cursor-pointer">+ Chèn bài</button>
-                              </div>
-                              <button type="button" onclick="removeUploadedImg('newPostGallery', ${idx})" title="Xóa ảnh" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold cursor-pointer shadow">×</button>
-                            </div>
-                          `;
-                        }).join('')}
+                      <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tóm tắt ngắn (${pLang.toUpperCase()})</label>
+                        <textarea id="post-exc" rows="2" oninput="state.postDraft[state.postFormLang==='en'?'excerptEn':'excerptVi']=this.value" placeholder="${pLang === 'en' ? 'Short summary shown on the blog listing card...' : 'Mô tả ngắn hiển thị dưới tiêu đề ngoài trang Tin tức...'}" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-emerald-500/25 dark:bg-[#132A1D] text-sm leading-relaxed focus:outline-none focus:border-[#16A34A]">${esc(pLang === 'en' ? d.excerptEn : d.excerptVi)}</textarea>
                       </div>
-                    </div>
-                  ` : ''}
 
-                  <div>
-                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tóm tắt ngắn (${pLang.toUpperCase()})</label>
-                    <input id="post-exc" type="text" value="${esc(pLang === 'en' ? d.excerptEn : d.excerptVi)}" oninput="state.postDraft[state.postFormLang==='en'?'excerptEn':'excerptVi']=this.value" placeholder="${pLang === 'en' ? 'Short summary for news card...' : 'Mô tả ngắn hiển thị ngoài trang Tin tức...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] text-sm" />
-                  </div>
-
-                  <div class="space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Nội dung chi tiết (${pLang.toUpperCase()})</label>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-[#132A1D] border border-slate-200 dark:border-emerald-500/25 rounded-lg px-2 py-1 text-[11px]">
-                          <input id="quill-link-text" type="text" placeholder="Chữ hiển thị..." class="w-24 bg-transparent focus:outline-none" />
-                          <input id="quill-link-url" type="text" placeholder="https://..." class="w-32 bg-transparent font-mono focus:outline-none border-l border-slate-300 dark:border-emerald-500/25 pl-1.5" />
-                          <button type="button" onclick="insertLinkToQuill()" class="px-2 py-0.5 rounded bg-[#14532D] text-white font-bold cursor-pointer">🔗 Chèn Link</button>
+                      <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Nội dung chi tiết (${pLang.toUpperCase()})</label>
+                          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#14532D] dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-emerald-100">
+                            🖼️ Chèn ảnh vào bài
+                            <input id="quill-inline-img-input" type="file" accept="image/*" class="hidden" onchange="insertImageToQuill(this)" />
+                          </label>
                         </div>
-                        <label class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#132A1D] border border-slate-200 dark:border-emerald-500/25 text-[11px] font-bold cursor-pointer hover:border-[#16A34A]">
-                          🖼️ Chèn ảnh
-                          <input type="file" accept="image/*" class="hidden" onchange="insertImageToQuill(this)" />
-                        </label>
-                        <button type="button" onclick="openPostPreview()" class="px-2.5 py-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold cursor-pointer">👁️ Xem trước</button>
+                        <div id="post-quill-editor"></div>
                       </div>
                     </div>
-                    <div id="post-quill-editor"></div>
-                  </div>
 
-                  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-emerald-500/15">
-                    <button type="button" onclick="resetPostDraft(false)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#132A1D] text-xs font-bold cursor-pointer">Hủy &amp; quay lại</button>
-                    <div class="flex items-center gap-2">
-                      <button type="button" onclick="openPostPreview()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-emerald-500/25 text-xs font-bold cursor-pointer">👁️ Xem trước bài viết</button>
-                      <button type="submit" ${state.busyKey === 'savePost' ? 'disabled' : ''} class="cta-shine px-5 py-2.5 rounded-xl bg-[#16A34A] disabled:opacity-60 text-white text-xs font-bold cursor-pointer">${state.busyKey === 'savePost' ? '<span class="btn-spinner"></span>Đang lưu...' : (d.id ? '💾 Cập nhật bài viết' : '+ Lưu & Đăng bài viết')}</button>
+                    <!-- Right Column (4 cols): Publishing, Thumbnail (16:9) & Links Settings -->
+                    <div class="lg:col-span-4 space-y-5">
+                      <!-- Card 1: Publishing & Category -->
+                      <div class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5 space-y-4 text-sm">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-emerald-400">Cài đặt xuất bản</h3>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Trạng thái đăng bài</label>
+                          <select id="post-status" onchange="state.postDraft.status=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-emerald-500/25 dark:bg-[#132A1D] font-bold text-xs sm:text-sm">
+                            <option value="published" ${d.status !== 'draft' ? 'selected' : ''}>✅ Xuất bản ngay (Hiển thị Web)</option>
+                            <option value="draft" ${d.status === 'draft' ? 'selected' : ''}>📝 Lưu nháp (Chưa đẩy lên Web)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Danh mục</label>
+                          <select id="post-cat" onchange="state.postDraft.category=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-emerald-500/25 dark:bg-[#132A1D] font-bold text-xs sm:text-sm">
+                            ${(cats.includes(d.category) ? cats : [d.category, ...cats].filter(Boolean)).map((c) => `<option value="${esc(c)}" ${d.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Ngày đăng</label>
+                          <input id="post-date" type="date" value="${esc(d.publishedDate || todayIso)}" oninput="state.postDraft.publishedDate=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-emerald-500/25 dark:bg-[#132A1D] font-mono text-xs" />
+                        </div>
+                        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 cursor-pointer">
+                          <input id="post-featured" type="checkbox" ${d.featured ? 'checked' : ''} onchange="state.postDraft.featured=this.checked" class="mt-0.5 rounded accent-[#16A34A]" />
+                          <span class="text-xs leading-snug">
+                            <strong class="block text-[#14532D] dark:text-emerald-300">⭐ Ghim bài viết nổi bật</strong>
+                            <span class="text-[11px] text-slate-500 dark:text-slate-400">Hiển thị ưu tiên ở đầu trang Tin tức &amp; Sự kiện</span>
+                          </span>
+                        </label>
+                      </div>
+
+                      <!-- Card 2: Featured Image / Thumbnail (16:9) -->
+                      <div class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5 space-y-3 text-sm">
+                        <div class="flex items-center justify-between">
+                          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-emerald-400">Ảnh đại diện (Thumbnail)</h3>
+                          <span class="text-[10px] font-mono text-slate-400">16:9</span>
+                        </div>
+                        <div class="aspect-video w-full rounded-xl overflow-hidden border border-slate-200 dark:border-emerald-500/25 bg-slate-100 dark:bg-[#132A1D]">
+                          <img id="post-img-preview" src="${esc(imgSrc)}" onerror="this.src='/greends-logo.png'" alt="Xem trước ảnh đại diện" class="w-full h-full object-cover" />
+                        </div>
+                        <label class="inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold text-[#14532D] dark:text-emerald-300 cursor-pointer hover:bg-emerald-100 transition-colors">
+                          📷 Chọn ảnh đại diện
+                          <input type="file" accept="image/*" class="hidden" onchange="uploadPostThumbnail(this)" />
+                        </label>
+                        <div>
+                          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Hoặc dán đường dẫn ảnh</label>
+                          <input id="post-img" type="text" value="${esc(imgPreview)}" oninput="state.postDraft.image=this.value; const p=document.getElementById('post-img-preview'); if(p) p.src=toPublicUrl(this.value);" placeholder="/images/wp/archicad-hero.jpg" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-emerald-500/25 dark:bg-[#132A1D] font-mono text-[11px]" />
+                        </div>
+                      </div>
+
+                      <!-- Card 3: Slug & External Redirect -->
+                      <div class="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200 dark:border-emerald-500/20 p-5 space-y-3.5 text-sm">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-emerald-400">Đường dẫn &amp; Chuyển hướng</h3>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn (Slug)</label>
+                          <div class="flex items-center rounded-xl border border-slate-300 dark:border-emerald-500/25 overflow-hidden bg-slate-50 dark:bg-[#132A1D]">
+                            <span class="px-2.5 text-[11px] text-slate-400 shrink-0 font-mono">/tin-tuc/</span>
+                            <input id="post-slug" type="text" value="${esc(d.slug)}" oninput="state.postDraft.slug=this.value; state.postDraft.slugTouched=true;" placeholder="tu-dong-sinh-tu-tieu-de" class="w-full py-2 pr-3 bg-transparent text-xs font-mono focus:outline-none" />
+                          </div>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Link chuyển hướng ngoài</label>
+                          <input id="post-ext-url" type="url" value="${esc(d.externalUrl)}" oninput="state.postDraft.externalUrl=this.value" placeholder="https://... (IGNITE hoặc trang sự kiện)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-emerald-500/25 dark:bg-[#132A1D] text-xs" />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </form>
