@@ -140,12 +140,13 @@ export function cmsPostsToNews(cms, lang = 'vi') {
       id: p.id,
       slug: p.slug,
       title,
-      date: String(p.createdAt || '').slice(0, 10),
-      categories: [p.category || (isEn ? 'BIM News' : 'Tin tức BIM')],
+      date: p.publishedDate || String(p.createdAt || '').slice(0, 10),
+      categories: [p.category || (isEn ? 'News' : 'Tin tức')],
       image: p.image || '/images/wp/archicad-hero.jpg',
       excerpt: plainExcerpt,
       html: bodyHtml + extraImgs,
       externalUrl: p.externalUrl || '',
+      featured: !!p.featured,
       fromCms: true,
     };
   });

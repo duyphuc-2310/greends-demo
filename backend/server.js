@@ -1423,13 +1423,37 @@ function extractYoutubeId(input) {
     const baseSlug = slugify(body.slug || body.titleVi || body.titleEn) || 'tin-tuc';
     const gallery = Array.isArray(body.gallery) ? body.gallery.filter(Boolean) : [];
     const existingIdx = body.id ? (cms.customPosts || []).findIndex((p) => p.id === body.id) : -1;
+    const rawCat = String(body.category || 'Tin tức').trim();
+    const normCat = /^solibri model checker$/i.test(rawCat)
+      ? 'Solibri'
+      : /^archicad$/i.test(rawCat)
+      ? 'Archicad'
+      : /^đào tạo$/i.test(rawCat)
+      ? 'Đào tạo'
+      : /^tin tức$/i.test(rawCat)
+      ? 'Tin tức'
+      : rawCat;
+    const isFeatured = !!body.featured;
+    const rawDate = String(body.publishedDate || '').trim();
+    const publishedDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+      ? rawDate
+      : existingIdx >= 0
+      ? cms.customPosts[existingIdx].publishedDate || String(cms.customPosts[existingIdx].createdAt || '').slice(0, 10)
+      : new Date().toISOString().slice(0, 10);
+
+    if (isFeatured) {
+      cms.customPosts = (cms.customPosts || []).map((p) => ({ ...p, featured: false }));
+    }
+
     const post = {
       id: existingIdx >= 0 ? cms.customPosts[existingIdx].id : `post-${Date.now()}`,
       slug: body.slug ? slugify(body.slug) : existingIdx >= 0 ? cms.customPosts[existingIdx].slug : `${baseSlug}-${Date.now().toString().slice(-5)}`,
       titleVi: String(body.titleVi || '').trim(),
       titleEn: String(body.titleEn || '').trim(),
-      category: String(body.category || 'Tin tức BIM').trim(),
+      category: normCat,
       status: body.status === 'draft' ? 'draft' : 'published',
+      featured: isFeatured,
+      publishedDate,
       externalUrl: String(body.externalUrl || '').trim(),
       excerptVi: String(body.excerptVi || '').trim(),
       excerptEn: String(body.excerptEn || '').trim(),
@@ -1450,10 +1474,32 @@ function extractYoutubeId(input) {
       role: session.role,
       action: existingIdx >= 0 ? 'POST_UPDATE' : 'POST_CREATE',
       target: post.slug,
-      detail: `${existingIdx >= 0 ? 'Cập nhật' : 'Đăng'} bài viết: ${post.titleVi || post.titleEn}`,
+      detail: `${existingIdx >= 0 ? 'Cập nhật' : 'Đăng'} bài viết${post.featured ? ' (Nổi bật)' : ''}: ${post.titleVi || post.titleEn}`,
     });
     writeCms(cms);
     return sendJson(res, existingIdx >= 0 ? 200 : 201, { ok: true, post });
+  }
+
+  if (req.method === 'PATCH' && url.pathname.startsWith('/api/cms/posts/') && url.pathname.endsWith('/featured')) {
+    const id = decodeURIComponent(url.pathname.replace('/api/cms/posts/', '').replace('/featured', ''));
+    const body = await parseBody(req);
+    const cms = readCms();
+    const idx = (cms.customPosts || []).findIndex((p) => p.id === id);
+    if (idx === -1) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy bài viết.' });
+    const nextFeatured = body.featured !== undefined ? !!body.featured : !cms.customPosts[idx].featured;
+    cms.customPosts = cms.customPosts.map((p, i) => ({
+      ...p,
+      featured: i === idx ? nextFeatured : nextFeatured ? false : !!p.featured,
+    }));
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'POST_UPDATE',
+      target: cms.customPosts[idx].slug,
+      detail: `${nextFeatured ? 'Ghim' : 'Bỏ ghim'} bài viết nổi bật: ${cms.customPosts[idx].titleVi || cms.customPosts[idx].titleEn}`,
+    });
+    writeCms(cms);
+    return sendJson(res, 200, { ok: true, post: cms.customPosts[idx] });
   }
 
   if (req.method === 'DELETE' && url.pathname.startsWith('/api/cms/posts/')) {

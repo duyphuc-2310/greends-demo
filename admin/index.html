@@ -1690,6 +1690,11 @@
       return String(html || '');
     }
 
+    function formatDateVN(dateStr) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(dateStr || '');
+    }
+
     function syncPostDraftFromInputs() {
       const d = state.postDraft;
       const isEn = state.postFormLang === 'en';
@@ -1698,6 +1703,8 @@
       const slugEl = document.getElementById('post-slug');
       const catEl = document.getElementById('post-cat');
       const statusEl = document.getElementById('post-status');
+      const dateEl = document.getElementById('post-date');
+      const featEl = document.getElementById('post-featured');
       const extEl = document.getElementById('post-ext-url');
       const imgEl = document.getElementById('post-img');
       if (titleEl) d[isEn ? 'titleEn' : 'titleVi'] = titleEl.value;
@@ -1705,9 +1712,53 @@
       if (slugEl) d.slug = slugEl.value;
       if (catEl) d.category = catEl.value;
       if (statusEl) d.status = statusEl.value;
+      if (dateEl) d.publishedDate = dateEl.value;
+      if (featEl) d.featured = !!featEl.checked;
       if (extEl) d.externalUrl = extEl.value;
       if (imgEl) d.image = imgEl.value;
       if (quillInstance) d[isEn ? 'contentEn' : 'contentVi'] = quillInstance.root.innerHTML;
+    }
+
+    async function autoTranslatePostToEn() {
+      syncPostDraftFromInputs();
+      const d = state.postDraft;
+      if (!d.titleVi && !d.excerptVi) {
+        return showToast('Vui lòng nhập Tiêu đề / Tóm tắt Tiếng Việt trước khi dịch.', 'error');
+      }
+      await withBusy('translatePost', async () => {
+        showToast('✨ Đang dịch tự động tiêu đề & tóm tắt sang Tiếng Anh...', 'info');
+        const res = await api('/api/cms/translate-vi-en', {
+          method: 'POST',
+          body: JSON.stringify({
+            fields: {
+              titleEn: d.titleVi || '',
+              excerptEn: d.excerptVi || '',
+            },
+          }),
+        });
+        if (res?.ok && res.translated) {
+          if (res.translated.titleEn) d.titleEn = res.translated.titleEn;
+          if (res.translated.excerptEn) d.excerptEn = res.translated.excerptEn;
+          state.postFormLang = 'en';
+          showToast('✓ Đã dịch sang Tiếng Anh (EN) — hãy kiểm tra & bổ sung nội dung EN');
+          render();
+        } else {
+          showToast('Không thể dịch tự động lúc này.', 'error');
+        }
+      });
+    }
+
+    async function togglePostFeatured(id, nextFeatured) {
+      const res = await api(`/api/cms/posts/${encodeURIComponent(id)}/featured`, {
+        method: 'PATCH',
+        body: JSON.stringify({ featured: nextFeatured }),
+      });
+      if (res?.ok) {
+        showToast(nextFeatured ? '⭐ Đã ghim làm Bài viết Nổi bật đầu trang Tin tức' : 'Đã bỏ ghim bài viết nổi bật');
+        loadAll();
+      } else {
+        showToast(res?.error || 'Lỗi cập nhật trạng thái nổi bật', 'error');
+      }
     }
 
     function switchPostFormLang(lang) {
@@ -1812,8 +1863,10 @@
         titleEn: post.titleEn || '',
         slug: post.slug || '',
         slugTouched: true,
-        category: post.category || 'Tin tức BIM',
+        category: post.category || 'Archicad',
         status: post.status || 'published',
+        featured: !!post.featured,
+        publishedDate: post.publishedDate || String(post.createdAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
         externalUrl: post.externalUrl || '',
         excerptVi: post.excerptVi || '',
         excerptEn: post.excerptEn || '',
@@ -1839,8 +1892,10 @@
         titleEn: '',
         slug: '',
         slugTouched: false,
-        category: 'Tin tức BIM',
+        category: 'Archicad',
         status: 'published',
+        featured: false,
+        publishedDate: new Date().toISOString().slice(0, 10),
         externalUrl: '',
         excerptVi: '',
         excerptEn: '',
@@ -1883,6 +1938,8 @@
         slug: d.slug.trim(),
         category: d.category,
         status: d.status,
+        featured: !!d.featured,
+        publishedDate: d.publishedDate || new Date().toISOString().slice(0, 10),
         externalUrl: d.externalUrl.trim(),
         excerptVi: d.excerptVi.trim(),
         excerptEn: d.excerptEn.trim(),
@@ -2601,7 +2658,7 @@
         const d = state.postDraft;
         const imgPreview = d.image || (state.newPostGallery || [])[0] || '/images/wp/archicad-hero.jpg';
         const imgSrc = toPublicUrl(imgPreview);
-        const cats = ['Tin tức BIM', 'Tin công nghệ', 'Sự kiện / Cuộc thi', 'Hướng dẫn / Đào tạo'];
+        const cats = ['Archicad', 'Tin tức', 'Solibri', 'GEO5', 'ZWCAD', 'Catenda', 'Đào tạo', 'Sự kiện / Cuộc thi', 'Enscape / Chaos'];
         const todayIso = new Date().toISOString().slice(0, 10);
         const isExpired = b.autoDisableAfter && todayIso > b.autoDisableAfter;
         const activeNewsTab = state.newsSubTab || 'posts';
@@ -2683,9 +2740,12 @@
                       <h2 class="font-display text-lg font-bold">${d.id ? '✏️ Chỉnh sửa bài viết' : '📰 Đăng bài Tin tức / Sự kiện mới'}</h2>
                       <button type="button" onclick="resetPostDraft(false)" class="text-xs font-bold text-slate-500 hover:text-red-600 cursor-pointer">(Hủy)</button>
                     </div>
-                    <div class="inline-flex rounded-xl bg-slate-100 dark:bg-[#132A1D] p-1 border border-slate-200 dark:border-emerald-500/20 text-xs font-bold">
-                      <button type="button" onclick="switchPostFormLang('vi')" class="px-2.5 py-1 rounded-lg cursor-pointer ${pLang === 'vi' ? 'bg-[#14532D] text-white' : 'text-slate-600 dark:text-slate-300'}">Tiếng Việt (VI)</button>
-                      <button type="button" onclick="switchPostFormLang('en')" class="px-2.5 py-1 rounded-lg cursor-pointer ${pLang === 'en' ? 'bg-[#14532D] text-white' : 'text-slate-600 dark:text-slate-300'}">Tiếng Anh (EN)</button>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" onclick="autoTranslatePostToEn()" ${state.busyKey === 'translatePost' ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-[#14532D] dark:text-emerald-300 text-xs font-bold cursor-pointer hover:bg-emerald-100 disabled:opacity-60">✨ Dịch VI → EN</button>
+                      <div class="inline-flex rounded-xl bg-slate-100 dark:bg-[#132A1D] p-1 border border-slate-200 dark:border-emerald-500/20 text-xs font-bold">
+                        <button type="button" onclick="switchPostFormLang('vi')" class="px-2.5 py-1 rounded-lg cursor-pointer ${pLang === 'vi' ? 'bg-[#14532D] text-white' : 'text-slate-600 dark:text-slate-300'}">Tiếng Việt (VI)</button>
+                        <button type="button" onclick="switchPostFormLang('en')" class="px-2.5 py-1 rounded-lg cursor-pointer ${pLang === 'en' ? 'bg-[#14532D] text-white' : 'text-slate-600 dark:text-slate-300'}">Tiếng Anh (EN)</button>
+                      </div>
                     </div>
                   </div>
 
@@ -2695,20 +2755,24 @@
                       <input id="post-title" type="text" value="${esc(pLang === 'en' ? d.titleEn : d.titleVi)}" oninput="onPostTitleInput(this.value)" placeholder="${pLang === 'en' ? 'Enter English title...' : 'Nhập tiêu đề bài viết...'}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
                     </div>
                     <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Danh mục chuyên mục</label>
+                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Danh mục chuyên mục (đồng bộ bộ lọc Web)</label>
                       <select id="post-cat" onchange="state.postDraft.category=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-bold">
-                        ${cats.map((c) => `<option value="${esc(c)}" ${d.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                        ${(cats.includes(d.category) ? cats : [d.category, ...cats].filter(Boolean)).map((c) => `<option value="${esc(c)}" ${d.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
                       </select>
                     </div>
                   </div>
 
-                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+                  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                     <div>
                       <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn bài viết (Slug)</label>
                       <div class="flex items-center rounded-xl border border-slate-300 dark:border-emerald-500/25 overflow-hidden bg-slate-50 dark:bg-[#132A1D]">
                         <span class="px-2.5 text-xs text-slate-400 shrink-0 font-mono">/tin-tuc/</span>
                         <input id="post-slug" type="text" value="${esc(d.slug)}" oninput="state.postDraft.slug=this.value; state.postDraft.slugTouched=true;" placeholder="tu-dong-sinh-tu-tieu-de" class="w-full py-2 pr-3 bg-transparent text-xs font-mono focus:outline-none" />
                       </div>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Ngày đăng (hiển thị DD/MM/YYYY)</label>
+                      <input id="post-date" type="date" value="${esc(d.publishedDate || todayIso)}" oninput="state.postDraft.publishedDate=this.value" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-mono text-xs" />
                     </div>
                     <div>
                       <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Trạng thái đăng bài</label>
@@ -2718,10 +2782,15 @@
                       </select>
                     </div>
                     <div>
-                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Link chuyển hướng ngoài (Sự kiện IGNITE...)</label>
-                      <input id="post-ext-url" type="url" value="${esc(d.externalUrl)}" oninput="state.postDraft.externalUrl=this.value" placeholder="https://... (để trống nếu xem tại web)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
+                      <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Link chuyển hướng ngoài (IGNITE...)</label>
+                      <input id="post-ext-url" type="url" value="${esc(d.externalUrl)}" oninput="state.postDraft.externalUrl=this.value" placeholder="https://... (tuỳ chọn)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D]" />
                     </div>
                   </div>
+
+                  <label class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-xs font-bold text-[#14532D] dark:text-emerald-300 cursor-pointer">
+                    <input id="post-featured" type="checkbox" ${d.featured ? 'checked' : ''} onchange="state.postDraft.featured=this.checked" class="rounded accent-[#16A34A]" />
+                    <span>⭐ Ghim làm Bài viết Nổi bật (hiển thị thẻ lớn 2 cột 55/45 ngay đầu trang Tech Blog &amp; Sự kiện)</span>
+                  </label>
 
                   <div class="grid sm:grid-cols-12 gap-3 text-sm items-end">
                     <div class="sm:col-span-6">
@@ -2794,6 +2863,7 @@
                           <tr class="border-b border-slate-200 dark:border-emerald-500/20 text-slate-500 dark:text-slate-400">
                             <th class="py-2.5 pr-3 font-bold">Bài viết</th>
                             <th class="py-2.5 px-3 font-bold">Chuyên mục</th>
+                            <th class="py-2.5 px-3 font-bold">Ngày đăng</th>
                             <th class="py-2.5 px-3 font-bold">Song ngữ</th>
                             <th class="py-2.5 px-3 font-bold">Trạng thái</th>
                             <th class="py-2.5 pl-3 text-right font-bold">Thao tác</th>
@@ -2802,16 +2872,29 @@
                         <tbody class="divide-y divide-slate-100 dark:divide-emerald-500/15">
                           ${filteredPosts.map((p) => {
           const hasEn = !!(p.titleEn && p.contentEn && String(p.contentEn).replace(/<[^>]+>/g, '').trim());
+          const pDate = formatDateVN(p.publishedDate || String(p.createdAt || '').slice(0, 10));
+          const thumbUrl = toPublicUrl(p.image || '/images/wp/archicad-hero.jpg');
           return `
                               <tr class="hover:bg-slate-50 dark:hover:bg-[#132A1D]/60 transition-colors">
                                 <td class="py-3 pr-3">
-                                  <div class="font-bold text-slate-900 dark:text-white">${esc(p.titleVi || p.titleEn)}</div>
-                                  <div class="font-mono text-[11px] text-slate-400 mt-0.5">/tin-tuc/${esc(p.slug)}</div>
+                                  <div class="flex items-center gap-3">
+                                    <img src="${esc(thumbUrl)}" onerror="this.src='/greends-logo.png'" alt="" class="w-14 h-10 rounded-lg object-cover border border-slate-200 dark:border-emerald-500/20 shrink-0" />
+                                    <div class="min-w-0">
+                                      <div class="flex items-center gap-1.5">
+                                        ${p.featured ? `<span class="px-1.5 py-0.5 rounded bg-[#14532D] text-white text-[10px] font-bold shrink-0">⭐ Nổi bật</span>` : ''}
+                                        <span class="font-bold text-slate-900 dark:text-white truncate">${esc(p.titleVi || p.titleEn)}</span>
+                                      </div>
+                                      <div class="font-mono text-[11px] text-slate-400 mt-0.5">/tin-tuc/${esc(p.slug)}</div>
+                                    </div>
+                                  </div>
                                 </td>
-                                <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#132A1D] font-bold">${esc(p.category)}</span></td>
+                                <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium">${esc(p.category)}</span></td>
+                                <td class="py-3 px-3 font-mono text-slate-500 whitespace-nowrap">${esc(pDate)}</td>
                                 <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${hasEn ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'}">${hasEn ? '✓ VI + EN' : 'Thiếu EN'}</span></td>
                                 <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'draft' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${p.status === 'draft' ? 'Nháp' : 'Đã đăng'}</span></td>
-                                <td class="py-3 pl-3 text-right whitespace-nowrap space-x-2">
+                                <td class="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
+                                  <button type="button" onclick="togglePostFeatured('${esc(p.id)}', ${!p.featured})" title="${p.featured ? 'Bỏ ghim nổi bật' : 'Ghim làm Bài viết Nổi bật đầu trang'}" class="px-2 py-1 rounded-lg border ${p.featured ? 'bg-amber-50 border-amber-300 text-amber-700' : 'border-slate-200 dark:border-emerald-500/25 text-slate-500 hover:border-amber-400'} font-bold cursor-pointer">${p.featured ? '★ Đang ghim' : '☆ Ghim'}</button>
+                                  ${p.status !== 'draft' ? `<a href="${esc(toPublicUrl('/tin-tuc/' + p.slug))}" target="_blank" class="inline-block px-2 py-1 rounded-lg border border-slate-200 dark:border-emerald-500/25 font-bold text-slate-600 dark:text-slate-300 hover:border-[#16A34A] hover:text-[#16A34A]">Xem ↗</a>` : ''}
                                   <button type="button" onclick='editExistingPost(${JSON.stringify(p).replace(/'/g, '&#39;')})' class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-emerald-500/25 font-bold text-[#16A34A] hover:border-[#16A34A] cursor-pointer">Sửa</button>
                                   <button type="button" onclick="deletePost('${esc(p.id)}')" class="px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-500/35 font-bold text-red-600 dark:text-[#f87171] hover:bg-red-50 cursor-pointer">Xóa</button>
                                 </td>
@@ -3717,10 +3800,15 @@
                   <button type="button" onclick="state.previewPostModal=false; renderModals();" class="text-sm font-bold text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
                 </div>
                 <div class="p-6 overflow-y-auto space-y-4">
-                  <div class="text-xs font-bold text-[#16A34A]">${esc(d.category)} · <span class="font-mono text-slate-400">/tin-tuc/${esc(d.slug || 'bai-viet-moi')}</span></div>
+                  ${pImg ? `<img src="${esc(pImg)}" class="w-full max-h-64 object-cover rounded-xl border" />` : ''}
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${d.featured ? `<span class="px-2.5 py-0.5 rounded-full bg-[#14532D] text-white text-[11px] font-bold">⭐ Nổi bật</span>` : ''}
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium">${esc(d.category)}</span>
+                    <span class="font-mono text-xs text-slate-400">${esc(formatDateVN(d.publishedDate || new Date().toISOString().slice(0, 10)))}</span>
+                    <span class="font-mono text-xs text-slate-400">· /tin-tuc/${esc(d.slug || 'bai-viet-moi')}</span>
+                  </div>
                   <h2 class="font-display text-2xl font-extrabold">${esc(pTitle)}</h2>
                   ${pExc ? `<p class="text-sm text-slate-500 italic">${esc(pExc)}</p>` : ''}
-                  ${pImg ? `<img src="${esc(pImg)}" class="w-full max-h-64 object-cover rounded-xl border" />` : ''}
                   <div class="prose prose-sm max-w-none dark:prose-invert leading-relaxed space-y-3 [&_h2]:text-lg [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-5 [&_a]:text-[#16A34A] [&_a]:underline">${pHtml}</div>
                 </div>
               </div>

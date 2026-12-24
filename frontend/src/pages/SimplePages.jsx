@@ -247,8 +247,9 @@ export function NewsPage({ lang }) {
     return [...list].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   }, [langPosts, query, selectedCat, sortBy]);
 
-  const featuredPost = page === 1 && filtered.length > 0 ? filtered[0] : null;
-  const remainingAfterFeatured = filtered.length > 0 ? filtered.slice(1) : [];
+  const pinnedOrFirst = filtered.find((p) => p.featured) || filtered[0] || null;
+  const featuredPost = page === 1 ? pinnedOrFirst : null;
+  const remainingAfterFeatured = pinnedOrFirst ? filtered.filter((p) => p !== pinnedOrFirst) : [];
   const totalPages = Math.max(1, Math.ceil(remainingAfterFeatured.length / PAGE_SIZE));
   const currentPosts =
     page === 1
