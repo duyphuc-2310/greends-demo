@@ -262,7 +262,7 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 <input
                   type="text"
                   tabIndex={-1}
@@ -289,63 +289,54 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                     </a>
                   </div>
                 )}
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
-                    {lang === 'vi' ? 'Loại yêu cầu *' : 'Request Type *'}
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {reqCards.map((c) => {
-                      const active = form.requestType === c.id;
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            setForm((p) => ({ ...p, requestType: c.id }));
-                            if ((c.id === 'training' || c.id === 'outsourcing') && fieldErrors.products) {
-                              setFieldErrors((p) => ({ ...p, products: '' }));
-                            }
-                          }}
-                          className={`px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer text-center ${
-                            active
-                              ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm shadow-emerald-600/20'
-                              : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 dark:bg-[#08150E] dark:text-slate-200 dark:border-emerald-500/25 dark:hover:border-emerald-400'
-                          }`}
-                        >
-                          {lang === 'vi' ? c.vi : c.en}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
 
-                {/* Customer Type Radio: Doanh nghiệp (default) / Cá nhân */}
-                <div>
-                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-2">
-                    {lang === 'vi' ? 'Quý khách cần tư vấn cho *' : 'Consultation for *'}
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {[
-                      { id: 'business', vi: 'Doanh nghiệp', en: 'Business / Organization', icon: Building2 },
-                      { id: 'individual', vi: 'Cá nhân', en: 'Individual', icon: User },
-                    ].map((opt) => {
-                      const active = form.customerType === opt.id;
-                      const Icon = opt.icon;
-                      return (
-                        <label
-                          key={opt.id}
-                          className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-sm font-bold cursor-pointer transition-all ${
-                            active
-                              ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-500/15 text-[#14532D] dark:text-emerald-300 ring-2 ring-emerald-500/15'
-                              : 'border-slate-200 dark:border-emerald-500/25 bg-white dark:bg-[#08150E] text-slate-700 dark:text-slate-200 hover:border-emerald-400'
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="customerType"
-                            value={opt.id}
-                            checked={active}
-                            onChange={() => {
+                {/* Request Type & Customer Type (Segmented Control) */}
+                <div className="space-y-5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Loại yêu cầu *' : 'Request Type *'}
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {reqCards.map((c) => {
+                        const active = form.requestType === c.id;
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setForm((p) => ({ ...p, requestType: c.id }));
+                              if ((c.id === 'training' || c.id === 'outsourcing') && fieldErrors.products) {
+                                setFieldErrors((p) => ({ ...p, products: '' }));
+                              }
+                            }}
+                            className={`px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer text-center ${
+                              active
+                                ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm shadow-emerald-600/20'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 dark:bg-[#08150E] dark:text-slate-200 dark:border-emerald-500/25 dark:hover:border-emerald-400'
+                            }`}
+                          >
+                            {lang === 'vi' ? c.vi : c.en}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Đối tượng *' : 'Customer Type *'}
+                    </label>
+                    <div className="bg-slate-100 dark:bg-[#08150E] p-1 rounded-xl inline-flex gap-1">
+                      {[
+                        { id: 'business', vi: 'Doanh nghiệp', en: 'Business' },
+                        { id: 'individual', vi: 'Cá nhân', en: 'Individual' },
+                      ].map((opt) => {
+                        const active = form.customerType === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
                               setForm((p) => ({
                                 ...p,
                                 customerType: opt.id,
@@ -355,153 +346,139 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                                 setFieldErrors((p) => ({ ...p, company: '' }));
                               }
                             }}
-                            className="accent-emerald-600 w-4 h-4 shrink-0"
-                          />
-                          <Icon className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                          <span>{lang === 'vi' ? opt.vi : opt.en}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* GROUP 1: THÔNG TIN LIÊN HỆ */}
-                <div className="pt-3 border-t border-slate-100 dark:border-emerald-500/15 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-[#14532D] dark:text-emerald-300 text-[11px] font-extrabold flex items-center justify-center">
-                      1
-                    </span>
-                    <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#14532D] dark:text-emerald-400">
-                      {lang === 'vi' ? 'Thông tin liên hệ' : 'Contact Information'}
-                    </h2>
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                        {lang === 'vi' ? 'Họ và tên *' : 'Full Name *'}
-                      </label>
-                      <div className="relative">
-                        <User className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          required
-                          type="text"
-                          value={form.fullName}
-                          onChange={(e) => {
-                            setForm({ ...form, fullName: e.target.value });
-                            if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: '' }));
-                          }}
-                          placeholder={lang === 'vi' ? 'Nguyễn Văn A' : 'John Doe'}
-                          className={inputCls(fieldErrors.fullName, true)}
-                        />
-                      </div>
-                      {fieldErrors.fullName && (
-                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.fullName}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                        {lang === 'vi' ? 'Số điện thoại *' : 'Phone Number *'}
-                      </label>
-                      <div className="relative">
-                        <Phone className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          required
-                          type="tel"
-                          value={form.phone}
-                          onChange={(e) => {
-                            setForm({ ...form, phone: e.target.value });
-                            if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: '' }));
-                          }}
-                          placeholder="0912 345 678"
-                          className={inputCls(fieldErrors.phone, true)}
-                        />
-                      </div>
-                      {fieldErrors.phone && (
-                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.phone}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                        {lang === 'vi' ? 'Email công việc *' : 'Work Email *'}
-                      </label>
-                      <div className="relative">
-                        <Mail className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          required
-                          type="email"
-                          value={form.email}
-                          onChange={(e) => {
-                            setForm({ ...form, email: e.target.value });
-                            if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
-                          }}
-                          placeholder="name@company.com"
-                          className={inputCls(fieldErrors.email, true)}
-                        />
-                      </div>
-                      {fieldErrors.email && (
-                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.email}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                        {form.customerType === 'business'
-                          ? lang === 'vi'
-                            ? 'Tên công ty / Tổ chức *'
-                            : 'Company / Organization *'
-                          : lang === 'vi'
-                          ? 'Tên công ty / Tổ chức (tùy chọn)'
-                          : 'Company / Organization (optional)'}
-                      </label>
-                      <div className="relative">
-                        <Building2 className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          required={form.customerType === 'business'}
-                          type="text"
-                          value={form.company}
-                          onChange={(e) => {
-                            setForm({ ...form, company: e.target.value });
-                            if (fieldErrors.company) setFieldErrors((p) => ({ ...p, company: '' }));
-                          }}
-                          placeholder={lang === 'vi' ? 'Công ty TNHH / Tập đoàn...' : 'Company or organization name...'}
-                          className={inputCls(fieldErrors.company, true)}
-                        />
-                      </div>
-                      {fieldErrors.company && (
-                        <p className="text-xs text-red-600 font-semibold mt-1">{fieldErrors.company}</p>
-                      )}
+                            className={`px-4 py-2 rounded-lg text-xs sm:text-sm transition-all cursor-pointer ${
+                              active
+                                ? 'bg-white dark:bg-[#132A1D] shadow-sm text-emerald-700 dark:text-emerald-300 font-medium'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
+                            }`}
+                          >
+                            {lang === 'vi' ? opt.vi : opt.en}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
-                {/* GROUP 2: NỘI DUNG CẦN TƯ VẤN */}
-                <div className="pt-3 border-t border-slate-100 dark:border-emerald-500/15 space-y-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-[#14532D] dark:text-emerald-300 text-[11px] font-extrabold flex items-center justify-center">
-                      2
-                    </span>
-                    <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#14532D] dark:text-emerald-400">
-                      {lang === 'vi' ? 'Nội dung cần tư vấn' : 'Consultation Details'}
-                    </h2>
+                {/* Contact Info Fields */}
+                <div className="grid sm:grid-cols-2 gap-x-5 gap-y-5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Họ và tên *' : 'Full Name *'}
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        required
+                        type="text"
+                        value={form.fullName}
+                        onChange={(e) => {
+                          setForm({ ...form, fullName: e.target.value });
+                          if (fieldErrors.fullName) setFieldErrors((p) => ({ ...p, fullName: '' }));
+                        }}
+                        placeholder={lang === 'vi' ? 'Nhập họ và tên' : 'Enter full name'}
+                        className={inputCls(fieldErrors.fullName, true)}
+                      />
+                    </div>
+                    {fieldErrors.fullName && (
+                      <p className="text-xs text-red-600 font-medium mt-1">{fieldErrors.fullName}</p>
+                    )}
                   </div>
 
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Số điện thoại *' : 'Phone *'}
+                    </label>
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        required
+                        type="tel"
+                        value={form.phone}
+                        onChange={(e) => {
+                          setForm({ ...form, phone: e.target.value });
+                          if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: '' }));
+                        }}
+                        placeholder="0912 345 678"
+                        className={inputCls(fieldErrors.phone, true)}
+                      />
+                    </div>
+                    {fieldErrors.phone && (
+                      <p className="text-xs text-red-600 font-medium mt-1">{fieldErrors.phone}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      Email *
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        required
+                        type="email"
+                        value={form.email}
+                        onChange={(e) => {
+                          setForm({ ...form, email: e.target.value });
+                          if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+                        }}
+                        placeholder="name@company.com"
+                        className={inputCls(fieldErrors.email, true)}
+                      />
+                    </div>
+                    {fieldErrors.email && (
+                      <p className="text-xs text-red-600 font-medium mt-1">{fieldErrors.email}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {form.customerType === 'business'
+                        ? lang === 'vi'
+                          ? 'Tên công ty *'
+                          : 'Company *'
+                        : lang === 'vi'
+                        ? 'Tên công ty'
+                        : 'Company'}
+                    </label>
+                    <div className="relative">
+                      <Building2 className="w-4 h-4 text-slate-400 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        required={form.customerType === 'business'}
+                        type="text"
+                        value={form.company}
+                        onChange={(e) => {
+                          setForm({ ...form, company: e.target.value });
+                          if (fieldErrors.company) setFieldErrors((p) => ({ ...p, company: '' }));
+                        }}
+                        placeholder={lang === 'vi' ? 'Nhập tên công ty' : 'Enter company name'}
+                        className={inputCls(fieldErrors.company, true)}
+                      />
+                    </div>
+                    {fieldErrors.company && (
+                      <p className="text-xs text-red-600 font-medium mt-1">{fieldErrors.company}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Single Thin Divider before Consultation Details */}
+                <div className="pt-6 border-t border-slate-100 dark:border-emerald-500/15 space-y-5">
                 <div ref={prodMenuRef} className="relative">
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300">
                       {needsProduct
                         ? lang === 'vi'
-                          ? 'Phần mềm quan tâm * (có thể chọn nhiều)'
-                          : 'Software of Interest * (multi-select)'
+                          ? 'Phần mềm quan tâm *'
+                          : 'Software of Interest *'
                         : lang === 'vi'
-                        ? 'Phần mềm quan tâm (không bắt buộc)'
-                        : 'Software of Interest (optional)'}
+                        ? 'Phần mềm quan tâm'
+                        : 'Software of Interest'}
                     </label>
-                    <span className="text-xs font-bold text-[#16A34A]">
-                      {lang === 'vi' ? `Đã chọn: ${form.products.length}` : `Selected: ${form.products.length}`}
-                    </span>
+                    {form.products.length > 0 && (
+                      <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                        {lang === 'vi' ? `Đã chọn: ${form.products.length}` : `Selected: ${form.products.length}`}
+                      </span>
+                    )}
                   </div>
 
                   {/* Compact Multi-select Dropdown Trigger */}
@@ -643,10 +620,10 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                 </div>
 
                 {/* License Qty + Referral Source (+ OS if Trial) */}
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid sm:grid-cols-2 gap-x-5 gap-y-5">
                   <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Số lượng bản quyền dự kiến' : 'Estimated License Count'}
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Số lượng bản quyền' : 'License Count'}
                     </label>
                     <div className="relative">
                       <select
@@ -664,8 +641,8 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Bạn biết đến GreenDS qua đâu?' : 'How did you hear about GreenDS?'}
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Nguồn biết đến' : 'Referral Source'}
                     </label>
                     <div className="relative">
                       <select
@@ -673,7 +650,7 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                         onChange={(e) => setForm((p) => ({ ...p, referralSource: e.target.value }))}
                         className={`${inputCls(false)} appearance-none pr-10 cursor-pointer`}
                       >
-                        <option value="">{lang === 'vi' ? '— Chọn nguồn (tùy chọn) —' : '— Select source (optional) —'}</option>
+                        <option value="">{lang === 'vi' ? 'Chọn nguồn (tùy chọn)' : 'Select source (optional)'}</option>
                         {referralOptions.map((opt) => (
                           <option key={opt} value={opt}>
                             {opt}
@@ -687,8 +664,8 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
 
                 {form.requestType === 'trial' && (
                   <div>
-                    <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                      {lang === 'vi' ? 'Hệ điều hành sử dụng' : 'Operating System'}
+                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                      {lang === 'vi' ? 'Hệ điều hành' : 'Operating System'}
                     </label>
                     <div className="relative">
                       <select
@@ -705,8 +682,8 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                 )}
 
                 <div>
-                  <label className="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-                    {lang === 'vi' ? 'Ghi chú / Nhu cầu chi tiết' : 'Notes / Detailed Requirements'}
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+                    {lang === 'vi' ? 'Ghi chú' : 'Notes'}
                   </label>
                   <textarea
                     rows={3}
@@ -714,8 +691,8 @@ export default function LeadFormPage({ lang, mode = 'quote' }) {
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                     placeholder={
                       lang === 'vi'
-                        ? 'Chia sẻ thêm về quy mô dự án, thời gian dự kiến triển khai hoặc yêu cầu đặc biệt...'
-                        : 'Share project scope, expected timeline, or any specific requirements...'
+                        ? 'Nhu cầu chi tiết, quy mô dự án hoặc thời gian triển khai...'
+                        : 'Project scope, timeline, or specific requirements...'
                     }
                     className={inputCls(false)}
                   />
