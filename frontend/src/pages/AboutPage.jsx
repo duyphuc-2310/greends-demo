@@ -17,69 +17,17 @@ import {
 import { COMPANY_INFO } from '../data/translations';
 
 const VENDOR_PARTNERS = [
-  {
-    name: 'Graphisoft',
-    subVi: 'Archicad · BIMcloud · BIMx',
-    subEn: 'Archicad · BIMcloud · BIMx',
-    logo: '/images/wp/banners/1.svg',
-    logoCls: 'h-14 max-w-[160px]',
-    to: '/san-pham?vendor=Graphisoft#products',
-  },
-  {
-    name: 'Chaos',
-    subVi: 'Enscape · V-Ray · Corona · Veras',
-    subEn: 'Enscape · V-Ray · Corona · Veras',
-    logo: '/images/wp/banners/12.svg',
-    logoCls: 'h-14 max-w-[160px]',
-    to: '/san-pham?vendor=Chaos#products',
-  },
-  {
-    name: 'Nemetschek',
-    subVi: 'Solibri · Allplan · Bluebeam',
-    subEn: 'Solibri · Allplan · Bluebeam',
-    logo: '/images/wp/prod_allplan.png',
-    logoCls: 'h-9 max-w-[155px]',
-    to: '/san-pham?vendor=Nemetschek#products',
-  },
-  {
-    name: 'ZWSOFT',
-    subVi: 'ZWCAD · 2D/3D CAD chuẩn DWG',
-    subEn: 'ZWCAD · 2D/3D DWG CAD',
-    logo: '/images/wp/prod_zwcad.png',
-    logoCls: 'h-9 max-w-[150px]',
-    to: '/san-pham?vendor=ZWSOFT#products',
-  },
-  {
-    name: 'FINE',
-    subVi: 'GEO5 · Địa kỹ thuật chuyên sâu',
-    subEn: 'GEO5 · Geotechnical Suite',
-    logo: '/images/wp/banners/10.svg',
-    logoCls: 'h-14 max-w-[150px]',
-    to: '/san-pham?vendor=Fine#products',
-  },
-  {
-    name: 'Catenda',
-    subVi: 'OpenBIM CDE · ISO 19650',
-    subEn: 'OpenBIM CDE · ISO 19650',
-    logo: '/images/wp/banners/4.svg',
-    logoCls: 'h-14 max-w-[160px]',
-    to: '/san-pham/catenda',
-  },
-  {
-    name: 'D5 Render',
-    subVi: 'Diễn họa Real-time & AI',
-    subEn: 'Real-time Ray-tracing & AI',
-    logo: null,
-    to: '/san-pham/d5-render',
-  },
-  {
-    name: 'EPTAR',
-    subVi: 'Add-on Cốt thép & Địa hình',
-    subEn: 'Reinforcement & BIM Add-ons',
-    logo: '/images/wp/banners/7-1.svg',
-    logoCls: 'h-14 max-w-[155px]',
-    to: '/san-pham/eptar',
-  },
+  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/archicad' },
+  { src: '/images/wp/banners/2.svg', alt: 'Graphisoft BIMcloud', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/bimcloud' },
+  { src: '/images/wp/banners/3.svg', alt: 'Graphisoft BIMx', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/bimx' },
+  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/enscape' },
+  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/v-ray' },
+  { src: '/images/wp/banners/9.svg', alt: 'Solibri (Nemetschek)', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/solibri' },
+  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', cls: 'h-7 sm:h-8 max-w-[145px]', to: '/san-pham/allplan' },
+  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', cls: 'h-7 sm:h-8 max-w-[145px]', to: '/san-pham/zwcad' },
+  { src: '/images/wp/banners/10.svg', alt: 'GEO5 (FINE Software)', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/geo5' },
+  { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/catenda' },
+  { src: '/images/wp/banners/7-1.svg', alt: 'EPTAR', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/eptar' },
 ];
 
 const GALLERY_ITEMS = [
@@ -335,9 +283,9 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* 3. OFFICIAL SOFTWARE VENDOR PARTNERS (White Card Grid) */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      {/* 3. OFFICIAL SOFTWARE VENDOR PARTNERS MARQUEE (Matching HomePage) */}
+      <section className="py-12 sm:py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
@@ -356,41 +304,25 @@ export default function AboutPage({ lang }) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {VENDOR_PARTNERS.map((vendor) => (
-              <Link
-                key={vendor.name}
-                to={vendor.to}
-                className="group logo-surface bg-white border border-slate-200 rounded-xl p-6 flex flex-col items-center justify-between text-center gap-4 shadow-2xs hover:-translate-y-1 hover:shadow-md hover:border-emerald-300 transition-all duration-200"
-              >
-                <div className="h-16 w-full flex items-center justify-center">
-                  {vendor.logo ? (
-                    <img
-                      src={vendor.logo}
-                      alt={vendor.name}
-                      className={`${vendor.logoCls} w-auto object-contain transition-transform duration-200 group-hover:scale-105`}
-                    />
-                  ) : (
-                    <div className="inline-flex items-center gap-2.5 transition-transform duration-200 group-hover:scale-105">
-                      <span className="w-9 h-9 rounded-lg bg-slate-900 text-white font-display font-extrabold text-sm flex items-center justify-center tracking-tight">
-                        D5
-                      </span>
-                      <span className="font-display text-lg font-extrabold tracking-tight text-slate-900">
-                        D5 Render
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="space-y-0.5">
-                  <div className="font-display text-sm font-bold text-slate-900 group-hover:text-[#14532D] transition-colors">
-                    {vendor.name}
-                  </div>
-                  <div className="text-[11px] sm:text-xs text-slate-500">
-                    {lang === 'vi' ? vendor.subVi : vendor.subEn}
-                  </div>
-                </div>
-              </Link>
-            ))}
+          <div className="relative overflow-hidden logo-surface bg-white border border-slate-200/80 py-4 rounded-2xl shadow-xs">
+            <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10" />
+            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10" />
+            <div className="animate-marquee items-center gap-10 sm:gap-14">
+              {[...VENDOR_PARTNERS, ...VENDOR_PARTNERS].map((item, i) => (
+                <Link
+                  key={`${item.alt}-${i}`}
+                  to={item.to}
+                  title={item.alt}
+                  className="h-20 sm:h-24 px-3 flex items-center justify-center shrink-0 opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300"
+                >
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    className={`${item.cls} w-auto object-contain`}
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
