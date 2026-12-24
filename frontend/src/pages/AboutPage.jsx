@@ -21,7 +21,7 @@ import { COMPANY_INFO } from '../data/translations';
 
 const TEAM_PHOTOS = [
   {
-    src: '/images/team/greends-team-ignite.jpg',
+    src: '/images/team/greends-team-ignite-full.jpg',
     captionVi: 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam',
     captionEn: 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam',
     pos: 'object-[center_62%]',
