@@ -36,6 +36,7 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.woff': 'font/woff',
@@ -561,12 +562,12 @@ function getSession(req, url) {
   return activeSessions.get(token) || null;
 }
 
-function parseBody(req) {
+function parseBody(req, maxBytes = 25_000_000) {
   return new Promise((resolve, reject) => {
     let data = '';
     req.on('data', (chunk) => {
       data += chunk;
-      if (data.length > 6_000_000) {
+      if (data.length > maxBytes) {
         reject(new Error('Payload too large'));
         req.destroy();
       }
@@ -1279,14 +1280,20 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/cms/upload') {
-    const body = await parseBody(req);
+    let body;
+    try {
+      body = await parseBody(req, 25_000_000);
+    } catch (err) {
+      return sendJson(res, 413, { ok: false, error: 'Ảnh quá dung lượng cho phép (tối đa ~18MB).' });
+    }
     const dataUrl = String(body.dataUrl || '');
-    const m = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,(.+)$/i);
+    const m = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);base64,(.+)$/i);
     if (!m) {
-      return sendJson(res, 400, { ok: false, error: 'Chỉ hỗ trợ ảnh PNG, JPG, WEBP hoặc SVG.' });
+      return sendJson(res, 400, { ok: false, error: 'Chỉ hỗ trợ ảnh PNG, JPG, WEBP, GIF, AVIF hoặc SVG.' });
     }
     const ext = m[1].toLowerCase().replace('svg+xml', 'svg').replace('jpeg', 'jpg');
     const safeName = `${slugify(body.name || 'img') || 'img'}-${Date.now()}.${ext}`;
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
     fs.writeFileSync(path.join(UPLOADS_DIR, safeName), Buffer.from(m[2], 'base64'));
     return sendJson(res, 201, { ok: true, url: `/images/uploads/${safeName}` });
   }

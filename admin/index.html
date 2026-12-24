@@ -1363,26 +1363,65 @@
     async function uploadMultipleImages(inputEl, stateKey, urlInputId) {
       const files = Array.from(inputEl.files || []);
       if (!files.length) return;
+      showToast(`⏳ Đang tải lên ${files.length} ảnh...`);
       const uploaded = [];
+      let lastError = '';
       for (const file of files) {
-        const dataUrl = await readAsDataUrl(file);
-        const res = await api('/api/cms/upload', {
-          method: 'POST',
-          body: JSON.stringify({ name: file.name.replace(/\.[^.]+$/, ''), dataUrl }),
-        });
-        if (res?.ok && res.url) uploaded.push(res.url);
+        try {
+          const dataUrl = await readAsDataUrl(file);
+          const res = await api('/api/cms/upload', {
+            method: 'POST',
+            body: JSON.stringify({ name: file.name.replace(/\.[^.]+$/, ''), dataUrl }),
+          });
+          if (res?.ok && res.url) {
+            uploaded.push(res.url);
+          } else {
+            lastError = res?.error || 'Không thể tải ảnh lên máy chủ.';
+          }
+        } catch (err) {
+          lastError = err?.message || 'Lỗi kết nối khi tải ảnh.';
+        }
       }
+      inputEl.value = '';
       if (uploaded.length) {
         state[stateKey] = [...(state[stateKey] || []), ...uploaded];
+        if (stateKey === 'newPostGallery') {
+          state.postDraft.image = uploaded[0];
+        }
         const urlEl = document.getElementById(urlInputId);
-        if (urlEl && !urlEl.dataset.touched) urlEl.value = state[stateKey][0];
-        showToast(`✓ Uploaded ${uploaded.length} image(s)`);
+        if (urlEl) urlEl.value = uploaded[0];
+        showToast(`✓ Đã tải lên ${uploaded.length} ảnh thành công`);
         render();
+      } else {
+        showToast(lastError || 'Tải ảnh thất bại. Vui lòng thử ảnh PNG/JPG/WEBP nhỏ hơn 15MB.', 'error');
       }
     }
 
+    function selectPostThumbnail(url) {
+      syncPostDraftFromInputs();
+      state.postDraft.image = url;
+      render();
+    }
+
+    function insertUrlToQuill(url) {
+      if (!url || !quillInstance) return;
+      quillInstance.focus();
+      const range = quillInstance.getSelection(true);
+      const idx = range ? range.index : quillInstance.getLength();
+      quillInstance.insertEmbed(idx, 'image', url);
+      quillInstance.setSelection(idx + 1);
+      const key = state.postFormLang === 'en' ? 'contentEn' : 'contentVi';
+      state.postDraft[key] = quillInstance.root.innerHTML;
+      showToast('✓ Đã chèn ảnh vào nội dung bài viết');
+    }
+
     function removeUploadedImg(stateKey, idx) {
+      syncPostDraftFromInputs();
+      const removed = (state[stateKey] || [])[idx];
       state[stateKey] = (state[stateKey] || []).filter((_, i) => i !== idx);
+      if (stateKey === 'newPostGallery' && state.postDraft.image === removed) {
+        state.postDraft.image = state[stateKey][0] || '/images/wp/archicad-hero.jpg';
+      }
       render();
     }
 
@@ -1781,20 +1820,29 @@
     async function insertImageToQuill(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const dataUrl = await new Promise((resolve) => {
-        const fr = new FileReader();
-        fr.onload = () => resolve(fr.result);
-        fr.readAsDataURL(file);
-      });
-      const res = await api('/api/cms/upload', {
-        method: 'POST',
-        body: JSON.stringify({ name: file.name.replace(/\.[^.]+$/, ''), dataUrl }),
-      });
-      if (res?.ok && res.url && quillInstance) {
-        const range = quillInstance.getSelection(true) || { index: quillInstance.getLength() };
-        quillInstance.insertEmbed(range.index, 'image', res.url);
-        quillInstance.setSelection(range.index + 1);
-        showToast('✓ Đã chèn ảnh vào bài viết');
+      showToast('⏳ Đang tải ảnh lên...');
+      try {
+        const dataUrl = await readAsDataUrl(file);
+        const res = await api('/api/cms/upload', {
+          method: 'POST',
+          body: JSON.stringify({ name: file.name.replace(/\.[^.]+$/, ''), dataUrl }),
+        });
+        if (res?.ok && res.url) {
+          if (quillInstance) {
+            quillInstance.focus();
+            const range = quillInstance.getSelection(true);
+            const idx = range ? range.index : quillInstance.getLength();
+            quillInstance.insertEmbed(idx, 'image', res.url);
+            quillInstance.setSelection(idx + 1);
+            const key = state.postFormLang === 'en' ? 'contentEn' : 'contentVi';
+            state.postDraft[key] = quillInstance.root.innerHTML;
+          }
+          showToast('✓ Đã chèn ảnh vào bài viết');
+        } else {
+          showToast(res?.error || 'Không thể tải ảnh lên. Vui lòng thử ảnh PNG/JPG/WEBP.', 'error');
+        }
+      } catch (err) {
+        showToast(err?.message || 'Lỗi tải ảnh lên máy chủ.', 'error');
       }
       input.value = '';
     }
@@ -2795,7 +2843,7 @@
                   <div class="grid sm:grid-cols-12 gap-3 text-sm items-end">
                     <div class="sm:col-span-6">
                       <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Đường dẫn Ảnh đại diện (Thumbnail)</label>
-                      <input id="post-img" type="text" value="${esc(imgPreview)}" oninput="state.postDraft.image=this.value; this.dataset.touched='1';" placeholder="/images/wp/archicad-hero.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-mono text-xs" />
+                      <input id="post-img" type="text" value="${esc(imgPreview)}" oninput="state.postDraft.image=this.value; this.dataset.touched='1'; const p=document.getElementById('post-img-preview'); if(p) p.src=toPublicUrl(this.value);" placeholder="/images/wp/archicad-hero.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:bg-[#132A1D] font-mono text-xs" />
                     </div>
                     <div class="sm:col-span-4">
                       <label class="inline-flex w-full items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#14532D] cursor-pointer hover:bg-emerald-100">
@@ -2804,9 +2852,29 @@
                       </label>
                     </div>
                     <div class="sm:col-span-2 flex justify-end">
-                      <img src="${esc(imgSrc)}" onerror="this.src='/greends-logo.png'" alt="Xem trước ảnh đại diện" class="w-24 h-14 rounded-xl object-cover border border-slate-200 dark:border-emerald-500/30 shadow-xs" />
+                      <img id="post-img-preview" src="${esc(imgSrc)}" onerror="this.src='/greends-logo.png'" alt="Xem trước ảnh đại diện" class="w-24 h-14 rounded-xl object-cover border border-slate-200 dark:border-emerald-500/30 shadow-xs" />
                     </div>
                   </div>
+                  ${(state.newPostGallery || []).length ? `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#132A1D] border border-slate-200 dark:border-emerald-500/20 space-y-2">
+                      <div class="text-[11px] font-bold text-slate-500 dark:text-slate-300">Ảnh đã tải lên (${state.newPostGallery.length}) — bấm ảnh để chọn làm Thumbnail hoặc bấm "Chèn bài" để đưa vào nội dung:</div>
+                      <div class="flex flex-wrap gap-2.5">
+                        ${state.newPostGallery.map((u, idx) => {
+                          const isThumb = imgPreview === u;
+                          return `
+                            <div class="relative group flex flex-col items-center gap-1 p-1.5 rounded-xl border ${isThumb ? 'border-[#16A34A] bg-emerald-50/70 dark:bg-emerald-500/15 ring-2 ring-[#16A34A]/30' : 'border-slate-200 dark:border-emerald-500/20 bg-white dark:bg-[#0F2117]'}">
+                              <img src="${esc(toPublicUrl(u))}" onclick="selectPostThumbnail('${esc(u)}')" title="Chọn làm ảnh đại diện" class="h-16 w-24 object-cover rounded-lg cursor-pointer" />
+                              <div class="flex items-center gap-1 w-full justify-between text-[10px]">
+                                <button type="button" onclick="selectPostThumbnail('${esc(u)}')" class="px-1.5 py-0.5 rounded font-bold cursor-pointer ${isThumb ? 'bg-[#16A34A] text-white' : 'bg-slate-100 dark:bg-[#132A1D] text-slate-600 dark:text-slate-300'}">${isThumb ? '✓ Đại diện' : 'Đặt đại diện'}</button>
+                                <button type="button" onclick="insertUrlToQuill('${esc(u)}')" class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold cursor-pointer">+ Chèn bài</button>
+                              </div>
+                              <button type="button" onclick="removeUploadedImg('newPostGallery', ${idx})" title="Xóa ảnh" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold cursor-pointer shadow">×</button>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
 
                   <div>
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tóm tắt ngắn (${pLang.toUpperCase()})</label>
