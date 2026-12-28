@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
-  BadgeCheck,
   CheckCircle2,
   ChevronRight,
   Compass,
@@ -57,55 +56,15 @@ const VENDOR_PARTNERS = [
   { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/catenda' },
 ];
 
-/**
- * Official Certificates & Awards.
- * Drop real scans into frontend/public/images/certificates/ with the matching filename
- * and they will automatically replace the preview artwork with zero code edits.
- */
-const CERTIFICATES = [
-  {
-    id: 'official-partner',
-    src: '/images/certificates/official-partner-graphisoft.jpg',
-    hasRealScan: false,
-    badgeVi: 'Đối tác Ủy quyền từ 2015',
-    badgeEn: 'Official Partner Since 2015',
-    issuer: 'GRAPHISOFT SE · Budapest, Hungary',
-    titleVi: 'Official Partner Certificate — GRAPHISOFT Vietnam',
-    titleEn: 'Official Partner Certificate — GRAPHISOFT Vietnam',
-    subtitleVi: 'Chứng nhận Đối tác Ủy quyền Cấp cao nhất tại Việt Nam về phân phối Archicad, BIMcloud & BIMx.',
-    subtitleEn: 'Highest-tier Authorized Partner in Vietnam for Archicad, BIMcloud & BIMx licensing.',
-    year: '2015 – 2026',
-    accent: 'emerald',
-  },
-  {
-    id: 'asia-best-seller',
-    src: '/images/wp/banners/Chung-nhang-best-seller-2018.jpg',
-    hasRealScan: true,
-    badgeVi: 'Giải thưởng Khu vực Châu Á',
-    badgeEn: 'Asia Region Award',
-    issuer: 'GRAPHISOFT Asia · APPC 2018',
-    titleVi: 'GRAPHISOFT Asia Best Seller & Deal of the Year',
-    titleEn: 'GRAPHISOFT Asia Best Seller & Deal of the Year',
-    subtitleVi: 'Chứng nhận danh hiệu Deal of the Year khu vực Châu Á trao tặng Công ty TNHH Giải Pháp Rồng Xanh.',
-    subtitleEn: 'Official APPC2018 Deal of the Year Award presented to Green Dragon Solution.',
-    year: '2018',
-    accent: 'amber',
-  },
-  {
-    id: 'training-multivendor',
-    src: '/images/certificates/authorized-training-partner.jpg',
-    hasRealScan: false,
-    badgeVi: 'Đào tạo & Đối tác Đa hãng',
-    badgeEn: 'Training & Multi-Vendor Partner',
-    issuer: 'Graphisoft Learn · Chaos · ZWSOFT · FINE',
-    titleVi: 'Authorized Training & Multi-Vendor Partner',
-    titleEn: 'Authorized Training & Multi-Vendor Partner',
-    subtitleVi: 'Đào tạo chuẩn Graphisoft Learn và ủy quyền chính hãng Chaos, ZWSOFT, Nemetschek & FINE GEO5.',
-    subtitleEn: 'Graphisoft Learn training partner & authorized reseller for Chaos, ZWSOFT, Nemetschek & FINE GEO5.',
-    year: 'Authorized',
-    accent: 'teal',
-  },
-];
+const GRAPHISOFT_AWARD = {
+  src: '/images/wp/banners/Chung-nhang-best-seller-2018.jpg',
+  titleVi: 'GRAPHISOFT Asia Best Seller & Deal of the Year Award',
+  titleEn: 'GRAPHISOFT Asia Best Seller & Deal of the Year Award',
+  subtitleVi:
+    'Chứng nhận danh hiệu APPC2018 Deal of the Year khu vực Châu Á do hãng GRAPHISOFT trao tặng Công ty TNHH Giải Pháp Rồng Xanh (08/10/2018).',
+  subtitleEn:
+    'Official APPC2018 Deal of the Year Award for Asia Region presented by GRAPHISOFT to Green Dragon Solution (Oct 8, 2018).',
+};
 
 /**
  * 4 completely unique real photos (zero overlap with Hero, Story, or Meaning section).
@@ -154,73 +113,23 @@ const TEAM_PROFILES = [
   },
 ];
 
-function CertificateVisual({ cert, isVi, large = false }) {
-  const [imgFailed, setImgFailed] = useState(!cert.hasRealScan);
-
-  if (!imgFailed) {
-    return (
-      <img
-        src={cert.src}
-        alt={isVi ? cert.titleVi : cert.titleEn}
-        onError={() => setImgFailed(true)}
-        className="w-full h-full object-contain"
-      />
-    );
-  }
-
-  // Elegant structured certificate preview when scan image is not yet placed on disk
-  return (
-    <div className="w-full h-full rounded-lg border border-[#D1E3D8] bg-gradient-to-br from-[#F8FAF9] via-white to-[#EDF5F0] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
-      {/* Subtle geometric corner accent */}
-      <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-[#15803D]/10" />
-      <div className="pointer-events-none absolute -bottom-10 -left-10 w-28 h-28 rounded-full bg-[#0E3B26]/5" />
-
-      <div className="relative flex items-center justify-between gap-2 border-b border-[#D1E3D8] pb-2.5">
-        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#15803D]">
-          {cert.issuer}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F5EC] px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#166534]">
-          {cert.year}
-        </span>
-      </div>
-
-      <div className="relative text-center my-auto py-2 space-y-1.5">
-        <div className="mx-auto w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-[#15803D] flex items-center justify-center">
-          <BadgeCheck className={large ? 'w-7 h-7' : 'w-6 h-6'} strokeWidth={1.75} />
-        </div>
-        <div className={`font-heading font-extrabold text-[#0F172A] leading-snug ${large ? 'text-xl sm:text-2xl' : 'text-xs sm:text-sm'}`}>
-          {isVi ? cert.titleVi : cert.titleEn}
-        </div>
-        <div className={`font-mono uppercase tracking-[0.16em] text-[#15803D] font-bold ${large ? 'text-sm' : 'text-[10px]'}`}>
-          GREEN DRAGON SOLUTION (GREENDS)
-        </div>
-      </div>
-
-      <div className="relative flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-[10px] text-[#64748B]">
-        <span>{isVi ? 'Bản quyền & Đào tạo chính hãng' : 'Official Partner Credential'}</span>
-        <span className="font-mono text-[#15803D] font-semibold">VERIFIED</span>
-      </div>
-    </div>
-  );
-}
-
 export default function AboutPage({ lang }) {
   const isVi = lang === 'vi';
-  const [selectedCert, setSelectedCert] = useState(null);
+  const [certLightboxOpen, setCertLightboxOpen] = useState(false);
 
   useEffect(() => {
-    if (!selectedCert) return undefined;
+    if (!certLightboxOpen) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedCert(null);
+      if (e.key === 'Escape') setCertLightboxOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [selectedCert]);
+  }, [certLightboxOpen]);
 
   const metrics = isVi
     ? [
@@ -577,77 +486,110 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* 4. CHỨNG NHẬN ỦY QUYỀN & GIẢI THƯỞNG GRAPHISOFT (#chung-nhan) — White */}
+      {/* 4. CHỨNG NHẬN & GIẢI THƯỞNG CHÍNH HÃNG GRAPHISOFT (#chung-nhan) — White, Authentic Single-Award Showcase */}
       <section id="chung-nhan" className="bg-white py-16 lg:py-20 scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="max-w-3xl">
+          <RevealOnScroll className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
-              {isVi ? 'CHỨNG NHẬN CHÍNH HÃNG' : 'OFFICIAL CREDENTIALS'}
+              {isVi ? 'CHỨNG NHẬN CHÍNH HÃNG' : 'OFFICIAL RECOGNITION'}
             </p>
-            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
               {isVi ? (
                 <>
-                  Chứng nhận Đối tác Ủy quyền &{' '}
-                  <span className="text-[#15803D]">Giải thưởng GRAPHISOFT</span>
+                  <span className="font-light">Chứng nhận &amp; </span>
+                  <span className="font-bold text-[#15803D]">Giải thưởng GRAPHISOFT</span>
                 </>
               ) : (
                 <>
-                  Official Partner Certificates &{' '}
-                  <span className="text-[#15803D]">GRAPHISOFT Awards</span>
+                  <span className="font-light">Official </span>
+                  <span className="font-bold text-[#15803D]">GRAPHISOFT Recognition</span>
                 </>
               )}
             </h2>
             <p className="mt-2.5 text-sm sm:text-base text-[#475569]">
               {isVi
-                ? 'Khẳng định 100% phần mềm bản quyền chính hãng, chứng nhận trực tiếp từ hãng và năng lực đào tạo chuẩn quốc tế.'
-                : 'Guaranteeing 100% genuine vendor-authorized licensing, direct manufacturer certification, and certified training capability.'}
+                ? 'Khẳng định 100% phần mềm bản quyền chính hãng, uy tín đối tác ủy quyền và năng lực triển khai BIM chuẩn quốc tế.'
+                : 'Affirming 100% genuine licensed software, authorized partner status, and internationally aligned BIM delivery.'}
             </p>
-          </div>
+          </RevealOnScroll>
 
-          {/* 3-Column Certificates Grid (strict object-contain, Lightbox zoom, staggered reveal) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {CERTIFICATES.map((cert, idx) => (
-              <RevealOnScroll key={cert.id} delay={idx * 90} className="h-full">
-                <div className="group h-full bg-[#F8FAF9] rounded-2xl border border-[#E2E8F0] p-5 flex flex-col justify-between gap-4 hover:border-[#D1E3D8] hover:shadow-lg hover:shadow-emerald-950/5 transition-all">
-                  <div className="space-y-4">
-                    {/* Strict object-contain certificate frame on crisp white */}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCert(cert)}
-                      className="w-full logo-surface bg-white border border-slate-200 rounded-xl p-3 aspect-[4/3] overflow-hidden flex items-center justify-center cursor-pointer relative group-hover:border-[#15803D]/50 transition"
-                    >
-                      <CertificateVisual cert={cert} isVi={isVi} />
-                      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#0F172A]/80 text-white text-[11px] font-medium px-2.5 py-1 opacity-0 group-hover:opacity-100 transition">
-                        <Expand className="w-3 h-3" />
-                        <span>{isVi ? 'Phóng to' : 'Zoom'}</span>
-                      </span>
-                    </button>
+          {/* 2-Column Featured Authentic Certificate Card */}
+          <RevealOnScroll>
+            <div className="bg-[#F8FAF9] rounded-2xl lg:rounded-3xl border border-[#E2E8F0] ring-1 ring-slate-900/5 shadow-xl shadow-emerald-950/5 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left 6 cols — Real High-Res APPC2018 Certificate Scan (strict object-contain) */}
+              <div className="lg:col-span-6">
+                <button
+                  type="button"
+                  onClick={() => setCertLightboxOpen(true)}
+                  className="group w-full logo-surface bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 aspect-[4/3] overflow-hidden flex items-center justify-center shadow-sm hover:border-[#15803D]/60 hover:shadow-md transition cursor-pointer relative"
+                >
+                  <img
+                    src={GRAPHISOFT_AWARD.src}
+                    alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+                    className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[#0F172A]/85 text-white text-xs font-medium px-3 py-1.5 opacity-90 group-hover:opacity-100 transition">
+                    <Expand className="w-3.5 h-3.5" />
+                    <span>{isVi ? 'Xem rõ chứng nhận' : 'Zoom certificate'}</span>
+                  </span>
+                </button>
+              </div>
 
-                    <div>
-                      <span className="inline-block rounded-full bg-[#E8F5EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#166534] mb-2">
-                        {isVi ? cert.badgeVi : cert.badgeEn}
-                      </span>
-                      <h3 className="font-heading text-base font-bold text-[#0F172A] leading-snug">
-                        {isVi ? cert.titleVi : cert.titleEn}
-                      </h3>
-                      <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-[1.6]">
-                        {isVi ? cert.subtitleVi : cert.subtitleEn}
-                      </p>
-                    </div>
-                  </div>
+              {/* Right 6 cols — Authentic Recognition Story & Partner Credentials */}
+              <div className="lg:col-span-6 space-y-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#166534]">
+                  <Award className="w-3.5 h-3.5 text-[#15803D]" />
+                  <span>{isVi ? 'Giải thưởng Khu vực Châu Á · APPC 2018' : 'Asia Region Award · APPC 2018'}</span>
+                </span>
 
+                <h3 className="font-heading text-2xl sm:text-[26px] font-bold text-[#0F172A] leading-snug">
+                  {isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+                </h3>
+
+                <p className="text-[15px] sm:text-base text-[#475569] leading-[1.65]">
+                  {isVi ? GRAPHISOFT_AWARD.subtitleVi : GRAPHISOFT_AWARD.subtitleEn}
+                </p>
+
+                <ul className="space-y-2.5 pt-1">
+                  {(isVi
+                    ? [
+                        'Official Partner cấp cao nhất của GRAPHISOFT tại Việt Nam từ năm 2015',
+                        '100% bản quyền phần mềm chính hãng kèm chứng nhận ủy quyền & hóa đơn VAT',
+                        'Đội ngũ kỹ sư đào tạo & tư vấn triển khai OpenBIM được chứng nhận từ hãng',
+                      ]
+                    : [
+                        'Highest-tier GRAPHISOFT Official Partner in Vietnam since 2015',
+                        '100% authentic software licenses with direct vendor certificates & VAT',
+                        'Vendor-certified BIM engineering and OpenBIM training specialists',
+                      ]
+                  ).map((point) => (
+                    <li key={point} className="flex items-start gap-2.5 text-sm text-[#475569]">
+                      <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" strokeWidth={2.2} />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-2 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setSelectedCert(cert)}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#15803D] hover:text-[#166534] cursor-pointer transition pt-1"
+                    onClick={() => setCertLightboxOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#15803D] hover:bg-[#166534] text-white px-5 py-2.5 text-sm font-semibold shadow-sm transition cursor-pointer"
                   >
-                    <Expand className="w-3.5 h-3.5" />
-                    <span>{isVi ? 'Xem rõ chứng nhận' : 'View certificate'}</span>
+                    <Expand className="w-4 h-4" />
+                    <span>{isVi ? 'Xem rõ chứng nhận' : 'View Full Certificate'}</span>
                   </button>
+                  <Link
+                    to="/lien-he"
+                    className="group inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white hover:border-[#15803D] hover:text-[#15803D] text-[#0F172A] px-5 py-2.5 text-sm font-semibold transition"
+                  >
+                    <span>{isVi ? 'Yêu cầu hồ sơ năng lực' : 'Request Company Profile'}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
                 </div>
-              </RevealOnScroll>
-            ))}
-          </div>
+              </div>
+            </div>
+          </RevealOnScroll>
         </div>
       </section>
 
@@ -914,16 +856,16 @@ export default function AboutPage({ lang }) {
       </section>
 
       {/* CERTIFICATE LIGHTBOX MODAL (Esc / Backdrop / X button) */}
-      {selectedCert && (
+      {certLightboxOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          onClick={() => setSelectedCert(null)}
+          onClick={() => setCertLightboxOpen(false)}
           className="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6"
         >
           <button
             type="button"
-            onClick={() => setSelectedCert(null)}
+            onClick={() => setCertLightboxOpen(false)}
             aria-label={isVi ? 'Đóng chứng nhận' : 'Close certificate'}
             className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition"
           >
@@ -934,17 +876,19 @@ export default function AboutPage({ lang }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-4xl logo-surface bg-white rounded-2xl p-3 sm:p-5 shadow-2xl border border-slate-200"
           >
-            <div className="w-full aspect-[4/3] max-h-[72vh] flex items-center justify-center overflow-hidden rounded-xl bg-white">
-              <CertificateVisual cert={selectedCert} isVi={isVi} large />
-            </div>
+            <img
+              src={GRAPHISOFT_AWARD.src}
+              alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+              className="w-full max-h-[75vh] object-contain rounded-xl"
+            />
           </div>
 
           <div className="mt-4 text-center max-w-2xl">
             <div className="text-white font-heading font-bold text-sm sm:text-base">
-              {isVi ? selectedCert.titleVi : selectedCert.titleEn}
+              {isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
             </div>
             <div className="text-[#D1E7DA] text-xs sm:text-sm mt-1">
-              {isVi ? selectedCert.subtitleVi : selectedCert.subtitleEn}
+              {isVi ? GRAPHISOFT_AWARD.subtitleVi : GRAPHISOFT_AWARD.subtitleEn}
             </div>
           </div>
         </div>
