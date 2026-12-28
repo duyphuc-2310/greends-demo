@@ -29,6 +29,7 @@ const ROUTE_TITLES = {
   '/archicad-bim-competition': 'Cuộc thi Archicad BIM Competition | GreenDS',
   '/ve-greends': 'Về GreenDS — Đối tác Chính thức Graphisoft tại Việt Nam',
   '/bao-gia': 'Liên hệ & Tư vấn Giải pháp GreenDS',
+  '/lien-he': 'Liên hệ & Hợp tác cùng GreenDS',
 };
 
 function ScrollToTop() {
@@ -110,6 +111,7 @@ function AnimatedRoutes({ lang }) {
           <Route path="/archicad-bim-competition" element={<CompetitionPage lang={lang} />} />
           <Route path="/ve-greends" element={<AboutPage lang={lang} />} />
           <Route path="/bao-gia" element={<LeadFormPage lang={lang} mode="quote" />} />
+          <Route path="/lien-he" element={<LeadFormPage lang={lang} mode="quote" />} />
           <Route path="/dung-thu" element={<LeadFormPage lang={lang} mode="trial" />} />
           <Route path="*" element={<HomePage lang={lang} />} />
         </Routes>
@@ -141,14 +143,8 @@ export default function App() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadProductsList();
-      loadProductDetail();
-      loadService();
-      loadAbout();
-      loadCompetition();
       loadSimplePages();
       loadNewsDetail();
-      loadLeadForm();
     }, 500);
     return () => clearTimeout(timer);
   }, []);

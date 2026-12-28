@@ -1,844 +1,776 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Award,
-  MapPin,
-  Phone,
-  Mail,
   ArrowRight,
-  ChevronRight,
-  ChevronLeft,
-  X,
-  Building2,
+  Award,
   CheckCircle2,
-  Plus,
-  Minus,
-  Users,
-  Headphones,
+  ChevronRight,
+  Compass,
   GraduationCap,
+  Headphones,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  X,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
 
-const TEAM_PHOTOS = [
-  {
-    src: '/images/team/greends-team-ignite-full.jpg',
-    captionVi: 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam',
-    captionEn: 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam',
-    pos: 'object-[center_62%]',
-  },
-  {
-    src: '/images/team/greends-team-workshop-2026.jpg',
-    captionVi: 'Workshop Archicad Offline 2026 — Design Intelligence: Kiến tạo tương lai thiết kế',
-    captionEn: 'Archicad Offline Workshop 2026 — Design Intelligence',
-    pos: 'object-center',
-  },
-  {
-    src: '/images/team/greends-team-booth.jpg',
-    captionVi: 'Đội ngũ kỹ thuật & tư vấn GreenDS hỗ trợ trải nghiệm giải pháp BIM trực tiếp',
-    captionEn: 'GreenDS technical & consulting specialists hosting live BIM demos',
-    pos: 'object-center',
-  },
+const CLIENT_LOGOS = [
+  { src: '/images/wp/banners/14-1.svg', alt: 'FPT Software' },
+  { src: '/images/wp/banners/16-1.svg', alt: 'Kume Design Asia' },
+  { src: '/images/wp/banners/22.svg', alt: 'VACS' },
+  { src: '/images/wp/banners/12-1.svg', alt: 'NSN' },
+  { src: '/images/wp/banners/18-1.svg', alt: 'MiTek' },
+  { src: '/images/wp/banners/23.svg', alt: 'SUGIKO' },
+  { src: '/images/wp/banners/24.svg', alt: 'EVNPECC4' },
+  { src: '/images/wp/banners/25.svg', alt: 'TECCO 2' },
+  { src: '/images/wp/banners/15.svg', alt: 'Hoàng Tấn' },
+  { src: '/images/wp/banners/19.svg', alt: 'APC' },
+  { src: '/images/wp/banners/20.svg', alt: 'STRUCterre' },
+  { src: '/images/wp/banners/21.svg', alt: 'BAY Studio' },
+  { src: '/images/wp/partners/Khach-hang-GreenDS.svg', alt: 'Sơn Thành' },
+  { src: '/images/wp/partners/AHH_Khach-hang-GreenDS.svg', alt: 'AHH' },
+  { src: '/images/wp/partners/LaPerle_Logo-1.svg', alt: 'LaPerle' },
+  { src: '/images/wp/banners/10-1.svg', alt: 'plan|B' },
+  { src: '/images/wp/banners/11-1.svg', alt: 'AAR' },
+  { src: '/images/wp/banners/9-1.svg', alt: 'BODC' },
 ];
 
 const VENDOR_PARTNERS = [
-  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/archicad' },
-  { src: '/images/wp/banners/2.svg', alt: 'Graphisoft BIMcloud', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/bimcloud' },
-  { src: '/images/wp/banners/3.svg', alt: 'Graphisoft BIMx', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/bimx' },
-  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/enscape' },
-  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/v-ray' },
-  { src: '/images/wp/banners/9.svg', alt: 'Solibri (Nemetschek)', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/solibri' },
-  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', cls: 'h-7 sm:h-8 max-w-[145px]', to: '/san-pham/allplan' },
-  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', cls: 'h-7 sm:h-8 max-w-[145px]', to: '/san-pham/zwcad' },
-  { src: '/images/wp/banners/10.svg', alt: 'GEO5 (FINE Software)', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/geo5' },
-  { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/catenda' },
-  { src: '/images/wp/banners/7-1.svg', alt: 'EPTAR', cls: 'h-24 sm:h-28 max-w-[230px]', to: '/san-pham/eptar' },
+  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/archicad' },
+  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/enscape' },
+  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/v-ray' },
+  { src: '/images/wp/banners/9.svg', alt: 'Solibri (Nemetschek)', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/solibri' },
+  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', cls: 'h-6 sm:h-7 max-w-[130px]', to: '/san-pham/allplan' },
+  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', cls: 'h-6 sm:h-7 max-w-[130px]', to: '/san-pham/zwcad' },
+  { src: '/images/wp/banners/10.svg', alt: 'GEO5 (FINE Software)', cls: 'h-14 sm:h-16 max-w-[160px]', to: '/san-pham/geo5' },
+  { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/catenda' },
 ];
 
-const GALLERY_ITEMS = [
+/**
+ * Structured team profiles ready for individual portrait replacement from CMS/assets.
+ * If `photo` is empty, a clean monogram placeholder renders automatically.
+ */
+const TEAM_PROFILES = [
   {
-    src: '/images/wp/news_7639.png',
-    captionVi: 'Triển lãm giải pháp Archicad tại Đại hội Hội Kiến trúc sư TP.HCM',
-    captionEn: 'Archicad exhibition at Ho Chi Minh City Architects Association Congress',
+    id: 'leadership',
+    initials: 'GD',
+    photo: '/images/team/greends-team-workshop-2026.jpg',
+    photoPos: 'object-[42%_22%]',
+    nameVi: 'Ban Lãnh đạo GreenDS',
+    nameEn: 'GreenDS Leadership',
+    roleVi: 'Chiến lược & Phát triển Đối tác Hãng',
+    roleEn: 'Strategy & Global Vendor Alliances',
+    specialtyVi: 'Kết nối hệ sinh thái Graphisoft, Chaos, Nemetschek & ZWSOFT tại Việt Nam từ 2015.',
+    specialtyEn: 'Leading Graphisoft, Chaos, Nemetschek & ZWSOFT partnerships in Vietnam since 2015.',
   },
   {
-    src: '/images/wp/news_7659.jpg',
-    captionVi: 'GreenDS & GEO5 đồng hành tại Hội nghị Quốc tế GEOTEC HANOI',
-    captionEn: 'GreenDS & GEO5 at GEOTEC HANOI International Conference',
+    id: 'bim-advisory',
+    initials: 'BM',
+    photo: '/images/team/greends-team-booth.jpg',
+    photoPos: 'object-[center_30%]',
+    nameVi: 'Khối Tư vấn OpenBIM',
+    nameEn: 'OpenBIM Consulting Team',
+    roleVi: 'Chuyên gia Triển khai & ISO 19650',
+    roleEn: 'Implementation & ISO 19650 Leads',
+    specialtyVi: 'Thiết kế BEP, chuẩn hóa Template doanh nghiệp, triển khai BIMcloud & dự án thí điểm.',
+    specialtyEn: 'BEP design, firm templates, BIMcloud Teamwork deployment & live pilot coaching.',
   },
   {
-    src: '/images/wp/services/train-vgu-1.jpg',
-    captionVi: 'Chương trình đào tạo Archicad BIM tại Đại học Việt Đức (VGU)',
-    captionEn: 'Archicad BIM training program at Vietnamese-German University (VGU)',
+    id: 'training',
+    initials: 'GL',
+    photo: '/images/wp/services/train-vgu-3.jpg',
+    photoPos: 'object-center',
+    nameVi: 'Khối Đào tạo Graphisoft Learn',
+    nameEn: 'Graphisoft Learn Trainers',
+    roleVi: 'Giảng viên BIM & Archicad Chuẩn Hãng',
+    roleEn: 'Certified BIM & Archicad Instructors',
+    specialtyVi: 'Đào tạo In-house doanh nghiệp, lớp học thực chiến & đồng hành khối đại học toàn quốc.',
+    specialtyEn: 'Corporate in-house training, hands-on cohorts & nationwide university BIM workshops.',
   },
   {
-    src: '/images/wp/news_7621.jpg',
-    captionVi: 'GreenDS tham dự vòng chung khảo Genesis Green Living Challenge 2026',
-    captionEn: 'GreenDS at Genesis Green Living Challenge 2026',
-  },
-  {
-    src: '/images/wp/services/train-workshop-2024.png',
-    captionVi: 'Workshop chia sẻ ứng dụng OpenBIM & Quản lý dự án số',
-    captionEn: 'OpenBIM & Digital Project Management Workshop',
-  },
-  {
-    src: '/images/wp/services/consult-kkh.jpg',
-    captionVi: 'Hợp tác tư vấn & chuyển giao công nghệ BIM cùng đối tác quốc tế',
-    captionEn: 'International BIM consulting and technology transfer partnership',
+    id: 'production',
+    initials: 'SD',
+    photo: '/images/wp/services/train-vgu-4.jpg',
+    photoPos: 'object-center',
+    nameVi: 'Khối Gia công & Hỗ trợ Kỹ thuật',
+    nameEn: 'BIM Production & Tech Support',
+    roleVi: 'Kỹ sư Shop Drawing & Hỗ trợ Khách hàng',
+    roleEn: 'Shop Drawing Engineers & Support',
+    specialtyVi: 'Triển khai mô hình BIM LOD 300–400 chuẩn Nhật/Âu và hỗ trợ kỹ thuật dài hạn.',
+    specialtyEn: 'Japan & EU-grade LOD 300–400 shop drawings and responsive ongoing technical support.',
   },
 ];
 
 export default function AboutPage({ lang }) {
-  const offices = lang === 'vi' ? COMPANY_INFO.officesVi : COMPANY_INFO.officesEn;
-  const [lightboxIdx, setLightboxIdx] = useState(null);
-  const [teamLightboxIdx, setTeamLightboxIdx] = useState(null);
-  const [certPreview, setCertPreview] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
+  const isVi = lang === 'vi';
+  const [teamModalOpen, setTeamModalOpen] = useState(false);
 
-  const pillars =
-    lang === 'vi'
-      ? [
-          {
-            num: '01',
-            title: 'Phân phối Phần mềm Bản quyền',
-            desc: 'Đối tác ủy quyền chính thức tại Việt Nam của Graphisoft (Archicad, BIMcloud, BIMx), Chaos (Enscape, V-Ray, Corona), ZWSOFT (ZWCAD), Solibri, Catenda, Bluebeam và Fine Software (GEO5).',
-            to: '/san-pham',
-            cta: 'Xem danh mục phần mềm',
-          },
-          {
-            num: '02',
-            title: 'Gia công Bản vẽ (Shop Drawing)',
-            desc: 'Đội ngũ kỹ sư BIM triển khai hồ sơ kiến trúc, kết cấu & cơ điện MEP đạt tiêu chuẩn khắt khe của Nhật Bản và Châu Âu (LOD 200–450) bằng Archicad & CADEWA.',
-            to: '/dich-vu/gia-cong-ban-ve',
-            cta: 'Xem năng lực gia công',
-          },
-          {
-            num: '03',
-            title: 'Đào tạo & Tư vấn Triển khai BIM',
-            desc: 'Tổ chức khóa đào tạo Archicad từ cơ bản đến nâng cao chuẩn Graphisoft Learn, xây dựng Template công ty, thiết lập BIMcloud và đồng hành dự án Pilot.',
-            to: '/dich-vu/dao-tao',
-            cta: 'Xem chương trình đào tạo',
-          },
-        ]
-      : [
-          {
-            num: '01',
-            title: 'Official Software Distribution',
-            desc: 'Authorized Vietnam partner for Graphisoft (Archicad, BIMcloud, BIMx), Chaos (Enscape, V-Ray, Corona), ZWSOFT (ZWCAD), Solibri, Catenda, Bluebeam, and Fine Software (GEO5).',
-            to: '/san-pham',
-            cta: 'Explore Software',
-          },
-          {
-            num: '02',
-            title: 'BIM & Shop Drawing Outsourcing',
-            desc: 'Experienced BIM engineers delivering Architecture, Structure & MEP shop drawings (LOD 200–450) compliant with Japanese and European standards.',
-            to: '/dich-vu/gia-cong-ban-ve',
-            cta: 'View Capabilities',
-          },
-          {
-            num: '03',
-            title: 'Certified Training & BIM Consulting',
-            desc: 'Graphisoft Learn-aligned Archicad training, bespoke company templates, BIMcloud setup, and live pilot project coaching.',
-            to: '/dich-vu/dao-tao',
-            cta: 'View Training Programs',
-          },
-        ];
+  const metrics = isVi
+    ? [
+        { value: '15+', label: 'Đối tác phần mềm chính hãng (Graphisoft, Chaos, ZWSOFT, Nemetschek, Fine...)' },
+        { value: '50+', label: 'Doanh nghiệp & Tổ chức AEC tin dùng' },
+        { value: '1.000+', label: 'Kỹ sư & Kiến trúc sư đã đào tạo' },
+        { value: '10+ năm', label: 'Đồng hành cùng cộng đồng BIM Việt Nam' },
+      ]
+    : [
+        { value: '15+', label: 'Official software vendors (Graphisoft, Chaos, ZWSOFT, Nemetschek, Fine...)' },
+        { value: '50+', label: 'AEC enterprises & organizations served' },
+        { value: '1,000+', label: 'Architects & engineers trained' },
+        { value: '10+ yrs', label: 'Empowering Vietnam’s BIM community' },
+      ];
 
-  const stats =
-    lang === 'vi'
-      ? [
-          { value: '10+ Năm', label: 'Đồng hành chuyển đổi số ngành AEC tại Việt Nam' },
-          { value: '15+ Phần mềm', label: 'Giải pháp BIM, CAD, Render & Địa kỹ thuật bản quyền' },
-          { value: 'Best Seller Châu Á', label: 'Vinh danh khu vực Châu Á bởi GRAPHISOFT' },
-          { value: '2 Văn phòng', label: 'TP. Hồ Chí Minh (Trụ sở & BIM) & Đà Nẵng' },
-        ]
-      : [
-          { value: '10+ Years', label: 'Empowering AEC digital transformation in Vietnam' },
-          { value: '15+ Software', label: 'Licensed BIM, CAD, Render & Geotech solutions' },
-          { value: 'Asia Best Seller', label: 'Honored across Asia Region by GRAPHISOFT' },
-          { value: '2 Offices', label: 'Ho Chi Minh City (HQ & BIM) & Da Nang' },
-        ];
+  const commitments = isVi
+    ? [
+        {
+          title: 'Tư vấn đúng nhu cầu, tối ưu ngân sách',
+          desc: 'Đề xuất đúng cấu hình bản quyền và lộ trình ứng dụng phù hợp quy mô dự án, tránh đầu tư dàn trải.',
+        },
+        {
+          title: 'Chuyển giao quy trình thực chiến 1-1',
+          desc: 'Đào tạo và xây dựng bộ Template bám sát hồ sơ thực tế để đội ngũ áp dụng ngay sau bàn giao.',
+        },
+        {
+          title: 'Bản quyền minh bạch & chứng nhận trực tiếp',
+          desc: '100% phần mềm chính hãng có chứng nhận ủy quyền, hợp đồng pháp nhân và hóa đơn VAT đầy đủ.',
+        },
+        {
+          title: 'Hỗ trợ kỹ thuật bền bỉ suốt vòng đời',
+          desc: 'Đội ngũ kỹ sư tại TP.HCM & Đà Nẵng luôn sẵn sàng xử lý vướng mắc và cập nhật phiên bản mới.',
+        },
+      ]
+    : [
+        {
+          title: 'Right-Sized Licensing & Roadmap Advice',
+          desc: 'Recommend the exact software mix and adoption sequence aligned with your budget and project scope.',
+        },
+        {
+          title: 'Hands-On 1-on-1 Workflow Transfer',
+          desc: 'Deliver training and company templates grounded in live project files for immediate team productivity.',
+        },
+        {
+          title: '100% Authentic Licensing & Compliance',
+          desc: 'Direct vendor certificates, transparent corporate contracts, and compliant VAT documentation.',
+        },
+        {
+          title: 'Responsive Long-Term Technical Backing',
+          desc: 'Dedicated engineering teams in Ho Chi Minh City & Da Nang supporting every upgrade and milestone.',
+        },
+      ];
 
-  const faqItems =
-    lang === 'vi'
-      ? [
-          {
-            q: 'GreenDS có xuất hóa đơn VAT và chứng nhận bản quyền chính hãng không?',
-            a: 'Có. Tất cả phần mềm do GreenDS phân phối đều được cấp chứng nhận bản quyền trực tiếp từ hãng (Graphisoft, Chaos, Fine Software, ZWSOFT...) kèm hóa đơn VAT 100% và hợp đồng pháp nhân đầy đủ.',
-          },
-          {
-            q: 'Thời gian bàn giao License mất bao lâu sau khi thanh toán?',
-            a: 'Với các phần mềm Cloud/SaaS (Archicad, BIMcloud, Enscape, V-Ray, D5 Render...), License được kích hoạt và bàn giao trong vòng 24h làm việc.',
-          },
-          {
-            q: 'Doanh nghiệp có được hỗ trợ cài đặt và đào tạo chuyển giao không?',
-            a: 'Đội ngũ kỹ sư BIM của GreenDS hỗ trợ cài đặt, thiết lập BIMcloud/Template công ty và tổ chức đào tạo In-house bám sát dự án thực tế của doanh nghiệp.',
-          },
-          {
-            q: 'GreenDS có hỗ trợ kỹ thuật sau khi mua phần mềm không?',
-            a: 'Có. Khách hàng doanh nghiệp được hỗ trợ kỹ thuật chuyên sâu trong suốt thời hạn bản quyền qua Hotline, Zalo OA, Ultraview/TeamViewer và đào tạo cập nhật phiên bản mới.',
-          },
-        ]
-      : [
-          {
-            q: 'Does GreenDS issue official VAT invoices and vendor certificates?',
-            a: 'Yes. All software licenses distributed by GreenDS include direct vendor authorization certificates (Graphisoft, Chaos, Fine Software, ZWSOFT...) along with 100% compliant VAT invoices.',
-          },
-          {
-            q: 'How fast is license delivery after order confirmation?',
-            a: 'Cloud and SaaS licenses (Archicad, BIMcloud, Enscape, V-Ray, D5 Render...) are typically activated and delivered within 24 business hours.',
-          },
-          {
-            q: 'Do you provide onboarding, installation, and corporate training?',
-            a: 'Yes. GreenDS BIM engineers provide full installation support, BIMcloud & template setup, and tailored in-house training based on your active projects.',
-          },
-          {
-            q: 'Does GreenDS provide ongoing technical support after purchase?',
-            a: 'Yes. Enterprise clients receive dedicated technical support throughout the license term via Hotline, Zalo OA, remote sessions, and upgrade coaching.',
-          },
-        ];
+  const pillars = isVi
+    ? [
+        {
+          icon: ShieldCheck,
+          title: 'Đối tác Chính hãng',
+          desc: 'Official Partner cao nhất của Graphisoft tại Việt Nam cùng mạng lưới hãng AEC hàng đầu thế giới.',
+        },
+        {
+          icon: Compass,
+          title: 'Tư duy OpenBIM',
+          desc: 'Đề cao chuẩn mở IFC/BCF và ISO 19650 giúp kết nối linh hoạt mọi bộ môn và nền tảng phần mềm.',
+        },
+        {
+          icon: GraduationCap,
+          title: 'Đào tạo Chuẩn mực',
+          desc: 'Giáo trình đồng bộ Graphisoft Learn kết hợp kinh nghiệm thực tế từ hàng trăm dự án trong và ngoài nước.',
+        },
+        {
+          icon: Layers,
+          title: 'Năng lực Triển khai',
+          desc: 'Sở hữu đội ngũ kỹ sư trực tiếp gia công mô hình BIM và Shop Drawing đạt chuẩn Nhật Bản, Châu Âu.',
+        },
+        {
+          icon: Headphones,
+          title: 'Đồng hành Tận tâm',
+          desc: 'Lấy hiệu quả vận hành thực tế của khách hàng làm thước đo thành công cho mọi giải pháp bàn giao.',
+        },
+      ]
+    : [
+        {
+          icon: ShieldCheck,
+          title: 'Authorized Partner',
+          desc: 'Graphisoft’s top Official Partner in Vietnam alongside leading global AEC software vendors.',
+        },
+        {
+          icon: Compass,
+          title: 'OpenBIM Mindset',
+          desc: 'Championing open IFC/BCF and ISO 19650 interoperability across disciplines and platforms.',
+        },
+        {
+          icon: GraduationCap,
+          title: 'Certified Training',
+          desc: 'Graphisoft Learn curricula enriched with real lessons from domestic and international deliveries.',
+        },
+        {
+          icon: Layers,
+          title: 'Production Depth',
+          desc: 'In-house BIM engineers delivering Japan and EU-grade Shop Drawings and LOD 300–400 models.',
+        },
+        {
+          icon: Headphones,
+          title: 'Dedicated Partnership',
+          desc: 'Measuring our success by your team’s real-world productivity long after deployment.',
+        },
+      ];
 
   return (
-    <div className="bg-[#FAF9F6] dark:bg-[#07120C] pb-20">
-      {/* 1. BRAND EMERALD B2B HERO BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white">
-        {/* Subtle decorative glow */}
-        <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-400/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-teal-400/10 blur-3xl" />
+    <div className="min-h-screen bg-white text-[#0F172A]">
+      {/* 1. HERO SECTION — Dark Emerald Gradient */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern id="about-hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="white" strokeWidth="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#about-hero-grid)" />
+        </svg>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14 sm:pb-20">
-          {/* Breadcrumb inside Hero */}
-          <div className="flex items-center gap-1.5 text-xs sm:text-sm text-emerald-200/80 mb-8">
-            <Link to="/" className="hover:text-white transition-colors">
-              {lang === 'vi' ? 'Trang chủ' : 'Home'}
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-14 lg:pb-24">
+          {/* Breadcrumb */}
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-xs sm:text-sm text-[#D1E7DA]/80 mb-8"
+          >
+            <Link to="/" className="hover:text-white transition">
+              {isVi ? 'Trang chủ' : 'Home'}
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-emerald-400/70" />
-            <span className="font-semibold text-white">{lang === 'vi' ? 'Về GreenDS' : 'About GreenDS'}</span>
-          </div>
+            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            <span className="text-white font-medium">{isVi ? 'Về GreenDS' : 'About GreenDS'}</span>
+          </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Left: Positioning Statement + Description + 2 CTAs */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
-                <Award className="w-4 h-4 text-emerald-300 shrink-0" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left 7 cols */}
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-[#D1E7DA] mb-5">
+                <Award className="w-3.5 h-3.5 text-emerald-300" />
                 <span>
-                  {lang === 'vi'
-                    ? 'THÀNH LẬP TỪ 2015 · OFFICIAL PARTNER GRAPHISOFT'
-                    : 'FOUNDED IN 2015 · GRAPHISOFT OFFICIAL PARTNER'}
+                  {isVi
+                    ? 'Thành lập từ 2015 · Official Partner Graphisoft'
+                    : 'Since 2015 · Graphisoft Official Partner'}
                 </span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-white leading-[1.12] tracking-tight">
-                {lang === 'vi'
-                  ? 'Đối tác Chuyển đổi số BIM & Phần mềm Bản quyền Hàng đầu cho Doanh nghiệp AEC'
-                  : 'Leading BIM Digital Transformation & Official Software Partner for AEC Enterprises'}
+              <h1 className="font-heading text-4xl sm:text-5xl lg:text-[54px] leading-[1.12] tracking-[-0.02em] text-white">
+                <span className="font-light">{isVi ? 'Về ' : 'About '}</span>
+                <span className="font-bold">GreenDS</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-2xl">
-                {lang === 'vi'
-                  ? `${COMPANY_INFO.nameVi} (GreenDS) là Official Partner cấp cao nhất của GRAPHISOFT tại Việt Nam về phân phối bản quyền phần mềm, đào tạo và tư vấn triển khai BIM — được các tập đoàn hàng đầu như FPT, AWAY GROUP, VACS, TODA, Obayashi, Kajima tin tưởng đồng hành.`
-                  : `${COMPANY_INFO.nameEn} (GreenDS) is Graphisoft’s highest-tier Official Partner in Vietnam for licensed BIM software, certified training, and enterprise BIM deployment — trusted by FPT, AWAY GROUP, VACS, TODA, Obayashi, and Kajima.`}
+              <p className="mt-5 text-base sm:text-lg text-[#D1E7DA] leading-[1.65] max-w-2xl">
+                {isVi
+                  ? 'Đối tác công nghệ đồng hành cùng doanh nghiệp Kiến trúc – Kỹ thuật – Xây dựng Việt Nam chuẩn hóa quy trình BIM, làm chủ phần mềm bản quyền và nâng tầm chất lượng công trình.'
+                  : 'Your trusted technology partner empowering Vietnam’s Architecture, Engineering & Construction enterprises with licensed BIM software, certified training, and digital workflows.'}
               </p>
 
-              <div className="grid sm:grid-cols-2 gap-3 pt-1">
-                {[
-                  lang === 'vi' ? 'Đối tác ủy quyền chính thức nhiều hãng quốc tế' : 'Authorized multi-vendor official partner',
-                  lang === 'vi' ? 'Đội ngũ kỹ sư BIM giàu kinh nghiệm thực chiến' : 'Experienced BIM & engineering specialists',
-                  lang === 'vi' ? 'Gia công bản vẽ chuẩn Nhật Bản & Châu Âu' : 'Japan & EU standard shop drawing team',
-                  lang === 'vi' ? 'Văn phòng hỗ trợ tại TP.HCM & Đà Nẵng' : 'Offices in HCMC & Da Nang',
-                ].map((item) => (
-                  <div key={item} className="flex items-start gap-2.5 text-sm text-emerald-50/95">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>{item}</span>
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  to="/dich-vu"
+                  className="logo-surface logo-text-dark inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
+                >
+                  {isVi ? 'Khám phá dịch vụ' : 'Explore Services'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/lien-he"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition"
+                >
+                  {isVi ? 'Liên hệ hợp tác' : 'Partner With Us'}
+                </Link>
+              </div>
+            </div>
+
+            {/* Right 5 cols — ARKANCE-inspired Curved Arc Frame with White Ring */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-[460px]">
+                <div className="overflow-hidden rounded-l-full rounded-r-3xl ring-2 ring-white/80 ring-offset-4 ring-offset-[#11462B] shadow-2xl aspect-[4/3] bg-[#0B2D1D]">
+                  <img
+                    src="/images/team/greends-team-ignite-full.jpg"
+                    alt={isVi ? 'Đội ngũ chuyên gia GreenDS tại Việt Nam' : 'GreenDS team in Vietnam'}
+                    className="h-full w-full object-cover object-[center_58%]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. TUYÊN NGÔN SỨ MỆNH & GIỚI THIỆU — White */}
+      <section className="bg-white py-16 lg:py-22">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          {/* Mission Quote with Left Emerald Accent */}
+          <div className="max-w-5xl border-l-4 border-[#15803D] pl-5 sm:pl-7">
+            <p className="font-heading text-2xl sm:text-3xl lg:text-[38px] font-light leading-[1.3] tracking-[-0.02em] text-[#0F172A]">
+              {isVi ? (
+                <>
+                  Chúng tôi tin rằng chuyển đổi số bền vững bắt đầu từ{' '}
+                  <span className="font-bold text-[#15803D]">công nghệ chuẩn mực</span> và{' '}
+                  <span className="font-bold text-[#15803D]">đội ngũ làm chủ quy trình BIM</span>{' '}
+                  — kiến tạo giá trị thiết thực cho từng công trình Việt.
+                </>
+              ) : (
+                <>
+                  We believe lasting digital transformation unites{' '}
+                  <span className="font-bold text-[#15803D]">authentic BIM technology</span> with{' '}
+                  <span className="font-bold text-[#15803D]">empowered engineering teams</span>{' '}
+                  — building smarter projects across Vietnam.
+                </>
+              )}
+            </p>
+          </div>
+
+          {/* Split 50/50 Story */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[16/10]">
+              <img
+                src="/images/wp/services/train-vgu-1.jpg"
+                alt={isVi ? 'Hoạt động đào tạo và chuyển giao BIM của GreenDS' : 'GreenDS BIM training & workshop'}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="space-y-4">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
+                {isVi ? 'CÂU CHUYỆN CỦA GREENDS' : 'WHO WE ARE'}
+              </p>
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+                {isVi
+                  ? 'Đối tác chuyển đổi số BIM/CAD toàn diện cho doanh nghiệp AEC Việt Nam'
+                  : 'Comprehensive BIM & CAD transformation partner for Vietnam’s AEC industry'}
+              </h2>
+              <p className="text-[15px] sm:text-base text-[#475569] leading-[1.65]">
+                {isVi
+                  ? `${COMPANY_INFO.nameVi} (GreenDS) hoạt động từ năm 2015, là Official Partner cấp cao nhất của GRAPHISOFT tại Việt Nam và đối tác ủy quyền của Chaos, Nemetschek (Solibri, Allplan, Bluebeam), ZWSOFT, FINE Software (GEO5) và Catenda.`
+                  : `${COMPANY_INFO.nameEn} (GreenDS) has operated since 2015 as Graphisoft’s highest-tier Official Partner in Vietnam, alongside authorized partnerships with Chaos, Nemetschek (Solibri, Allplan, Bluebeam), ZWSOFT, FINE Software (GEO5), and Catenda.`}
+              </p>
+              <p className="text-[15px] sm:text-base text-[#475569] leading-[1.65]">
+                {isVi
+                  ? 'Với văn phòng tại TP. Hồ Chí Minh và Đà Nẵng, chúng tôi kết hợp trọn bộ phân phối bản quyền, tư vấn triển khai OpenBIM, đào tạo chuẩn hãng và gia công bản vẽ tiêu chuẩn Nhật/Âu — giúp các văn phòng kiến trúc, tư vấn kết cấu và tổng thầu tăng tốc hiệu quả dự án.'
+                  : 'With offices in Ho Chi Minh City and Da Nang, we combine official software licensing, OpenBIM consulting, vendor-aligned training, and Japan/EU-grade shop drawing services to help architecture firms, engineering consultancies, and contractors deliver faster.'}
+              </p>
+
+              <div className="pt-2 inline-flex items-center gap-2.5 rounded-xl bg-[#E8F5EC] border border-[#D1E3D8] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#166534]">
+                <Award className="w-4 h-4 shrink-0 text-[#15803D]" />
+                <span>
+                  {isVi
+                    ? 'Vinh danh GRAPHISOFT Asia Best Seller & Deal of the Year'
+                    : 'Honored with GRAPHISOFT Asia Best Seller & Deal of the Year'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. CHỈ SỐ NỔI BẬT & DẢI LOGO KHÁCH HÀNG (#doi-tac) — Soft #F4F7F5 */}
+      <section
+        id="doi-tac"
+        className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0] scroll-mt-24"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          {/* 4 Clean Key Metrics */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            {metrics.map((m, idx) => (
+              <div key={idx} className="space-y-1.5">
+                <div className="font-heading font-mono tabular-nums text-3xl sm:text-4xl font-bold text-[#15803D]">
+                  {m.value}
+                </div>
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">{m.label}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Clients Logo Strip */}
+          <div className="space-y-6 pt-10 border-t border-[#E2E8F0]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-1.5">
+                  {isVi ? 'KHÁCH HÀNG & ĐỐI TÁC' : 'CLIENTS & PARTNERS'}
+                </p>
+                <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#0F172A]">
+                  {isVi
+                    ? 'Được tin tưởng bởi các doanh nghiệp & tổ chức hàng đầu'
+                    : 'Trusted by leading AEC enterprises & organizations'}
+                </h2>
+              </div>
+              <Link
+                to="/san-pham"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] shrink-0 transition"
+              >
+                {isVi ? 'Xem hệ sinh thái phần mềm' : 'View software ecosystem'}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Client logos marquee — subtle grayscale, original color on hover */}
+            <div className="relative overflow-hidden logo-surface bg-white border border-[#E2E8F0] rounded-2xl py-5">
+              <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-white to-transparent z-10" />
+              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-white to-transparent z-10" />
+              <div className="animate-marquee items-center gap-10 sm:gap-14">
+                {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((logo, idx) => (
+                  <div
+                    key={`${logo.alt}-${idx}`}
+                    title={logo.alt}
+                    className="h-12 sm:h-14 px-2 flex items-center justify-center shrink-0 grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                  >
+                    <img
+                      src={logo.src}
+                      alt={logo.alt}
+                      className="h-9 sm:h-11 w-auto max-w-[140px] object-contain"
+                    />
                   </div>
                 ))}
               </div>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <Link
-                  to="/bao-gia"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-emerald-50 text-emerald-950 text-sm font-extrabold transition-all shadow-lg hover:-translate-y-0.5"
-                >
-                  <span>{lang === 'vi' ? 'Liên hệ hợp tác & Tư vấn' : 'Partner & Contact Us'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/san-pham"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-bold backdrop-blur-sm transition-all"
-                >
-                  <span>{lang === 'vi' ? 'Khám phá 15+ phần mềm' : 'Explore 15+ Software'}</span>
-                </Link>
-              </div>
             </div>
 
-            {/* Right: Graphisoft Certificate in Luxury Frosted Glass Frame */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl p-3.5 sm:p-4 bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl ring-1 ring-white/10">
-                <div className="rounded-2xl overflow-hidden bg-white shadow-inner">
-                  <img
-                    src="/images/wp/banners/Chung-nhang-best-seller-2018.jpg"
-                    alt="Chứng nhận Graphisoft Asia Best Seller 2018 - GreenDS"
-                    className="w-full h-auto object-cover"
-                  />
-                </div>
-                <div className="mt-3.5 px-1.5 flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-emerald-200 flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-amber-300 shrink-0" />
-                    GRAPHISOFT Asia Best Seller 2018
-                  </span>
-                  <span className="text-emerald-200/75 font-mono text-[11px]">Official Certificate</span>
-                </div>
+            {/* Official Software Vendor Partners Strip */}
+            <div className="pt-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B] mb-3">
+                {isVi ? 'Đối tác Hãng phần mềm chính thức' : 'Official Software Vendor Partners'}
+              </p>
+              <div className="logo-surface bg-white border border-[#E2E8F0] rounded-2xl px-5 py-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 items-center">
+                {VENDOR_PARTNERS.map((vendor) => (
+                  <Link
+                    key={vendor.alt}
+                    to={vendor.to}
+                    title={vendor.alt}
+                    className="h-14 flex items-center justify-center grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                  >
+                    <img
+                      src={vendor.src}
+                      alt={vendor.alt}
+                      className={`${vendor.cls} max-h-12 w-auto object-contain`}
+                    />
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. 4-COLUMN KEY MILESTONES STRIP */}
-      <section className="py-9 border-b border-slate-200/80 dark:border-emerald-500/15 bg-white dark:bg-emerald-950/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {stats.map((st) => (
-            <div key={st.value} className="border-l-2 border-[#16A34A] dark:border-emerald-400 pl-4">
-              <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#14532D] dark:text-emerald-400 tracking-tight">
-                {st.value}
-              </div>
-              <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-snug">
-                {st.label}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. OFFICIAL SOFTWARE VENDOR PARTNERS MARQUEE (Matching HomePage) */}
-      <section className="py-12 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                {lang === 'vi' ? 'HỆ SINH THÁI BẢN QUYỀN CHÍNH HÃNG' : 'AUTHORIZED ECOSYSTEM'}
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                {lang === 'vi' ? 'Đối tác Hãng phần mềm chính thức' : 'Official Software Vendor Partners'}
+      {/* 4. CÁCH GREENDS ĐỒNG HÀNH THÀNH CÔNG + MID-PAGE CTA — White */}
+      <section className="bg-white py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="rounded-2xl bg-[#F8FAF9] border border-[#E2E8F0] p-7 sm:p-10 lg:p-12">
+            <div className="max-w-2xl mb-8">
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+                {isVi ? (
+                  <>
+                    Cách chúng tôi giúp doanh nghiệp{' '}
+                    <span className="text-[#15803D]">bứt phá</span>
+                  </>
+                ) : (
+                  <>
+                    How we help AEC teams{' '}
+                    <span className="text-[#15803D]">succeed faster</span>
+                  </>
+                )}
               </h2>
-            </div>
-            <Link
-              to="/san-pham"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14532D] dark:text-emerald-400 hover:text-[#16A34A]"
-            >
-              <span>{lang === 'vi' ? 'Xem toàn bộ 15 phần mềm' : 'Browse all 15 software'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="relative overflow-hidden logo-surface bg-white border border-slate-200/80 py-4 rounded-2xl shadow-xs">
-            <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10" />
-            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10" />
-            <div className="animate-marquee items-center gap-10 sm:gap-14">
-              {[...VENDOR_PARTNERS, ...VENDOR_PARTNERS].map((item, i) => (
-                <Link
-                  key={`${item.alt}-${i}`}
-                  to={item.to}
-                  title={item.alt}
-                  className="h-20 sm:h-24 px-3 flex items-center justify-center shrink-0 opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300"
-                >
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    className={`${item.cls} w-auto object-contain`}
-                  />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. 3 CORE BUSINESS PILLARS (Open Editorial Columns) */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="max-w-2xl">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-              {lang === 'vi' ? 'LĨNH VỰC HOẠT ĐỘNG' : 'CORE BUSINESS AREAS'}
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900">
-              {lang === 'vi' ? 'Hệ sinh thái Giải pháp & Dịch vụ tại GreenDS' : 'GreenDS Solutions & Services Ecosystem'}
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-10">
-            {pillars.map((p) => (
-              <div key={p.num} className="pt-6 border-t border-slate-300/80 flex flex-col justify-between space-y-4">
-                <div className="space-y-3">
-                  <div className="text-xs font-extrabold tracking-wider text-[#16A34A]">{p.num}</div>
-                  <h3 className="font-display text-xl font-bold text-slate-900">{p.title}</h3>
-                  <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">{p.desc}</p>
-                </div>
-                <Link
-                  to={p.to}
-                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14532D] hover:text-[#16A34A] pt-2"
-                >
-                  <span>{p.cta}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4B. OUR TEAM — ĐỘI NGŨ GREENDS */}
-      <section className="py-14 sm:py-16 border-t border-slate-200/80 dark:border-emerald-500/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                {lang === 'vi' ? 'CON NGƯỜI GREENDS' : 'OUR PEOPLE'}
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-                {lang === 'vi' ? 'Đội ngũ Chuyên gia & Kỹ sư GreenDS' : 'Meet the GreenDS Team'}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
-                {lang === 'vi'
-                  ? 'Tập hợp các kỹ sư BIM, chuyên viên tư vấn bản quyền và đội ngũ đào tạo trẻ trung, nhiệt huyết — luôn đồng hành sát cánh cùng doanh nghiệp từ khâu tư vấn giải pháp đến triển khai thực chiến.'
-                  : 'A dedicated team of BIM engineers, licensing advisors, and certified trainers partnering closely with AEC firms from consultation to project delivery.'}
+              <p className="mt-3 text-[15px] sm:text-base text-[#475569] leading-[1.65]">
+                {isVi
+                  ? 'Thay vì chỉ bàn giao mã bản quyền, GreenDS đồng hành xuyên suốt từ tư vấn lựa chọn công cụ đến chuẩn hóa quy trình vận hành thực tế.'
+                  : 'Rather than simply delivering license keys, GreenDS partners with you from tool selection to standardized everyday production.'}
               </p>
             </div>
-            <Link
-              to="/bao-gia"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#14532D] dark:text-emerald-400 hover:text-[#16A34A] shrink-0"
-            >
-              <span>{lang === 'vi' ? 'Kết nối với đội ngũ tư vấn' : 'Connect with our specialists'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
 
-          {/* Balanced 3-Photo Grid: Full-width Featured Team Photo (zero side crop) + 2 Side-by-Side Below */}
-          <div className="space-y-5">
-            <button
-              type="button"
-              onClick={() => setTeamLightboxIdx(0)}
-              className="w-full group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[3/2] sm:aspect-[16/10]"
-            >
-              <img
-                src={TEAM_PHOTOS[0].src}
-                alt={lang === 'vi' ? TEAM_PHOTOS[0].captionVi : TEAM_PHOTOS[0].captionEn}
-                className={`w-full h-full object-cover ${TEAM_PHOTOS[0].pos} group-hover:scale-[1.02] transition-transform duration-700 ease-out`}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
-              <div className="absolute bottom-4 left-5 right-5 text-white space-y-1">
-                <div className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/85 backdrop-blur-xs text-[11px] font-bold uppercase tracking-wider">
-                  Green Dragon Solution
-                </div>
-                <div className="text-sm sm:text-base font-bold leading-snug drop-shadow-sm">
-                  {lang === 'vi' ? TEAM_PHOTOS[0].captionVi : TEAM_PHOTOS[0].captionEn}
-                </div>
-              </div>
-            </button>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {TEAM_PHOTOS.slice(1).map((photo, idx) => (
-                <button
-                  type="button"
-                  key={photo.src}
-                  onClick={() => setTeamLightboxIdx(idx + 1)}
-                  className="group relative rounded-2xl overflow-hidden shadow-md cursor-pointer text-left aspect-[3/2]"
-                >
-                  <img
-                    src={photo.src}
-                    alt={lang === 'vi' ? photo.captionVi : photo.captionEn}
-                    className={`w-full h-full object-cover ${photo.pos} group-hover:scale-[1.03] transition-transform duration-700 ease-out`}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {commitments.map((item, idx) => (
+                <div key={idx} className="flex items-start gap-3.5">
+                  <CheckCircle2
+                    className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5"
+                    strokeWidth={2}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
-                  <div className="absolute bottom-3.5 left-4 right-4 text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-2 drop-shadow-sm">
-                    {lang === 'vi' ? photo.captionVi : photo.captionEn}
+                  <div>
+                    <h3 className="font-heading text-[15px] sm:text-base font-bold text-[#0F172A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-[#475569] leading-[1.6]">{item.desc}</p>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* 3 Compact Team Pillars */}
-          <div className="grid sm:grid-cols-3 gap-5">
-            {(lang === 'vi'
-              ? [
-                  {
-                    icon: Users,
-                    title: 'Đội ngũ Kỹ sư BIM thực chiến',
-                    desc: 'Trực tiếp triển khai dự án Shop Drawing chuẩn Nhật Bản, Châu Âu và tư vấn quy trình OpenBIM.',
-                  },
-                  {
-                    icon: GraduationCap,
-                    title: 'Giảng viên Đào tạo chuẩn Hãng',
-                    desc: 'Tổ chức các khóa đào tạo Archicad, workshop kỹ thuật và hội thảo chuyên đề trên toàn quốc.',
-                  },
-                  {
-                    icon: Headphones,
-                    title: 'Tư vấn & Hỗ trợ Tận tâm',
-                    desc: 'Đề xuất đúng cấu hình bản quyền tối ưu chi phí và hỗ trợ kỹ thuật nhanh chóng trong suốt quá trình sử dụng.',
-                  },
-                ]
-              : [
-                  {
-                    icon: Users,
-                    title: 'Hands-On BIM Engineers',
-                    desc: 'Delivering Japan & EU standard Shop Drawings and enterprise OpenBIM implementation.',
-                  },
-                  {
-                    icon: GraduationCap,
-                    title: 'Vendor-Aligned Trainers',
-                    desc: 'Leading nationwide Archicad courses, technical workshops, and academic seminars.',
-                  },
-                  {
-                    icon: Headphones,
-                    title: 'Dedicated Consulting & Support',
-                    desc: 'Right-sizing software licenses and providing responsive technical support throughout your journey.',
-                  },
-                ]
-            ).map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="bg-white dark:bg-[#0F2117] rounded-2xl border border-slate-200/80 dark:border-emerald-500/20 p-5 space-y-2.5 shadow-2xs"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-[#16A34A] dark:text-emerald-400 flex items-center justify-center">
-                    <Icon className="w-5 h-5" strokeWidth={1.75} />
-                  </div>
-                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. AWARD & HTV9 MEDIA FEATURE */}
-      <section className="py-14 sm:py-16 bg-white border-y border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5 space-y-5">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A]">
-              {lang === 'vi' ? 'GHI NHẬN & TRUYỀN THÔNG' : 'AWARDS & MEDIA'}
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
-              {lang === 'vi'
-                ? 'Vinh danh Best Seller Châu Á & Phóng sự HTV9'
-                : 'Asia Best Seller Award & HTV9 Television Feature'}
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              {lang === 'vi'
-                ? 'Năm 2018, GreenDS vinh dự nhận danh hiệu Best Seller khu vực Châu Á do hãng GRAPHISOFT trao tặng. Đài Truyền hình TP.HCM (HTV9) cũng đã thực hiện phóng sự ghi nhận hoạt động chuyển giao công nghệ BIM & Archicad của GreenDS tại Việt Nam.'
-                : 'In 2018, GreenDS received the GRAPHISOFT Asia Best Seller Award, and HTV9 Television broadcast a feature highlighting GreenDS’s BIM & Archicad technology transfer in Vietnam.'}
-            </p>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => setCertPreview(true)}
-                title={lang === 'vi' ? 'Bấm để phóng to chứng nhận' : 'Click to zoom certificate'}
-                className="group relative w-40 sm:w-44 aspect-[4/3] rounded-xl overflow-hidden bg-white logo-surface border border-slate-200 shadow-sm p-1 shrink-0 cursor-pointer hover:border-emerald-400 hover:shadow-md transition-all"
-              >
-                <img
-                  src="/images/wp/home/trophy-2018.jpg"
-                  alt="Chứng nhận GRAPHISOFT APPC2018 Deal of the Year Award - GreenDS"
-                  className="w-full h-full object-contain rounded-lg group-hover:scale-[1.03] transition-transform duration-300"
-                />
-              </button>
-              <div className="text-xs sm:text-sm text-slate-700 space-y-1">
-                <div className="font-bold text-[#14532D] dark:text-emerald-400">GRAPHISOFT APPC 2018 · Deal of the Year</div>
-                <div className="text-slate-500 dark:text-slate-300 leading-relaxed">
-                  {lang === 'vi'
-                    ? 'Chứng nhận danh hiệu khu vực Châu Á từ hãng GRAPHISOFT — khẳng định năng lực chuyển giao BIM hàng đầu Việt Nam.'
-                    : 'Asia region recognition certificate from GRAPHISOFT — affirming GreenDS’s leading BIM delivery in Vietnam.'}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-xl bg-slate-900">
-              <iframe
-                src="https://www.youtube.com/embed/G-A79KKpSss"
-                title="Phóng sự HTV9 GreenDS Archicad BIM"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. REAL ACTIVITIES GALLERY (Natural Asymmetric Grid + Lightbox) */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                {lang === 'vi' ? 'HOẠT ĐỘNG NỔI BẬT' : 'HIGHLIGHTED ACTIVITIES'}
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                {lang === 'vi' ? 'Hình ảnh Hội thảo, Đào tạo & Hợp tác' : 'Events, Workshops & Partnerships'}
-              </h2>
-            </div>
-            <Link to="/tin-tuc" className="text-sm font-bold text-[#14532D] hover:text-[#16A34A] flex items-center gap-1">
-              <span>{lang === 'vi' ? 'Xem tất cả tin tức & sự kiện' : 'View all news & events'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-            {GALLERY_ITEMS.map((item, i) => {
-              const spanClass =
-                i === 0
-                  ? 'sm:col-span-7 aspect-[16/10]'
-                  : i === 1
-                  ? 'sm:col-span-5 aspect-[16/10] sm:aspect-auto'
-                  : 'sm:col-span-3 aspect-[4/3]';
-              return (
-                <button
-                  type="button"
-                  key={item.src}
-                  onClick={() => setLightboxIdx(i)}
-                  className={`group relative rounded-2xl overflow-hidden shadow-sm cursor-pointer text-left ${spanClass}`}
-                >
-                  <img
-                    src={item.src}
-                    alt={lang === 'vi' ? item.captionVi : item.captionEn}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-90 group-hover:opacity-100 transition-opacity" />
-                  <div className="absolute bottom-3.5 left-4 right-4 text-white text-xs sm:text-sm font-semibold leading-snug line-clamp-2 drop-shadow-sm">
-                    {lang === 'vi' ? item.captionVi : item.captionEn}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. OFFICES & DIRECT CONTACT */}
-      <section className="py-14 bg-white border-t border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                {lang === 'vi' ? 'HỆ THỐNG VĂN PHÒNG' : 'OFFICE LOCATIONS'}
-              </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                {lang === 'vi' ? 'Hiện diện tại TP. Hồ Chí Minh & Đà Nẵng' : 'Offices in Ho Chi Minh City & Da Nang'}
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-5 text-sm">
-              <a href="tel:0903877966" className="inline-flex items-center gap-2 font-bold text-[#14532D] hover:text-[#16A34A]">
-                <Phone className="w-4 h-4 text-[#16A34A]" /> {COMPANY_INFO.hotline}
-              </a>
-              <a href={`mailto:${COMPANY_INFO.email}`} className="inline-flex items-center gap-2 font-bold text-slate-700 hover:text-[#16A34A]">
-                <Mail className="w-4 h-4 text-[#16A34A]" /> {COMPANY_INFO.email}
-              </a>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {offices.map((of) => (
-              <div key={of.label} className="pt-5 border-t border-slate-200 space-y-2">
-                <div className="flex items-center gap-2 font-display font-bold text-base text-[#14532D]">
-                  <MapPin className="w-4 h-4 text-[#16A34A] shrink-0" />
-                  <span>{of.label}</span>
-                </div>
-                <p className="text-sm text-slate-600 leading-relaxed">{of.address}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3 text-sm text-slate-700">
-              <Building2 className="w-5 h-5 text-[#16A34A]" />
-              <span>
-                {lang === 'vi'
-                  ? 'Sẵn sàng đồng hành chuyển đổi số BIM cùng doanh nghiệp của bạn.'
-                  : 'Ready to partner on your enterprise BIM transformation.'}
-              </span>
-            </div>
-            <Link
-              to="/bao-gia"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white text-sm font-bold transition-colors shadow-sm"
+          {/* Mid-page CTA Banner */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E3B26] to-[#14532D] p-7 sm:p-9 lg:p-10 text-white shadow-lg">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <span>{lang === 'vi' ? 'Đăng ký tư vấn ngay' : 'Contact Us Today'}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+              <defs>
+                <pattern id="about-mid-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+                  <path d="M 36 0 L 0 0 0 36" fill="none" stroke="white" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#about-mid-grid)" />
+            </svg>
+
+            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="max-w-2xl">
+                <h3 className="font-heading text-xl sm:text-2xl lg:text-[28px] font-bold text-white leading-snug">
+                  {isVi
+                    ? 'Khám phá hệ sinh thái dịch vụ BIM & Đào tạo của GreenDS'
+                    : 'Explore GreenDS’s BIM Consulting & Training Ecosystem'}
+                </h3>
+                <p className="mt-1.5 text-sm sm:text-base text-[#D1E7DA]">
+                  {isVi
+                    ? 'Tư vấn triển khai OpenBIM, đào tạo doanh nghiệp chuẩn Graphisoft Learn và gia công bản vẽ.'
+                    : 'OpenBIM consulting, Graphisoft Learn corporate training, and international shop drawing.'}
+                </p>
+              </div>
+              <Link
+                to="/dich-vu"
+                className="logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-md shrink-0 transition"
+              >
+                {isVi ? 'Xem dịch vụ GreenDS' : 'Explore Services'}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 8. FAQ ACCORDION SECTION (#faq anchor for Navbar link) */}
-      <section id="faq" className="scroll-mt-28 py-16 border-t border-slate-200/80 dark:border-emerald-500/15">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="text-center space-y-2">
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A]">FAQ</div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-              {lang === 'vi' ? 'Câu hỏi thường gặp (Bản quyền, VAT & Hỗ trợ)' : 'Frequently Asked Questions (Licensing, VAT & Support)'}
+      {/* 5. 5 TRỤ CỘT NĂNG LỰC — Soft #F4F7F5, 5 Open Columns (No Card Boxes) */}
+      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mx-auto text-center mb-12">
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+              {isVi
+                ? 'Chuyển đổi số cần một đội ngũ vững mạnh'
+                : 'Digital transformation requires a capable team'}
             </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#475569]">
+              {isVi
+                ? '5 trụ cột năng lực tạo nên sự khác biệt trong cách GreenDS phục vụ ngành xây dựng Việt Nam.'
+                : '5 core strengths behind how GreenDS serves Vietnam’s architecture and construction industry.'}
+            </p>
           </div>
-          <div className="space-y-3">
-            {faqItems.map((item, idx) => {
-              const isOpen = openFaq === idx;
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-9">
+            {pillars.map((pillar, idx) => {
+              const Icon = pillar.icon;
               return (
-                <div
-                  key={item.q}
-                  className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
-                    isOpen
-                      ? 'bg-white dark:bg-[#0F2117] border-emerald-300 dark:border-emerald-500/40 shadow-sm'
-                      : 'bg-white/80 dark:bg-[#0B1A12] border-slate-200 dark:border-emerald-500/20 hover:border-emerald-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
-                  >
-                    <span className={`font-display font-bold text-sm sm:text-base leading-snug ${isOpen ? 'text-[#14532D] dark:text-emerald-300' : 'text-slate-900 dark:text-white'}`}>
-                      {item.q}
-                    </span>
-                    <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
-                        isOpen
-                          ? 'bg-[#16A34A] text-white'
-                          : 'bg-emerald-50 dark:bg-emerald-500/15 text-[#14532D] dark:text-emerald-300'
-                      }`}
-                    >
-                      {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 pt-0 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-emerald-500/10">
-                      <p className="pt-3.5">{item.a}</p>
+                <div key={idx} className="flex flex-col items-start">
+                  <Icon className="w-10 h-10 text-[#15803D]" strokeWidth={1.5} />
+                  <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#475569] leading-[1.6]">{pillar.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. ĐỘI NGŨ NHÂN SỰ & CHUYÊN GIA GREENDS (#doi-ngu) — White */}
+      <section id="doi-ngu" className="bg-white py-16 lg:py-20 scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-2xl mx-auto text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
+              {isVi ? 'CON NGƯỜI GREENDS' : 'OUR PEOPLE'}
+            </p>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+              {isVi ? 'Đội ngũ Nhân sự & Chuyên gia GreenDS' : 'Meet the GreenDS Team & Specialists'}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#475569]">
+              {isVi
+                ? 'Tập hợp các kỹ sư BIM, giảng viên chuẩn hãng và chuyên viên tư vấn tận tâm đồng hành cùng doanh nghiệp.'
+                : 'BIM engineers, certified trainers, and licensing advisors committed to your project success.'}
+            </p>
+          </div>
+
+          {/* 4-Column Portrait Cards (4:5 ratio, CMS-ready structure) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {TEAM_PROFILES.map((member) => (
+              <div key={member.id} className="group flex flex-col">
+                <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-[#F4F7F5] border border-[#E2E8F0] relative">
+                  {member.photo ? (
+                    <img
+                      src={member.photo}
+                      alt={isVi ? member.nameVi : member.nameEn}
+                      className={`h-full w-full object-cover ${member.photoPos || 'object-center'} group-hover:scale-105 transition-transform duration-500 ease-out`}
+                    />
+                  ) : (
+                    <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EDF5F0] to-[#F4F7F5] text-[#15803D]">
+                      <div className="w-20 h-20 rounded-full bg-white border border-[#D1E3D8] flex items-center justify-center font-heading text-2xl font-bold shadow-xs">
+                        {member.initials}
+                      </div>
+                      <span className="mt-3 text-xs font-medium text-[#64748B]">GreenDS</span>
                     </div>
                   )}
                 </div>
-              );
-            })}
+                <div className="mt-4">
+                  <h3 className="font-heading text-base font-bold text-[#0F172A]">
+                    {isVi ? member.nameVi : member.nameEn}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] font-semibold text-[#15803D] mt-0.5">
+                    {isVi ? member.roleVi : member.roleEn}
+                  </p>
+                  <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-[1.6]">
+                    {isVi ? member.specialtyVi : member.specialtyEn}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Collective Full-Team Photo Highlight (zero member cropping) */}
+          <button
+            type="button"
+            onClick={() => setTeamModalOpen(true)}
+            className="w-full group relative rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm cursor-pointer text-left aspect-[3/2] sm:aspect-[16/9] max-h-[500px] bg-[#0E3B26]"
+          >
+            <img
+              src="/images/team/greends-team-ignite-full.jpg"
+              alt={isVi ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE Graphisoft Vietnam' : 'Full GreenDS team at IGNITE Graphisoft Vietnam'}
+              className="h-full w-full object-cover object-[center_58%] group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Green Dragon Solution</span>
+                </div>
+                <div className="text-sm sm:text-base font-semibold mt-0.5">
+                  {isVi
+                    ? 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam'
+                    : 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam'}
+                </div>
+              </div>
+              <span className="text-xs font-medium bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full">
+                {isVi ? 'Bấm để phóng to' : 'Click to enlarge'}
+              </span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* 7. Ý NGHĨA TÊN GỌI — GREEN DRAGON SOLUTION — Soft #F4F7F5 */}
+      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="rounded-2xl bg-[#EDF5F0] border border-[#D1E3D8] p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569]">
+                <Sparkles className="w-4 h-4 text-[#15803D]" />
+                <span>{isVi ? 'Ý nghĩa tên gọi —' : 'Behind our name —'}</span>
+              </div>
+              <div className="font-heading text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-[#15803D] leading-none">
+                GreenDS
+              </div>
+              <div className="text-sm font-semibold tracking-wide text-[#0F172A] pt-1">
+                Green Dragon Solution
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-3.5">
+              <p className="text-[15px] sm:text-base text-[#0F172A] font-medium leading-[1.7]">
+                {isVi
+                  ? 'GreenDS là viết tắt của Green Dragon Solution — Giải pháp Rồng Xanh, gửi gắm tinh thần công nghệ xanh bền vững và khát vọng vươn tầm quốc tế của cộng đồng Kiến trúc – Kỹ thuật – Xây dựng Việt Nam.'
+                  : 'GreenDS stands for Green Dragon Solution — embodying sustainable green technology and the soaring ambition of Vietnam’s Architecture, Engineering, and Construction community.'}
+              </p>
+              <p className="text-sm sm:text-[15px] text-[#475569] leading-[1.7]">
+                {isVi
+                  ? '“Green” đại diện cho tư duy thiết kế bền vững, tối ưu tài nguyên và giảm lãng phí thi công thông qua BIM. “Dragon” biểu trưng cho bản lĩnh sáng tạo và sức bật mạnh mẽ của kỹ sư Việt. “Solution” là cam kết mang đến giải pháp trọn vẹn, thực tiễn cho mọi doanh nghiệp.'
+                  : '“Green” reflects sustainable design and waste reduction powered by BIM. “Dragon” symbolizes creative vitality and resilience. “Solution” captures our commitment to delivering practical, end-to-end answers for every enterprise.'}
+              </p>
+            </div>
+          </div>
+
+          {/* Wide Panoramic Workspace / Real BIM Environment Photo */}
+          <div className="max-w-5xl mx-auto overflow-hidden rounded-2xl border border-[#E2E8F0] shadow-sm aspect-[16/9] sm:aspect-[21/9] bg-[#0E3B26]">
+            <img
+              src="/images/team/greends-team-booth.jpg"
+              alt={isVi ? 'Không gian tư vấn và trình diễn giải pháp BIM thực tế của GreenDS' : 'GreenDS live BIM workspace and demonstration environment'}
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 8. CTA BÁO GIÁ / HỢP TÁC CUỐI TRANG — White above Footer */}
+      <section className="bg-white py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E3B26] to-[#14532D] p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-white shadow-xl">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <pattern id="about-bottom-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+                  <path d="M 44 0 L 0 0 0 44" fill="none" stroke="white" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#about-bottom-grid)" />
+            </svg>
+
+            <div className="relative max-w-2xl">
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-[1.2] tracking-[-0.02em]">
+                {isVi ? (
+                  <>
+                    <span className="font-light text-[#D1E7DA]">Bắt đầu hành trình chuyển đổi số cùng </span>
+                    <span className="font-bold text-white">GreenDS</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-light text-[#D1E7DA]">Start your digital transformation with </span>
+                    <span className="font-bold text-white">GreenDS</span>
+                  </>
+                )}
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-base text-[#D1E7DA]">
+                {isVi
+                  ? 'Kết nối trực tiếp đội ngũ tư vấn tại TP. Hồ Chí Minh & Đà Nẵng để nhận lộ trình phù hợp nhất.'
+                  : 'Connect directly with our Ho Chi Minh City & Da Nang teams for a tailored consultation.'}
+              </p>
+            </div>
+
+            <Link
+              to="/lien-he"
+              className="relative logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg shrink-0 transition"
+            >
+              {isVi ? 'Liên hệ với chúng tôi' : 'Contact Us'}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>
 
       {/* TEAM PHOTO LIGHTBOX */}
-      {teamLightboxIdx !== null && (
+      {teamModalOpen && (
         <div
-          onClick={() => setTeamLightboxIdx(null)}
+          onClick={() => setTeamModalOpen(false)}
           className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
         >
           <button
             type="button"
-            onClick={() => setTeamLightboxIdx(null)}
-            aria-label="Đóng"
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setTeamLightboxIdx((i) => (i - 1 + TEAM_PHOTOS.length) % TEAM_PHOTOS.length);
-            }}
-            aria-label="Ảnh trước"
-            className="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <img
-            src={TEAM_PHOTOS[teamLightboxIdx].src}
-            alt={TEAM_PHOTOS[teamLightboxIdx].captionVi}
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain"
-          />
-          <div className="mt-4 text-white text-sm font-medium text-center max-w-2xl">
-            {lang === 'vi' ? TEAM_PHOTOS[teamLightboxIdx].captionVi : TEAM_PHOTOS[teamLightboxIdx].captionEn}
-          </div>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setTeamLightboxIdx((i) => (i + 1) % TEAM_PHOTOS.length);
-            }}
-            aria-label="Ảnh sau"
-            className="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-      )}
-
-      {/* CERTIFICATE ZOOM LIGHTBOX */}
-      {certPreview && (
-        <div
-          onClick={() => setCertPreview(false)}
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
-        >
-          <button
-            type="button"
-            onClick={() => setCertPreview(false)}
-            aria-label="Đóng"
+            onClick={() => setTeamModalOpen(false)}
+            aria-label={isVi ? 'Đóng' : 'Close'}
             className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
           <img
-            src="/images/wp/home/trophy-2018.jpg"
-            alt="Chứng nhận GRAPHISOFT APPC2018 Deal of the Year Award - GreenDS"
+            src="/images/team/greends-team-ignite-full.jpg"
+            alt="Đội ngũ GreenDS tại sự kiện IGNITE"
             onClick={(e) => e.stopPropagation()}
-            className="max-w-4xl max-h-[82vh] w-auto rounded-2xl shadow-2xl object-contain bg-white p-2"
+            className="max-w-5xl max-h-[82vh] w-auto rounded-2xl shadow-2xl object-contain"
           />
-          <div className="mt-4 text-white text-sm font-medium text-center">
-            GRAPHISOFT APPC 2018 — Deal of the Year Award · Green Dragon Solution (GreenDS)
-          </div>
-        </div>
-      )}
-
-      {/* GALLERY LIGHTBOX */}
-      {lightboxIdx !== null && (
-        <div
-          onClick={() => setLightboxIdx(null)}
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
-        >
-          <button
-            onClick={() => setLightboxIdx(null)}
-            aria-label="Đóng"
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIdx((i) => (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
-            }}
-            aria-label="Ảnh trước"
-            className="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <img
-            src={GALLERY_ITEMS[lightboxIdx].src}
-            alt={GALLERY_ITEMS[lightboxIdx].captionVi}
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain"
-          />
-          <div className="mt-4 text-white text-sm font-medium text-center max-w-2xl">
-            {lang === 'vi' ? GALLERY_ITEMS[lightboxIdx].captionVi : GALLERY_ITEMS[lightboxIdx].captionEn}
-          </div>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIdx((i) => (i + 1) % GALLERY_ITEMS.length);
-            }}
-            aria-label="Ảnh sau"
-            className="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+          <p className="mt-4 text-white text-sm font-medium text-center">
+            {isVi
+              ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam'
+              : 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam'}
+          </p>
         </div>
       )}
     </div>

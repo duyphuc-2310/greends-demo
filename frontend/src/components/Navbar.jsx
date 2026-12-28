@@ -322,23 +322,62 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               </button>
               {isAboutActive && <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
               {aboutOpen && (
-                <div className="absolute top-full left-0 w-72 bg-white dark:bg-[#0A1F14] border border-green-100 dark:border-emerald-500/25 rounded-2xl shadow-xl p-2 z-50">
-                  <Link to="/ve-greends" onClick={closeAllMenus} className="block rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300">
-                    <div className="text-sm font-bold">{lang === 'vi' ? 'Giới thiệu GreenDS' : 'About GreenDS'}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'Hồ sơ năng lực & Đối tác Graphisoft' : 'Profile & Official Graphisoft Partner'}</div>
-                  </Link>
-                  <Link to="/cuoc-thi-bim" onClick={closeAllMenus} className="block rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300">
-                    <div className="text-sm font-bold">{lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'BIM Competition'}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'Sân chơi sinh viên kiến trúc thường niên' : 'Annual national architectural BIM contest'}</div>
-                  </Link>
-                  <Link to="/ve-greends#faq" onClick={closeAllMenus} className="block rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300">
-                    <div className="text-sm font-bold">FAQ</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'Giải đáp bản quyền, VAT & Hỗ trợ' : 'Licensing, VAT & Support questions'}</div>
-                  </Link>
-                  <Link to="/bao-gia" onClick={closeAllMenus} className="block rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300">
-                    <div className="text-sm font-bold">{lang === 'vi' ? 'Liên hệ & Văn phòng' : 'Contact & Offices'}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'TP.HCM & Đà Nẵng · Hotline 0903 877 966' : 'HCMC & Da Nang · Hotline +84 903 877 966'}</div>
-                  </Link>
+                <div className="absolute top-full left-0 w-80 bg-white dark:bg-[#0A1F14] border border-slate-200 dark:border-emerald-500/25 rounded-xl shadow-lg p-2 z-50 space-y-0.5">
+                  {[
+                    {
+                      to: '/ve-greends',
+                      active: pathname === '/ve-greends' && !hash,
+                      titleVi: 'Câu chuyện & Sứ mệnh GreenDS',
+                      titleEn: 'Our Story & Mission',
+                      subVi: 'Hồ sơ năng lực & hành trình từ 2015',
+                      subEn: 'Company profile & journey since 2015',
+                    },
+                    {
+                      to: '/ve-greends#doi-ngu',
+                      active: pathname === '/ve-greends' && hash === '#doi-ngu',
+                      titleVi: 'Đội ngũ Chuyên gia',
+                      titleEn: 'Our Team & Specialists',
+                      subVi: 'Kỹ sư BIM, giảng viên & tư vấn thực chiến',
+                      subEn: 'BIM engineers, trainers & consultants',
+                    },
+                    {
+                      to: '/ve-greends#doi-tac',
+                      active: pathname === '/ve-greends' && hash === '#doi-tac',
+                      titleVi: 'Đối tác & Khách hàng',
+                      titleEn: 'Partners & Clients',
+                      subVi: 'Hãng phần mềm chính hãng & doanh nghiệp tin dùng',
+                      subEn: 'Official software vendors & enterprise clients',
+                    },
+                    {
+                      to: '/cuoc-thi-bim',
+                      active: pathname.startsWith('/cuoc-thi-bim') || pathname.startsWith('/archicad-bim-competition'),
+                      titleVi: 'Cuộc thi Archicad BIM Competition',
+                      titleEn: 'Archicad BIM Competition',
+                      subVi: 'Sân chơi sinh viên kiến trúc thường niên',
+                      subEn: 'Annual national architectural BIM contest',
+                    },
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={closeAllMenus}
+                      className={`block rounded-lg px-3.5 py-2.5 transition-colors ${
+                        item.active
+                          ? 'bg-[#F4F7F5] dark:bg-emerald-500/15 text-[#15803D] dark:text-emerald-400'
+                          : 'text-[#0F172A] dark:text-slate-100 hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15 hover:text-[#15803D] dark:hover:text-emerald-300'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 font-semibold text-sm">
+                        {item.active && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400 shrink-0" />
+                        )}
+                        <span>{lang === 'vi' ? item.titleVi : item.titleEn}</span>
+                      </div>
+                      <div className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
+                        {lang === 'vi' ? item.subVi : item.subEn}
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
@@ -536,9 +575,13 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               <Link to="/dich-vu" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-xs font-bold ${pathname === '/dich-vu' ? 'text-[#15803D]' : 'text-[#15803D]/90'}`}>{lang === 'vi' ? 'Tổng quan tất cả Dịch vụ →' : 'All Services Overview →'}</Link>
             </div>
             <Link to="/tin-tuc" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">{t.navNews}</Link>
-            <Link to="/cuoc-thi-bim" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">{lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'Archicad BIM Competition'}</Link>
-            <Link to="/ve-greends" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">{t.navAbout}</Link>
-            <Link to="/ve-greends#faq" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">FAQ</Link>
+            <div className="pl-3 border-l-2 border-emerald-500/30 space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#15803D] pt-1">{t.navAbout}</div>
+              <Link to="/ve-greends" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname === '/ve-greends' && !hash ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{pathname === '/ve-greends' && !hash && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Câu chuyện & Sứ mệnh GreenDS' : 'Our Story & Mission'}</Link>
+              <Link to="/ve-greends#doi-ngu" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname === '/ve-greends' && hash === '#doi-ngu' ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{pathname === '/ve-greends' && hash === '#doi-ngu' && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Đội ngũ Chuyên gia' : 'Our Team & Specialists'}</Link>
+              <Link to="/ve-greends#doi-tac" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname === '/ve-greends' && hash === '#doi-tac' ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{pathname === '/ve-greends' && hash === '#doi-tac' && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Đối tác & Khách hàng' : 'Partners & Clients'}</Link>
+              <Link to="/cuoc-thi-bim" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname.startsWith('/cuoc-thi-bim') || pathname.startsWith('/archicad-bim-competition') ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{(pathname.startsWith('/cuoc-thi-bim') || pathname.startsWith('/archicad-bim-competition')) && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Cuộc thi Archicad BIM Competition' : 'Archicad BIM Competition'}</Link>
+            </div>
             <div className="pt-2">
               <Link to="/bao-gia" onClick={() => setMobileOpen(false)} className="cta-contact-btn block w-full text-center py-3 rounded-xl bg-gradient-to-r from-[#14532D] to-[#16A34A] text-white font-display font-extrabold text-base tracking-wide shadow-md">{t.btnQuote}</Link>
             </div>
