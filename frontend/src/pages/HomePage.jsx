@@ -264,7 +264,7 @@ export default function HomePage({ lang }) {
                   <img
                     src={HERO_SLIDES[heroSlide].logo}
                     alt={HERO_SLIDES[heroSlide].titleVi}
-                    className={`${HERO_SLIDES[heroSlide].logoClass || 'h-9 sm:h-10 max-w-[175px]'} w-auto object-contain object-left transition-opacity duration-300`}
+                    className={`${HERO_SLIDES[heroSlide].logoClass || 'h-9 sm:h-10 max-w-[175px]'} w-auto object-contain object-left transition-opacity duration-300 dark:brightness-0 dark:invert`}
                   />
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#E8F5EC] dark:bg-emerald-950/80 border border-[#D1E3D8] dark:border-emerald-500/30 text-[10px] font-bold text-[#166534] dark:text-emerald-200 shrink-0">

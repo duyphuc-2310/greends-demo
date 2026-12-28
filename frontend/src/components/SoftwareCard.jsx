@@ -50,14 +50,14 @@ export default function SoftwareCard({ product, lang }) {
               src={customLogo}
               alt={product.name}
               loading="lazy"
-              className="h-10 w-auto max-w-[170px] object-contain object-left"
+              className="h-10 w-auto max-w-[170px] object-contain object-left dark:brightness-0 dark:invert"
             />
           ) : officialLogo ? (
             <img
               src={officialLogo.src}
               alt={product.name}
               loading="lazy"
-              className={`${officialLogo.cls} w-auto max-w-[200px] object-contain object-left`}
+              className={`${officialLogo.cls} w-auto max-w-[200px] object-contain object-left dark:brightness-0 dark:invert`}
             />
           ) : appMark ? (
             <div

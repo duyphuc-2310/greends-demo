@@ -263,7 +263,7 @@ export default function ProductDetailPage({ lang }) {
                   <img
                     src={productLogo}
                     alt={`${product.name} logo`}
-                    className="h-10 sm:h-12 w-auto max-w-[190px] object-contain object-left"
+                    className="h-10 sm:h-12 w-auto max-w-[190px] object-contain object-left dark:brightness-0 dark:invert"
                   />
                 )}
                 <span className="text-xs sm:text-sm font-bold tracking-wider text-[#14532D] dark:text-emerald-300 uppercase">
