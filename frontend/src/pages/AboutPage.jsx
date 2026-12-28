@@ -158,9 +158,20 @@ const TEAM_GALLERY = [
 
 export default function AboutPage({ lang }) {
   const isVi = lang === 'vi';
+  const heroSlides = TEAM_GALLERY.slice(0, 4);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
   const [activePhoto, setActivePhoto] = useState(0);
   const [galleryPaused, setGalleryPaused] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState(null);
+
+  useEffect(() => {
+    if (heroPaused) return undefined;
+    const timer = setInterval(() => {
+      setHeroSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [heroPaused, heroSlides.length]);
 
   useEffect(() => {
     if (galleryPaused || lightboxIdx !== null) return undefined;
@@ -350,15 +361,73 @@ export default function AboutPage({ lang }) {
               </div>
             </div>
 
-            {/* Right 5 cols — ARKANCE-inspired Curved Arc Frame with White Ring */}
+            {/* Right 5 cols — ARKANCE-inspired Curved Arc Multi-Photo Showcase */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="relative w-full max-w-[460px]">
-                <div className="overflow-hidden rounded-l-full rounded-r-3xl ring-2 ring-white/80 ring-offset-4 ring-offset-[#11462B] shadow-2xl aspect-[4/3] bg-[#0B2D1D]">
-                  <img
-                    src="/images/team/greends-team-ignite-full.jpg"
-                    alt={isVi ? 'Đội ngũ chuyên gia GreenDS tại Việt Nam' : 'GreenDS team in Vietnam'}
-                    className="h-full w-full object-cover object-[center_58%]"
-                  />
+              <div
+                className="group relative w-full max-w-[480px]"
+                onMouseEnter={() => setHeroPaused(true)}
+                onMouseLeave={() => setHeroPaused(false)}
+              >
+                <div className="p-1.5 rounded-l-full rounded-r-3xl border-2 border-white/80 shadow-2xl bg-white/[0.04]">
+                  <div className="relative overflow-hidden rounded-l-full rounded-r-[20px] aspect-[4/3] bg-[#0B2D1D]">
+                    {heroSlides.map((slide, idx) => {
+                      const isCurrent = idx === heroSlide;
+                      return (
+                        <img
+                          key={slide.src}
+                          src={slide.src}
+                          alt={isVi ? slide.captionVi : slide.captionEn}
+                          className={`absolute inset-0 h-full w-full object-cover ${slide.pos} transition-all duration-700 ease-out ${
+                            isCurrent
+                              ? 'opacity-100 scale-100 z-10'
+                              : 'opacity-0 scale-105 pointer-events-none z-0'
+                          }`}
+                        />
+                      );
+                    })}
+
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 z-20 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+
+                    {/* Prev / Next arrows on hover */}
+                    <button
+                      type="button"
+                      onClick={() => setHeroSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
+                      aria-label={isVi ? 'Ảnh trước' : 'Previous photo'}
+                      className="absolute left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/25 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroSlide((prev) => (prev + 1) % heroSlides.length)}
+                      aria-label={isVi ? 'Ảnh sau' : 'Next photo'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/25 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+
+                    {/* Bottom Tag + Pill Dots */}
+                    <div className="absolute bottom-3.5 left-12 right-4 z-30 flex items-center justify-between gap-2">
+                      <span className="truncate text-[11px] font-semibold text-white bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
+                        {isVi ? heroSlides[heroSlide].tagVi : heroSlides[heroSlide].tagEn}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {heroSlides.map((s, idx) => (
+                          <button
+                            key={s.src}
+                            type="button"
+                            onClick={() => setHeroSlide(idx)}
+                            aria-label={`Slide ${idx + 1}`}
+                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                              idx === heroSlide
+                                ? 'w-5 bg-white'
+                                : 'w-1.5 bg-white/45 hover:bg-white/80'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
