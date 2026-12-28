@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, Menu, X, ArrowRight, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { ChevronDown, Menu, X, ArrowRight, ArrowUpRight, Sun, Moon, Search } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
 import { UI_TEXT } from '../data/translations';
 import { useCms, getMergedProducts } from '../data/cmsStore';
+import GlobalSearchOverlay from './GlobalSearchOverlay';
 
 const VENDOR_DIRECTORY = [
   { label: 'Graphisoft', to: '/san-pham?vendor=Graphisoft#products' },
@@ -71,6 +72,7 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
   const [aboutOpen, setAboutOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProdOpen, setMobileProdOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const suppressHoverUntilRef = useRef(0);
   const { pathname, hash } = useLocation();
@@ -115,6 +117,21 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
     const onScroll = () => setScrolled(window.scrollY > 80);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setMegaOpen(false);
+        setServiceOpen(false);
+        setAboutOpen(false);
+        setMobileOpen(false);
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const bannerEnabled = showPromo && !scrolled && (promoCms ? promoCms.enabled !== false : true);
@@ -396,13 +413,25 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               </button>
             )}
             <button
+              type="button"
+              onClick={() => {
+                closeAllMenus();
+                setSearchOpen(true);
+              }}
+              aria-label={lang === 'vi' ? 'Tìm kiếm (Ctrl+K)' : 'Search (Ctrl+K)'}
+              title={lang === 'vi' ? 'Tìm kiếm toàn trang (Ctrl+K)' : 'Search site (Ctrl+K)'}
+              className="w-9 h-9 rounded-full border border-slate-200 dark:border-emerald-500/25 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:border-[#15803D] hover:text-[#15803D] dark:hover:border-emerald-400 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <button
               onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
               className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#14532D] dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-white/10 cursor-pointer"
             >
               {lang === 'vi' ? 'VI | EN' : 'EN | VI'}
             </button>
             <Link
-              to="/bao-gia"
+              to="/lien-he"
               className="cta-contact-btn group inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-display text-sm sm:text-base font-bold tracking-wide shadow-sm shadow-emerald-950/15"
             >
               <span>{t.btnQuote}</span>
@@ -414,6 +443,17 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
 
           {/* Mobile Actions */}
           <div className="lg:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                closeAllMenus();
+                setSearchOpen(true);
+              }}
+              aria-label={lang === 'vi' ? 'Tìm kiếm' : 'Search'}
+              className="w-9 h-9 rounded-full border border-slate-200 dark:border-emerald-500/25 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-[#15803D] hover:text-[#15803D]"
+            >
+              <Search className="w-4 h-4" />
+            </button>
             {toggleTheme && (
               <button
                 onClick={toggleTheme}
@@ -607,6 +647,7 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
       </div>
     </header>
     <div className={showPromo && (promoCms ? promoCms.enabled !== false : true) ? 'h-[108px]' : 'h-[74px]'} aria-hidden="true" />
+    <GlobalSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} lang={lang} />
     </>
   );
 }
