@@ -23,6 +23,7 @@ import {
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import RevealOnScroll from '../components/ui/RevealOnScroll';
 import SoftwareCard from '../components/SoftwareCard';
+import BrandLogo from '../components/BrandLogo';
 import { PRODUCT_GROUPS, PRODUCTS } from '../data/products';
 import { useCms, getMergedProducts, cmsPostsToNews, getPartnerLogos } from '../data/cmsStore';
 import { UI_TEXT, COMPANY_INFO } from '../data/translations';
@@ -261,10 +262,11 @@ export default function HomePage({ lang }) {
               {/* Top Row: Fixed-Height Optically Calibrated Logo Slot + Feature Badge */}
               <div className="flex items-center justify-between gap-3">
                 <div className="h-11 sm:h-12 flex items-center justify-start min-w-0">
-                  <img
+                  <BrandLogo
                     src={HERO_SLIDES[heroSlide].logo}
                     alt={HERO_SLIDES[heroSlide].titleVi}
-                    className={`${HERO_SLIDES[heroSlide].logoClass || 'h-9 sm:h-10 max-w-[175px]'} w-auto object-contain object-left transition-opacity duration-300 dark:brightness-0 dark:invert`}
+                    loading="eager"
+                    className={`${HERO_SLIDES[heroSlide].logoClass || 'h-9 sm:h-10 max-w-[175px]'} w-auto object-contain object-left transition-opacity duration-300`}
                   />
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#E8F5EC] dark:bg-emerald-950/80 border border-[#D1E3D8] dark:border-emerald-500/30 text-[10px] font-bold text-[#166534] dark:text-emerald-200 shrink-0">

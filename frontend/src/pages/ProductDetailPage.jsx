@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
+import BrandLogo from '../components/BrandLogo';
 import ScrollReveal from '../components/ScrollReveal';
 import { getProductBySlug, PRODUCTS, PRODUCT_GROUPS } from '../data/products';
 import {
@@ -260,10 +261,11 @@ export default function ProductDetailPage({ lang }) {
               {/* Official Software Logo (Unboxed to preserve original vendor brand structure) + Vendor Badge */}
               <div className="inline-flex flex-wrap items-center gap-4">
                 {productLogo && (
-                  <img
+                  <BrandLogo
                     src={productLogo}
                     alt={`${product.name} logo`}
-                    className="h-10 sm:h-12 w-auto max-w-[190px] object-contain object-left dark:brightness-0 dark:invert"
+                    loading="eager"
+                    className="h-10 sm:h-12 w-auto max-w-[190px] object-contain object-left"
                   />
                 )}
                 <span className="text-xs sm:text-sm font-bold tracking-wider text-[#14532D] dark:text-emerald-300 uppercase">

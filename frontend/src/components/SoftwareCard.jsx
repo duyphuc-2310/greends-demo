@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 // Official vendor/product logos (unframed, tightly cropped & optically calibrated for uniform visual height)
 const PRODUCT_LOGO_MAP = {
@@ -46,18 +47,16 @@ export default function SoftwareCard({ product, lang }) {
         {/* Top-left unframed official software logo / brand mark */}
         <div className="h-12 flex items-center justify-start overflow-hidden">
           {customLogo ? (
-            <img
+            <BrandLogo
               src={customLogo}
               alt={product.name}
-              loading="lazy"
-              className="h-10 w-auto max-w-[170px] object-contain object-left dark:brightness-0 dark:invert"
+              className="h-10 w-auto max-w-[170px] object-contain object-left"
             />
           ) : officialLogo ? (
-            <img
+            <BrandLogo
               src={officialLogo.src}
               alt={product.name}
-              loading="lazy"
-              className={`${officialLogo.cls} w-auto max-w-[200px] object-contain object-left dark:brightness-0 dark:invert`}
+              className={`${officialLogo.cls} w-auto max-w-[200px] object-contain object-left`}
             />
           ) : appMark ? (
             <div
