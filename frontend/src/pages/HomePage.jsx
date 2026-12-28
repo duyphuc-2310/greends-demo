@@ -120,7 +120,7 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/greends-main.svg',
-    logo: '/images/wp/hero-logos/bluebeam.svg',
+    logo: '/images/wp/hero-logos/bluebeam.png',
     logoClass: 'h-8 sm:h-9 max-w-[175px]',
     badge: 'Bluebeam Revu · PDF Markup',
     titleVi: 'BLUEBEAM REVU — CỘNG TÁC HỒ SƠ PDF',
@@ -151,7 +151,7 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/geo5.svg',
     logo: '/images/wp/hero-logos/geo5.svg',
-    logoClass: 'h-8 sm:h-9 max-w-[175px]',
+    logoClass: 'h-6 sm:h-7 max-w-[135px]',
     badge: 'GEO5 · 30+ Modules',
     titleVi: 'ĐỊA KỸ THUẬT & NỀN MÓNG GEO5',
     titleEn: 'GEO5 GEOTECHNICAL SUITE',
