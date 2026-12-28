@@ -1,28 +1,26 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
-// Official vendor/product logos (unframed, optically calibrated for uniform visual height)
+// Official vendor/product logos (unframed, tightly cropped & optically calibrated for uniform visual height)
 const PRODUCT_LOGO_MAP = {
-  archicad: { src: '/images/wp/banners/1.svg', cls: 'h-24 -ml-1' },
-  bimcloud: { src: '/images/wp/banners/2.svg', cls: 'h-24 -ml-1' },
-  bimx: { src: '/images/wp/banners/3.svg', cls: 'h-24 -ml-1' },
-  catenda: { src: '/images/wp/banners/4.svg', cls: 'h-24 -ml-1' },
-  eptar: { src: '/images/wp/banners/7-1.svg', cls: 'h-24 -ml-1' },
-  solibri: { src: '/images/wp/banners/9.svg', cls: 'h-24 -ml-1' },
-  geo5: { src: '/images/wp/banners/10.svg', cls: 'h-24 -ml-1' },
-  enscape: { src: '/images/wp/banners/12.svg', cls: 'h-24 -ml-1' },
-  'v-ray': { src: '/images/wp/banners/13.svg', cls: 'h-24 -ml-1' },
+  archicad: { src: '/images/wp/hero-logos/archicad.svg', cls: 'h-8 sm:h-9' },
+  bimcloud: { src: '/images/wp/hero-logos/bimcloud.svg', cls: 'h-8 sm:h-9' },
+  bimx: { src: '/images/wp/hero-logos/bimx.svg', cls: 'h-8 sm:h-9' },
+  catenda: { src: '/images/wp/hero-logos/catenda.svg', cls: 'h-7 sm:h-8' },
+  eptar: { src: '/images/wp/hero-logos/eptar.svg', cls: 'h-9 sm:h-10' },
+  solibri: { src: '/images/wp/hero-logos/solibri.svg', cls: 'h-6 sm:h-7' },
+  geo5: { src: '/images/wp/hero-logos/geo5.svg', cls: 'h-6 sm:h-7' },
+  enscape: { src: '/images/wp/hero-logos/chaos-enscape.svg', cls: 'h-8 sm:h-9' },
+  'v-ray': { src: '/images/wp/hero-logos/chaos-vray.svg', cls: 'h-8 sm:h-9' },
+  corona: { src: '/images/wp/hero-logos/chaos-corona.svg', cls: 'h-8 sm:h-9' },
+  veras: { src: '/images/wp/hero-logos/chaos-veras.svg', cls: 'h-8 sm:h-9' },
+  'd5-render': { src: '/images/wp/hero-logos/d5-render.svg', cls: 'h-8 sm:h-9' },
+  bluebeam: { src: '/images/wp/hero-logos/bluebeam.png', cls: 'h-7 sm:h-8' },
   zwcad: { src: '/images/wp/prod_zwcad.png', cls: 'h-7 sm:h-8' },
   allplan: { src: '/images/wp/prod_allplan.png', cls: 'h-7 sm:h-8' },
 };
 
-// Crisp brand-colored app marks for tools without standalone transparent logo files
-const FALLBACK_APP_MARKS = {
-  corona: { top: 'C', sub: 'COR', bg: 'bg-gradient-to-br from-[#F97316] to-[#C2410C]' },
-  veras: { top: 'V', sub: 'AI', bg: 'bg-gradient-to-br from-[#7C3AED] to-[#4C1D95]' },
-  bluebeam: { top: 'B', sub: 'REVU', bg: 'bg-gradient-to-br from-[#2563EB] to-[#1D4ED8]' },
-  'd5-render': { top: 'D5', sub: '3D', bg: 'bg-gradient-to-br from-[#1E293B] to-[#020617]' },
-};
+const FALLBACK_APP_MARKS = {};
 
 function cleanVendorPrefix(vendor, productName) {
   const raw = String(vendor || '').trim();

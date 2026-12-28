@@ -3,7 +3,7 @@
 
 export const PRODUCT_MEDIA_MAP = {
   archicad: {
-    logo: '/images/wp/banners/1.svg',
+    logo: '/images/wp/hero-logos/archicad.svg',
     backdropImg: '/images/wp/archicad-hero.jpg',
     heroImg: '/images/wp/archicad-hero.jpg',
     gallery: [
@@ -15,7 +15,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['PLN', 'IFC', 'BCF', 'DWG', 'RVT', 'PDF'],
   },
   bimcloud: {
-    logo: '/images/wp/banners/2.svg',
+    logo: '/images/wp/hero-logos/bimcloud.svg',
     backdropImg: '/images/wp/extra/bimcloud_2.jpg',
     heroImg: '/images/wp/extra/bimcloud_2.jpg',
     gallery: [
@@ -26,7 +26,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['PLN', 'IFC', 'BCF', 'PDF', 'XLSX'],
   },
   bimx: {
-    logo: '/images/wp/banners/3.svg',
+    logo: '/images/wp/hero-logos/bimx.svg',
     backdropImg: '/images/wp/extra/bimx_extra1.jpg',
     heroImg: '/images/wp/extra/bimx_extra1.jpg',
     gallery: [
@@ -51,7 +51,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['DWG', 'DXF', 'DWF', 'PDF', 'IFC'],
   },
   catenda: {
-    logo: '/images/wp/banners/4.svg',
+    logo: '/images/wp/hero-logos/catenda.svg',
     backdropImg: '/images/wp/prod_catenda.png',
     heroImg: '/images/wp/prod_catenda.png',
     gallery: [
@@ -62,7 +62,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['IFC', 'BCF', 'PDF', 'DWG', 'XLSX'],
   },
   solibri: {
-    logo: '/images/wp/banners/9.svg',
+    logo: '/images/wp/hero-logos/solibri.svg',
     backdropImg: '/images/wp/revslides/solibri.png',
     heroImg: '/images/wp/revslides/solibri.png',
     gallery: [
@@ -74,7 +74,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['SMC', 'IFC', 'BCF', 'PDF', 'XLSX'],
   },
   bluebeam: {
-    logo: '/images/wp/prod_bluebeam.jpg',
+    logo: '/images/wp/hero-logos/bluebeam.png',
     backdropImg: '/images/wp/prod_bluebeam.jpg',
     heroImg: '/images/wp/prod_bluebeam.jpg',
     gallery: [
@@ -93,7 +93,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['NDW', 'IFC', 'BCF', 'DWG', 'PDF'],
   },
   enscape: {
-    logo: '/images/wp/banners/12.svg',
+    logo: '/images/wp/hero-logos/chaos-enscape.svg',
     backdropImg: '/images/products/enscape-card.png',
     heroImg: '/images/products/enscape-card.png',
     gallery: [
@@ -104,7 +104,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['PLN', 'RVT', 'SKP', '3DM', '4K / VR'],
   },
   'v-ray': {
-    logo: '/images/wp/banners/13.svg',
+    logo: '/images/wp/hero-logos/chaos-vray.svg',
     backdropImg: '/images/products/vray-card.jpg',
     heroImg: '/images/products/vray-card.jpg',
     gallery: [
@@ -113,7 +113,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['VRSCENE', '3DS', 'SKP', 'RVT', 'EXR / 4K'],
   },
   corona: {
-    logo: '/images/wp/banners/13.svg',
+    logo: '/images/wp/hero-logos/chaos-corona.svg',
     backdropImg: '/images/products/corona-card.jpg',
     heroImg: '/images/products/corona-card.jpg',
     gallery: [
@@ -122,7 +122,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['MAX', 'C4D', 'CXR', 'EXR', '4K'],
   },
   veras: {
-    logo: '/images/wp/revslides/chaos.svg',
+    logo: '/images/wp/hero-logos/chaos-veras.svg',
     backdropImg: '/images/products/veras-card.png',
     heroImg: '/images/products/veras-card.png',
     gallery: [
@@ -131,7 +131,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['RVT', 'SKP', '3DM', 'PNG', '4K AI'],
   },
   'd5-render': {
-    logo: null,
+    logo: '/images/wp/hero-logos/d5-render.svg',
     backdropImg: '/images/products/d5-card.jpg',
     heroImg: '/images/products/d5-card.jpg',
     gallery: [
@@ -140,7 +140,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['DRS', 'PLN', 'RVT', 'SKP', '4K / MP4'],
   },
   geo5: {
-    logo: '/images/wp/banners/10.svg',
+    logo: '/images/wp/hero-logos/geo5.svg',
     backdropImg: '/images/wp/full/prod_geo5/img_1.jpg',
     heroImg: '/images/wp/full/prod_geo5/img_1.jpg',
     gallery: [
@@ -152,7 +152,7 @@ export const PRODUCT_MEDIA_MAP = {
     formats: ['GEO5', 'DWG', 'DXF', 'AGS', 'IFC'],
   },
   eptar: {
-    logo: '/images/wp/banners/7-1.svg',
+    logo: '/images/wp/hero-logos/eptar.svg',
     backdropImg: '/images/wp/extra/eptar_1.jpg',
     heroImg: '/images/wp/extra/eptar_1.jpg',
     gallery: [

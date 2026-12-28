@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="104" viewBox="0 0 380 104" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="d5-hex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#792FFF"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <!-- Faceted hexagonal D5 emblem -->
+  <polygon points="50,6 90,29 90,75 50,98 10,75 10,29" fill="url(#d5-hex)" />
+  <polygon points="50,6 90,29 50,52 10,29" fill="#FFFFFF" fill-opacity="0.16" />
+  <text x="50" y="65" text-anchor="middle" font-family="Inter, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="38" font-weight="800" letter-spacing="-1.5" fill="#FFFFFF">D5</text>
+  <!-- D5 RENDER geometric wordmark -->
+  <text x="112" y="68" font-family="Inter, 'Be Vietnam Pro', system-ui, -apple-system, sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8" fill="#141414">D5 <tspan font-weight="500" fill="#334155">Render</tspan></text>
+</svg>

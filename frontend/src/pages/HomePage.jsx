@@ -121,7 +121,7 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/greends-main.svg',
     logo: '/images/wp/hero-logos/bluebeam.png',
-    logoClass: 'h-8 sm:h-9 max-w-[175px]',
+    logoClass: 'h-7 sm:h-8 max-w-[180px]',
     badge: 'Bluebeam Revu · PDF Markup',
     titleVi: 'BLUEBEAM REVU — CỘNG TÁC HỒ SƠ PDF',
     titleEn: 'BLUEBEAM REVU — PDF COLLABORATION',
