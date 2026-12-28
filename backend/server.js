@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import ExcelJS from 'exceljs';
+import { pingMysql, insertLeadMysql } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4000);
@@ -906,10 +907,12 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/api/health') {
     const leadsCount = readLeads().length;
     const cmsOk = !!readCms();
-    return sendJson(res, 200, {
-      ok: true,
-      status: 'ok',
-      storage: cmsOk ? 'ready' : 'degraded',
+    const mysqlStatus = await pingMysql();
+    const healthy = cmsOk && (!mysqlStatus.enabled || mysqlStatus.ok);
+    return sendJson(res, healthy ? 200 : 503, {
+      ok: healthy,
+      status: healthy ? 'ok' : 'degraded',
+      storage: mysqlStatus.enabled ? (mysqlStatus.ok ? 'mysql' : 'mysql-error') : cmsOk ? 'json-ready' : 'degraded',
       count: leadsCount,
       uptimeSec: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
@@ -1067,6 +1070,7 @@ const server = http.createServer(async (req, res) => {
       const leads = readLeads();
       leads.unshift(lead);
       writeLeads(leads);
+      insertLeadMysql(lead).catch((e) => console.warn(`[MySQL LEAD WARN] ${leadId}:`, e.message));
       console.log(`[LEAD] ${leadId} | ${fullName} | ${phone} | ${product}`);
 
       // Notify internal Sale team immediately via Email (SMTP); customer email waits for staff approval

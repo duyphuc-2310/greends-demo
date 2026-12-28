@@ -7,6 +7,7 @@ frontend/dist/
 # Environment & secrets
 .env
 .env.*
+!.env.example
 backend/data/cms.json
 backend/data/leads.csv
 
