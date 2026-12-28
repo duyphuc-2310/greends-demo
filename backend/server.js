@@ -1645,6 +1645,101 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, logos: list });
   }
 
+  // Paginated unified Posts API (merges custom CMS posts + 458+ WordPress archive posts)
+  if (req.method === 'GET' && url.pathname === '/api/cms/all-posts') {
+    const cms = readCms();
+    const page = Math.max(1, Number(url.searchParams.get('page') || 1));
+    const limit = Math.min(50, Math.max(5, Number(url.searchParams.get('limit') || 20)));
+    const q = String(url.searchParams.get('q') || '').trim().toLowerCase();
+    const catFilter = String(url.searchParams.get('category') || 'all');
+    const statusFilter = String(url.searchParams.get('status') || 'all');
+    const hiddenWp = new Set(cms.hiddenWpSlugs || []);
+    const customPosts = (cms.customPosts || []).map((p) => ({
+      ...p,
+      source: 'cms',
+      hasEn: !!(p.titleEn && p.contentEn && String(p.contentEn).replace(/<[^>]+>/g, '').trim()),
+      sortDate: p.publishedDate || String(p.createdAt || '').slice(0, 10) || '2026-01-01',
+    }));
+    const customSlugSet = new Set(customPosts.map((p) => p.slug));
+
+    let wpMerged = [];
+    try {
+      if (fs.existsSync(WP_NEWS_INDEX)) {
+        const rawArr = JSON.parse(fs.readFileSync(WP_NEWS_INDEX, 'utf8'));
+        const enBySlug = new Map();
+        const enById = new Map();
+        for (const item of rawArr) {
+          if (item.lang === 'en') {
+            if (item.slug) enBySlug.set(item.slug, item);
+            if (item.id) enById.set(String(item.id), item);
+          }
+        }
+        const seenSlug = new Set();
+        for (const item of rawArr) {
+          if (item.lang !== 'vi') continue;
+          if (!item.slug || seenSlug.has(item.slug) || customSlugSet.has(item.slug) || hiddenWp.has(item.slug)) continue;
+          seenSlug.add(item.slug);
+          const enMatch = enBySlug.get(item.slug) || enById.get(String(item.id));
+          wpMerged.push({
+            id: `wp-${item.id || item.slug}`,
+            slug: item.slug,
+            titleVi: item.title || '',
+            titleEn: enMatch?.title || '',
+            excerptVi: item.excerpt || '',
+            excerptEn: enMatch?.excerpt || '',
+            category: (Array.isArray(item.categories) && item.categories[0]) || 'Tin tức',
+            image: item.image || '/images/wp/archicad-hero.jpg',
+            publishedDate: item.date || '2025-01-01',
+            createdAt: item.date || '2025-01-01',
+            status: 'published',
+            featured: false,
+            source: 'wp',
+            hasEn: Boolean(enMatch),
+            sortDate: item.date || '2025-01-01',
+          });
+        }
+      }
+    } catch {
+      wpMerged = [];
+    }
+
+    const combined = [...customPosts, ...wpMerged].sort((a, b) => {
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      return String(b.sortDate || '').localeCompare(String(a.sortDate || ''));
+    });
+
+    const filtered = combined.filter((p) => {
+      if (catFilter !== 'all' && String(p.category || '').toLowerCase() !== catFilter.toLowerCase()) return false;
+      if (statusFilter !== 'all' && (p.status || 'published') !== statusFilter) return false;
+      if (q && !`${p.titleVi || ''} ${p.titleEn || ''} ${p.slug || ''} ${p.category || ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const total = filtered.length;
+    const totalAll = combined.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, totalPages);
+    const items = filtered.slice((safePage - 1) * limit, safePage * limit);
+    return sendJson(res, 200, { ok: true, items, total, totalAll, page: safePage, limit, totalPages });
+  }
+
+  // Delete / hide a WordPress archive post from Admin
+  if (req.method === 'DELETE' && url.pathname.startsWith('/api/cms/wp-posts/')) {
+    const slug = decodeURIComponent(url.pathname.replace('/api/cms/wp-posts/', ''));
+    const cms = readCms();
+    cms.hiddenWpSlugs = Array.from(new Set([...(cms.hiddenWpSlugs || []), slug]));
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'POST_DELETE',
+      target: slug,
+      detail: `Ẩn/xóa bài viết archive: ${slug}`,
+    });
+    writeCms(cms);
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (req.method === 'POST' && url.pathname === '/api/cms/partner-logos') {
     const body = await parseBody(req);
     const name = String(body.name || '').trim();
