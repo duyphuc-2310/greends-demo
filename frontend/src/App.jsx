@@ -20,6 +20,7 @@ const NewsDetailPage = lazy(loadNewsDetail);
 const ROUTE_TITLES = {
   '/': 'GreenDS — Giải pháp BIM & Phần mềm Bản quyền AEC',
   '/san-pham': 'Danh mục 15+ Phần mềm Bản quyền AEC | GreenDS',
+  '/dich-vu': 'Dịch vụ Tư vấn BIM, Đào tạo & Gia công Bản vẽ | GreenDS',
   '/dich-vu/dao-tao': 'Đào tạo BIM & Archicad Chuẩn Graphisoft | GreenDS',
   '/dich-vu/gia-cong-ban-ve': 'Gia công Bản vẽ BIM Tiêu chuẩn Nhật & Âu | GreenDS',
   '/dich-vu/tu-van-trien-khai': 'Tư vấn Triển khai OpenBIM Doanh nghiệp | GreenDS',
@@ -101,6 +102,7 @@ function AnimatedRoutes({ lang }) {
           <Route path="/" element={<HomePage lang={lang} />} />
           <Route path="/san-pham" element={<ProductsListPage lang={lang} />} />
           <Route path="/san-pham/:slug" element={<ProductDetailPage lang={lang} />} />
+          <Route path="/dich-vu" element={<ServicePage lang={lang} />} />
           <Route path="/dich-vu/:slug" element={<ServicePage lang={lang} />} />
           <Route path="/tin-tuc" element={<NewsPage lang={lang} />} />
           <Route path="/tin-tuc/:slug" element={<NewsDetailPage lang={lang} />} />

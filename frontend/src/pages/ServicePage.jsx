@@ -1,847 +1,1367 @@
-import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  ArrowRight,
+  Award,
+  Building2,
   CheckCircle2,
   ChevronRight,
-  ChevronLeft,
-  ArrowRight,
-  Phone,
-  Mail,
-  MessageCircle,
-  Plus,
-  Minus,
-  Award,
-  Layers,
+  Compass,
+  Cpu,
+  FileCheck2,
   GraduationCap,
-  Briefcase,
-  X,
+  Headphones,
+  Layers,
+  Laptop,
+  Quote,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  Users,
+  Workflow,
+  Wrench,
 } from 'lucide-react';
 
-const SERVICES_DATA = {
-  'dao-tao': {
-    slug: 'dao-tao',
-    icon: GraduationCap,
-    badgeVi: 'GRAPHISOFT LEARN PARTNER',
-    badgeEn: 'GRAPHISOFT LEARN PARTNER',
-    tabVi: 'Đào tạo BIM & Archicad',
-    tabEn: 'BIM & Archicad Training',
-    titleVi: 'Đào tạo BIM & Archicad Chuyên sâu',
-    titleEn: 'Certified BIM & Archicad Training',
-    descVi:
-      'Chương trình đào tạo bài bản từ cơ bản đến nâng cao cho Kiến trúc sư, Kỹ sư và Doanh nghiệp theo giáo trình chuẩn Graphisoft Learn — thực hành trực tiếp trên dự án thực tế.',
-    descEn:
-      'Structured BIM & Archicad training from fundamentals to enterprise workflows following Graphisoft Learn standards with hands-on real projects.',
-    heroImage: '/images/wp/services/train-vgu-1.jpg',
-    heroGallery: [
-      '/images/wp/services/train-vgu-1.jpg',
-      '/images/wp/services/train-vgu-3.jpg',
-      '/images/wp/services/train-vgu-4.jpg',
-      '/images/wp/sections/train_1.jpg',
-    ],
-    heroBadge: 'Graphisoft Learn · Certified Training',
-    leadType: 'training',
-    highlightsVi: [
-      'Giáo trình chuẩn Graphisoft từ cơ bản đến nâng cao',
-      'Đào tạo trực tiếp tại văn phòng GreenDS hoặc In-house tại doanh nghiệp',
-      'Thực hành quy trình OpenBIM, Teamwork BIMcloud & xuất hồ sơ thi công',
-      'Cấp chứng nhận hoàn thành khóa học chính thức từ GreenDS',
-    ],
-    highlightsEn: [
-      'Official Graphisoft curriculum from beginner to advanced',
-      'Available as public classes or customized In-house corporate training',
-      'Hands-on OpenBIM, BIMcloud Teamwork, and construction documentation',
-      'Official GreenDS & Graphisoft completion certificate',
-    ],
-    statsVi: [
-      { value: '10+ năm', label: 'Kinh nghiệm đào tạo BIM tại VN' },
-      { value: '50+', label: 'Doanh nghiệp AEC đã chuyển giao' },
-      { value: '100%', label: 'Thực hành trên mô hình dự án thật' },
-      { value: 'Chứng chỉ', label: 'Hoàn thành khóa học chính thức' },
-    ],
-    statsEn: [
-      { value: '10+ yrs', label: 'BIM training experience in Vietnam' },
-      { value: '50+', label: 'AEC enterprises trained' },
-      { value: '100%', label: 'Hands-on real project workshops' },
-      { value: 'Certified', label: 'Official completion certificate' },
-    ],
-    modulesVi: [
-      {
-        title: 'Archicad Cơ bản & Dựng hình BIM',
-        desc: 'Làm quen giao diện, công cụ Tường, Sàn, Mái, Cầu thang, Cửa, quản lý Layer/Story và xuất mặt bằng, mặt cắt chuẩn.',
-      },
-      {
-        title: 'Archicad Nâng cao & Hồ sơ Thi công',
-        desc: 'Tùy biến Profile phức hợp, GDL Library, Property & Classification, bóc tách khối lượng tự động và Layout Book chuyên nghiệp.',
-      },
-      {
-        title: 'BIMcloud Teamwork & OpenBIM',
-        desc: 'Thiết lập làm việc nhóm thời gian thực nhiều bộ môn, trao đổi dữ liệu IFC/BCF với Solibri, Catenda và Revit.',
-      },
-      {
-        title: 'Đào tạo In-house cho Doanh nghiệp',
-        desc: 'Thiết kế lộ trình riêng bám sát loại hình dự án (nhà cao tầng, biệt thự, công nghiệp) của từng văn phòng thiết kế.',
-      },
-    ],
-    modulesEn: [
-      {
-        title: 'Archicad Fundamentals & BIM Modeling',
-        desc: 'Master Walls, Slabs, Roofs, Stairs, Layers/Stories, and automated 2D plans, sections, and elevations.',
-      },
-      {
-        title: 'Advanced Documentation & Scheduling',
-        desc: 'Complex Profiles, Classifications & Properties, automated quantity takeoffs, and production Layout Books.',
-      },
-      {
-        title: 'BIMcloud Teamwork & OpenBIM',
-        desc: 'Real-time multi-user collaboration, IFC/BCF coordination with Solibri, Catenda, and Revit.',
-      },
-      {
-        title: 'Customized Corporate In-house Training',
-        desc: 'Tailored curriculum aligned with your firm’s building typology and delivery standards.',
-      },
-    ],
-    stepsVi: [
-      { step: '01', title: 'Khảo sát trình độ', desc: 'Đánh giá năng lực hiện tại và mục tiêu dự án của học viên / doanh nghiệp.' },
-      { step: '02', title: 'Thiết kế lộ trình', desc: 'Xây dựng giáo trình và bài tập thực hành sát với nhu cầu thực tế.' },
-      { step: '03', title: 'Đào tạo thực chiến', desc: 'Kỹ sư BIM trực tiếp hướng dẫn, sửa lỗi trên mô hình dự án.' },
-      { step: '04', title: 'Đánh giá & Đồng hành', desc: 'Kiểm tra cuối khóa, cấp chứng nhận và hỗ trợ kỹ thuật sau đào tạo.' },
-    ],
-    stepsEn: [
-      { step: '01', title: 'Skill Assessment', desc: 'Evaluate current team proficiency and project requirements.' },
-      { step: '02', title: 'Tailored Syllabus', desc: 'Prepare practical exercises aligned with real project workflows.' },
-      { step: '03', title: 'Hands-on Coaching', desc: 'Live instruction and model reviews by senior BIM engineers.' },
-      { step: '04', title: 'Certification & Support', desc: 'Final evaluation, certification, and post-training technical Q&A.' },
-    ],
-    gallery: [
-      '/images/wp/services/train-vgu-1.jpg',
-      '/images/wp/services/train-vgu-3.jpg',
-      '/images/wp/services/train-vgu-4.jpg',
-      '/images/wp/services/train-workshop-2024.png',
-      '/images/wp/services/train-catenda.png',
-      '/images/wp/services/train-archicad-2.png',
-      '/images/wp/sections/train_1.jpg',
-      '/images/wp/sections/train_3.jpg',
-      '/images/wp/sections/train_8.jpg',
-    ],
-    faqsEn: [
-      {
-        q: 'Can beginners without prior Archicad experience join the training?',
-        a: 'Yes. Our foundational track covers BIM concepts, 3D modeling, and complete 2D documentation — ideal for AutoCAD/Revit users transitioning to Archicad.',
-      },
-      {
-        q: 'Does GreenDS offer customized In-house corporate training?',
-        a: 'Yes. We deliver on-site corporate training in HCMC, Hanoi, Da Nang, or live online nationwide, tailored to your firm’s real projects and standards.',
-      },
-      {
-        q: 'Is post-training technical support included?',
-        a: 'All graduates and corporate teams receive ongoing Q&A support from GreenDS BIM engineers as they apply Archicad on live projects.',
-      },
-    ],
-    faqsVi: [
-      {
-        q: 'Người chưa từng dùng Archicad có tham gia khóa học được không?',
-        a: 'Hoàn toàn được. Lộ trình cơ bản được thiết kế từ bước làm quen tư duy BIM, dựng hình 3D đến xuất bản vẽ 2D hoàn chỉnh, phù hợp cho cả sinh viên, kiến trúc sư quen AutoCAD/Revit chuyển sang.',
-      },
-      {
-        q: 'GreenDS có đào tạo trực tiếp tại văn phòng doanh nghiệp (In-house) không?',
-        a: 'Có. GreenDS nhận đào tạo In-house tại TP.HCM, Hà Nội hoặc trực tuyến trên toàn quốc, tùy biến nội dung theo bộ tiêu chuẩn bản vẽ và dự án thực tế của doanh nghiệp.',
-      },
-      {
-        q: 'Học viên có được hỗ trợ sau khi kết thúc khóa học không?',
-        a: 'Mọi học viên và doanh nghiệp đều được kỹ sư GreenDS hỗ trợ giải đáp vướng mắc kỹ thuật trong quá trình áp dụng vào dự án thực tế.',
-      },
-    ],
-  },
+const SERVICE_TABS = [
+  { slug: 'tong-quan', path: '/dich-vu', labelVi: 'Tổng quan Dịch vụ', labelEn: 'All Services' },
+  { slug: 'tu-van-trien-khai', path: '/dich-vu/tu-van-trien-khai', labelVi: 'Tư vấn BIM', labelEn: 'BIM Consulting' },
+  { slug: 'dao-tao', path: '/dich-vu/dao-tao', labelVi: 'Đào tạo', labelEn: 'Training' },
+  { slug: 'gia-cong-ban-ve', path: '/dich-vu/gia-cong-ban-ve', labelVi: 'Gia công & Hỗ trợ', labelEn: 'Shop Drawing & Support' },
+];
 
-  'gia-cong-ban-ve': {
-    slug: 'gia-cong-ban-ve',
-    icon: Layers,
-    badgeVi: 'JAPAN & EU SHOP DRAWING',
-    badgeEn: 'JAPAN & EU SHOP DRAWING',
-    tabVi: 'Gia công Bản vẽ (Shop Drawing)',
-    tabEn: 'BIM & Shop Drawing',
-    titleVi: 'Gia công Bản vẽ & Mô hình BIM (Shop Drawing)',
-    titleEn: 'BIM Modeling & Shop Drawing Outsourcing',
-    descVi:
-      'Đội ngũ kỹ sư BIM giàu kinh nghiệm triển khai mô hình 3D và hồ sơ bản vẽ kỹ thuật LOD 200–450 đạt tiêu chuẩn khắt khe của Nhật Bản và Châu Âu bằng Archicad & CADEWA.',
-    descEn:
-      'Experienced BIM engineering team delivering LOD 200–450 3D models and construction Shop Drawings to strict Japanese and European standards.',
-    heroImage: '/images/wp/revslides/shop-drawing.jpg',
-    heroBadge: 'LOD 200–450 · Archicad & CADEWA',
-    leadType: 'outsourcing',
-    highlightsVi: [
-      'Triển khai hồ sơ Kiến trúc, Kết cấu & Cơ điện MEP chuẩn Nhật / Âu',
-      'Độ chi tiết mô hình linh hoạt từ LOD 200 đến LOD 450',
-      'Quy trình kiểm soát chất lượng đa lớp (QA/QC) trước khi bàn giao',
-      'Cam kết bảo mật tuyệt đối dữ liệu bản vẽ theo thỏa thuận NDA',
+const SERVICES_CONTENT = {
+  'tong-quan': {
+    slug: 'tong-quan',
+    leadType: 'quote',
+    breadcrumbVi: 'Dịch vụ',
+    breadcrumbEn: 'Services',
+    heroLightVi: 'Đồng hành chuyển đổi BIM',
+    heroBoldVi: 'bài bản & hiệu quả thực chiến',
+    heroLightEn: 'Enterprise BIM Services',
+    heroBoldEn: 'built for measurable delivery',
+    heroDescVi:
+      'Từ tư vấn lộ trình OpenBIM, đào tạo chuyên sâu theo giáo trình hãng đến gia công bản vẽ tiêu chuẩn quốc tế — GreenDS giúp doanh nghiệp AEC làm chủ công nghệ bền vững.',
+    heroDescEn:
+      'From OpenBIM roadmaps and vendor-aligned corporate training to international shop drawing production — GreenDS empowers AEC teams with measurable results.',
+    heroCtaPrimaryVi: 'Nhận tư vấn lộ trình',
+    heroCtaPrimaryEn: 'Get a Custom Roadmap',
+    heroCtaSecondaryVi: 'Xem chương trình',
+    heroCtaSecondaryEn: 'Explore Programs',
+    heroImage: '/images/wp/services/train-vgu-1.jpg',
+    heroImageAltVi: 'Đội ngũ chuyên gia GreenDS đào tạo & tư vấn BIM thực tế',
+    heroImageAltEn: 'GreenDS specialists delivering hands-on BIM training',
+    heroCaptionVi: 'Graphisoft Official Partner · Việt Nam',
+    heroCaptionEn: 'Graphisoft Official Partner · Vietnam',
+
+    coreEyebrowVi: 'GIÁ TRỊ CỐT LÕI',
+    coreEyebrowEn: 'CORE VALUE',
+    coreTitleVi: 'Chuyển hóa công nghệ BIM thành năng lực cạnh tranh của doanh nghiệp',
+    coreTitleEn: 'Turning BIM technology into a lasting competitive advantage',
+    coreImage: '/images/wp/services/consult-ecosystem.jpg',
+    coreImageAltVi: 'Hệ sinh thái giải pháp và dịch vụ BIM tại GreenDS',
+    coreImageAltEn: 'GreenDS BIM consulting and ecosystem deployment',
+    coreP1Vi:
+      'Phần mềm bản quyền chỉ là điểm khởi đầu. Để dự án thực sự giảm sai sót và rút ngắn tiến độ, doanh nghiệp cần quy trình chuẩn hóa, đội ngũ sử dụng thành thạo và kênh hỗ trợ kỹ thuật kịp thời.',
+    coreP1En:
+      'Licensed software is only the starting point. Reducing rework and accelerating delivery requires standardized workflows, skilled teams, and responsive technical guidance.',
+    coreP2Vi:
+      'Với hơn 10 năm kinh nghiệm triển khai thực tế tại Việt Nam, GreenDS thiết kế dịch vụ theo đúng đặc thù từng văn phòng kiến trúc, tư vấn kết cấu và tổng thầu xây dựng.',
+    coreP2En:
+      'With over 10 years of local AEC implementation experience, GreenDS tailors every engagement to the exact project typology of architecture studios, consultants, and contractors.',
+    coreMetricsVi: [
+      { value: '10+ năm', label: 'Kinh nghiệm triển khai AEC' },
+      { value: '50+', label: 'Doanh nghiệp đã đồng hành' },
+      { value: '15+', label: 'Hệ sinh thái phần mềm chuẩn' },
     ],
-    highlightsEn: [
-      'Architecture, Structure & MEP Shop Drawings to Japan / EU standards',
-      'Accurate BIM modeling from LOD 200 up to LOD 450',
-      'Multi-stage QA/QC verification before every milestone delivery',
-      'Strict NDA compliance and enterprise data security',
+    coreMetricsEn: [
+      { value: '10+ yrs', label: 'AEC implementation track record' },
+      { value: '50+', label: 'Enterprise clients served' },
+      { value: '15+', label: 'Authorized AEC platforms' },
     ],
-    statsVi: [
-      { value: 'LOD 200–450', label: 'Độ chi tiết mô hình & Shop Drawing' },
-      { value: 'JP / EU', label: 'Đáp ứng tiêu chuẩn Nhật & Châu Âu' },
-      { value: '3 Bộ môn', label: 'Kiến trúc · Kết cấu · Cơ điện MEP' },
-      { value: '100% NDA', label: 'Bảo mật tuyệt đối dữ liệu dự án' },
-    ],
-    statsEn: [
-      { value: 'LOD 200–450', label: 'BIM & Shop Drawing detail level' },
-      { value: 'JP / EU', label: 'Japanese & European standards' },
-      { value: '3 Disciplines', label: 'Architecture · Structure · MEP' },
-      { value: '100% NDA', label: 'Strict project data confidentiality' },
-    ],
-    modulesVi: [
+
+    formatEyebrowVi: 'HỆ SINH THÁI DỊCH VỤ',
+    formatEyebrowEn: 'SERVICE PILLARS',
+    formatTitleVi: '3 mảng dịch vụ cốt lõi đồng hành trọn vòng đời dự án',
+    formatTitleEn: '3 core service pillars across the full project lifecycle',
+    formats: [
       {
-        title: 'Triển khai Hồ sơ Kiến trúc (Archicad)',
-        desc: 'Dựng mô hình BIM hoàn chỉnh, xuất bản vẽ mặt bằng, mặt đứng, mặt cắt, chi tiết cấu tạo cửa, trần, vách và hoàn thiện nội thất.',
+        icon: Compass,
+        titleVi: 'Tư vấn & Triển khai BIM (OpenBIM)',
+        titleEn: 'BIM Consulting & OpenBIM',
+        descVi:
+          'Xây dựng BEP chuẩn ISO 19650, chuẩn hóa Template, triển khai BIMcloud Teamwork và dự án thí điểm 1-1 cùng chuyên gia.',
+        descEn:
+          'ISO 19650 BEP design, firm-wide templates, BIMcloud Teamwork deployment, and 1-on-1 pilot mentoring.',
+        to: '/dich-vu/tu-van-trien-khai',
       },
       {
-        title: 'Hồ sơ Cơ điện MEP (CADEWA / Archicad MEP)',
-        desc: 'Triển khai bản vẽ Shop Drawing hệ thống HVAC, Cấp thoát nước, Điện, PCCC chuẩn kỹ thuật thi công Nhật Bản.',
+        icon: GraduationCap,
+        titleVi: 'Đào tạo Doanh nghiệp & Cá nhân',
+        titleEn: 'Corporate & Individual Training',
+        descVi:
+          'Giáo trình chuẩn Graphisoft Learn từ cơ bản đến nâng cao, đào tạo In-house theo dự án thật hoặc lớp trực tuyến linh hoạt.',
+        descEn:
+          'Graphisoft Learn aligned curricula from fundamentals to enterprise workflows — In-house or live online.',
+        to: '/dich-vu/dao-tao',
       },
       {
-        title: 'Kiểm tra Xung đột & Bóc tách Khối lượng',
-        desc: 'Phối hợp mô hình liên bộ môn trên Solibri / BIMcloud, phát hiện sớm va chạm trước thi công và xuất bảng thống kê chính xác.',
-      },
-      {
-        title: 'Scan-to-BIM & Hoàn công As-Built',
-        desc: 'Chuyển đổi dữ liệu quét Point Cloud hoặc bản vẽ CAD 2D cũ thành mô hình BIM 3D đồng bộ phục vụ cải tạo và vận hành.',
-      },
-    ],
-    modulesEn: [
-      {
-        title: 'Architectural Documentation (Archicad)',
-        desc: 'Full BIM modeling and production of plans, elevations, sections, schedules, and construction details.',
-      },
-      {
-        title: 'MEP Shop Drawings (CADEWA / Archicad)',
-        desc: 'Detailed HVAC, Plumbing, Electrical, and Fire Protection shop drawings compliant with Japanese standards.',
-      },
-      {
-        title: 'Clash Detection & Quantity Takeoffs',
-        desc: 'Cross-discipline model coordination via Solibri / BIMcloud with accurate material schedules.',
-      },
-      {
-        title: 'Scan-to-BIM & As-Built Modeling',
-        desc: 'Convert Point Cloud scans or legacy 2D CAD drawings into accurate 3D BIM models.',
-      },
-    ],
-    stepsVi: [
-      { step: '01', title: 'Tiếp nhận yêu cầu & ký NDA', desc: 'Tiếp nhận hồ sơ đầu vào (CAD/PDF/IFC), tiêu chuẩn kỹ thuật và ký cam kết bảo mật NDA.' },
-      { step: '02', title: 'Khảo sát & báo giá chi tiết', desc: 'Phân tích khối lượng, độ chi tiết LOD 200–450 và chốt tiến độ, chi phí minh bạch.' },
-      { step: '03', title: 'Triển khai & kiểm soát QA/QC', desc: 'Dựng mô hình BIM 3D, rà soát xung đột, kích thước và quy chuẩn bản vẽ Nhật / Âu.' },
-      { step: '04', title: 'Bàn giao & hỗ trợ hậu mãi', desc: 'Bàn giao file gốc (PLN/IFC/DWG/PDF) và đồng hành hiệu chỉnh nhanh theo phản hồi.' },
-    ],
-    stepsEn: [
-      { step: '01', title: 'Brief & NDA Signing', desc: 'Receive input files (CAD/PDF/IFC), technical specs, and execute strict NDA.' },
-      { step: '02', title: 'Scope Audit & Quote', desc: 'Assess deliverables, LOD 200–450 requirements, timeline, and transparent quotation.' },
-      { step: '03', title: 'Production & QA/QC', desc: 'Develop BIM models and Shop Drawings with multi-stage clash and standard audits.' },
-      { step: '04', title: 'Handover & Support', desc: 'Deliver native PLN/IFC/DWG/PDF sets with responsive post-delivery revision support.' },
-    ],
-    gallery: [
-      { src: '/images/wp/sections/design_5.png', captionVi: 'Bản vẽ Shop Drawing kết cấu & móng', captionEn: 'Structural & Foundation Shop Drawing' },
-      { src: '/images/wp/sections/design_6.png', captionVi: 'Chi tiết mặt cắt & cấu tạo kiến trúc', captionEn: 'Architectural Section & Construction Detail' },
-      { src: '/images/wp/sections/design_8.png', captionVi: 'Hồ sơ triển khai mặt bằng kỹ thuật', captionEn: 'Technical Floor Plan Documentation' },
-      { src: '/images/wp/sections/design_9.png', captionVi: 'Mô hình BIM 3D thi công tổng thể', captionEn: '3D Construction BIM Model' },
-      { src: '/images/wp/sections/design_2.jpg', captionVi: 'Hệ thống MEP CADEWA chuẩn Nhật', captionEn: 'Japanese Standard MEP (CADEWA)' },
-      { src: '/images/wp/sections/design_1.jpg', captionVi: 'Phối hợp liên bộ môn Archicad & MEP', captionEn: 'Archicad & MEP Multidiscipline Coordination' },
-      { src: '/images/wp/services/shop-kineum.jpg', captionVi: 'Dự án cao tầng Kineum (LOD 400)', captionEn: 'Kineum High-Rise Project (LOD 400)' },
-      { src: '/images/wp/services/shop-ace-bim.jpg', captionVi: 'Kiểm tra xung đột mô hình OpenBIM', captionEn: 'OpenBIM Clash Detection & QA/QC' },
-      { src: '/images/wp/services/consult-bimcloud.jpg', captionVi: 'Cộng tác đám mây BIMcloud TeamWork', captionEn: 'BIMcloud Real-Time Collaboration' },
-    ],
-    faqsEn: [
-      {
-        q: 'Which platforms does GreenDS use for Shop Drawing outsourcing?',
-        a: 'Our core platforms are Graphisoft Archicad (Architecture & Structure BIM) and CADEWA (Japanese-standard MEP), exporting seamlessly to IFC, DWG, RVT, and PDF.',
-      },
-      {
-        q: 'What engagement models are available?',
-        a: 'Clients can engage us on a fixed-scope project basis or retain a Dedicated BIM Team monthly to rapidly scale studio production capacity.',
-      },
-      {
-        q: 'How is project confidentiality protected?',
-        a: 'Every outsourcing engagement is covered by a strict corporate NDA with role-based internal file security.',
+        icon: Wrench,
+        titleVi: 'Gia công Bản vẽ & Hỗ trợ Kỹ thuật',
+        titleEn: 'Shop Drawing & Technical Support',
+        descVi:
+          'Dựng mô hình BIM LOD 300–400, triển khai hồ sơ thi công chuẩn Nhật/Âu và hỗ trợ tối ưu quy trình kỹ thuật dài hạn.',
+        descEn:
+          'LOD 300–400 BIM modeling, Japan/EU-grade shop drawings, and ongoing workflow optimization support.',
+        to: '/dich-vu/gia-cong-ban-ve',
       },
     ],
-    faqsVi: [
+
+    topicsTitleVi: 'Các chuyên đề & giải pháp trọng tâm',
+    topicsTitleEn: 'Key Solutions & Technical Tracks',
+    topicsSubVi: 'Phủ trọn bộ công cụ BIM, CAD, Render và Hạ tầng do GreenDS phân phối chính thức.',
+    topicsSubEn: 'Covering the full BIM, CAD, visualization, and engineering suite authorized by GreenDS.',
+    topics: [
       {
-        q: 'GreenDS nhận gia công bản vẽ trên những phần mềm nào?',
-        a: 'Thế mạnh cốt lõi của đội ngũ GreenDS là Graphisoft Archicad (Kiến trúc & BIM) và CADEWA (Cơ điện MEP chuẩn Nhật), đồng thời hỗ trợ xuất đa định dạng IFC, DWG, RVT và PDF theo yêu cầu đối tác.',
+        titleVi: 'Archicad & OpenBIM (IFC / BCF)',
+        titleEn: 'Archicad & OpenBIM (IFC / BCF)',
+        descVi: 'Thiết kế kiến trúc BIM toàn diện, xuất hồ sơ thi công tự động và phối hợp liên bộ môn chuẩn mở.',
+        descEn: 'End-to-end architectural BIM authoring, automated construction documentation, and open IFC/BCF coordination.',
       },
       {
-        q: 'Tiến độ và hình thức hợp tác thuê ngoài ra sao?',
-        a: 'Khách hàng có thể đặt hàng theo từng dự án trọn gói hoặc thuê nhân sự BIM chuyên trách (Dedicated Team) theo tháng để mở rộng nhanh năng lực phòng thiết kế.',
+        titleVi: 'Enscape & D5 Render',
+        titleEn: 'Enscape & D5 Render',
+        descVi: 'Diễn họa thời gian thực kết nối trực tiếp mô hình BIM, tối ưu vật liệu ánh sáng và trình diễn VR cho chủ đầu tư.',
+        descEn: 'Real-time visualization synced live with BIM models, lighting mastery, and client VR walkthroughs.',
       },
       {
-        q: 'Dữ liệu dự án có được đảm bảo bảo mật không?',
-        a: 'Mọi dự án gia công đều ký kết cam kết bảo mật NDA, lưu trữ phân quyền chặt chẽ trên hệ thống nội bộ GreenDS.',
+        titleVi: 'Solibri & Catenda (CDE)',
+        titleEn: 'Solibri & Catenda (CDE)',
+        descVi: 'Kiểm tra xung đột tự động QA/QC theo bộ quy tắc và quản lý dữ liệu dự án tập trung trên nền tảng CDE.',
+        descEn: 'Rule-based automated model checking (QA/QC) and centralized OpenBIM Common Data Environment.',
+      },
+      {
+        titleVi: 'ZWCAD Chuẩn DWG',
+        titleEn: 'ZWCAD DWG Workflows',
+        descVi: 'Chuyển đổi liền mạch bản vẽ 2D/3D chuẩn DWG, thiết lập bộ chuẩn Layer/Block và tự động hóa LISP cho doanh nghiệp.',
+        descEn: 'Seamless 2D/3D DWG transition, CAD standards setup, and custom LISP productivity workflows.',
+      },
+      {
+        titleVi: 'GEO5 Địa kỹ thuật & Hạ tầng',
+        titleEn: 'GEO5 Geotechnical Engineering',
+        descVi: 'Phân tích ổn định mái dốc, tường chắn, móng cọc và hố đào sâu theo tiêu chuẩn tính toán quốc tế.',
+        descEn: 'Slope stability, retaining structures, pile foundations, and deep excavation analysis workflows.',
+      },
+      {
+        titleVi: 'BIMcloud & Tiêu chuẩn ISO 19650',
+        titleEn: 'BIMcloud & ISO 19650 Standards',
+        descVi: 'Thiết lập máy chủ cộng tác thời gian thực, phân quyền nhóm dự án và xây dựng quy chuẩn bàn giao BIM.',
+        descEn: 'Real-time Teamwork server setup, project permissions, and standardized BIM delivery governance.',
       },
     ],
+
+    midCtaTitleVi: 'Sẵn sàng nâng chuẩn quy trình BIM cho doanh nghiệp?',
+    midCtaTitleEn: 'Ready to elevate your enterprise BIM workflow?',
+    midCtaDescVi: 'Đội ngũ chuyên gia GreenDS sẽ khảo sát nhanh hiện trạng và đề xuất lộ trình phù hợp ngân sách.',
+    midCtaDescEn: 'Our BIM specialists will assess your current workflow and recommend a pragmatic roadmap.',
+    midCtaBtnVi: 'Trao đổi với chuyên gia',
+    midCtaBtnEn: 'Talk to a Specialist',
+
+    expertEyebrowVi: 'ĐỘI NGŨ CHUYÊN GIA THỰC CHIẾN',
+    expertEyebrowEn: 'PRACTICAL FIELD EXPERTS',
+    expertTitleVi: 'Đồng hành cùng chuyên gia triển khai dự án thực tế',
+    expertTitleEn: 'Guided by practitioners with real project delivery experience',
+    expertBulletsVi: [
+      'Đội ngũ kỹ sư và kiến trúc sư được đào tạo, cấp chứng nhận trực tiếp từ Graphisoft & các hãng quốc tế.',
+      'Am hiểu sâu quy chuẩn hồ sơ thiết kế, nghiệm thu và đặc thù vận hành của doanh nghiệp AEC tại Việt Nam.',
+      'Triển khai bám sát dự án thật thay vì lý thuyết chung chung — bàn giao bộ Template dùng ngay.',
+      'Hỗ trợ kỹ thuật trực tiếp qua Hotline, Zalo OA và trực tuyến trong suốt quá trình vận hành.',
+    ],
+    expertBulletsEn: [
+      'Architects and engineers trained and certified directly by Graphisoft and global software vendors.',
+      'Deep familiarity with Vietnam construction documentation standards and local AEC delivery realities.',
+      'Hands-on execution on live projects — delivering ready-to-use templates and clear SOPs.',
+      'Responsive ongoing technical support via Hotline, Zalo OA, and online sessions post-handover.',
+    ],
+    expertClosingVi: 'Chúng tôi đo lường thành công bằng hiệu suất triển khai thực tế của đội ngũ bạn sau bàn giao.',
+    expertClosingEn: 'We measure success by your team’s real production velocity after handover.',
+    expertImage: '/images/team/greends-team-ignite-full.jpg',
+    expertImageAltVi: 'Đội ngũ chuyên gia GreenDS tại sự kiện IGNITE Graphisoft Vietnam',
+    expertImageAltEn: 'GreenDS BIM engineering and consulting team',
+
+    benefitsTitleVi: '5 giá trị doanh nghiệp nhận được khi đồng hành cùng GreenDS',
+    benefitsTitleEn: '5 tangible outcomes for your organization',
+    benefitsSubVi: 'Tối ưu nguồn lực kỹ thuật, chuẩn hóa dữ liệu và rút ngắn thời gian hoàn vốn công nghệ.',
+    benefitsSubEn: 'Maximize technical productivity, standardize project data, and accelerate ROI.',
+    benefits: [
+      {
+        icon: TrendingUp,
+        titleVi: 'Tăng tốc triển khai',
+        titleEn: 'Faster Delivery',
+        descVi: 'Rút ngắn thời gian dựng hình và xuất hồ sơ thi công nhờ quy trình đồng bộ.',
+        descEn: 'Cut modeling and documentation time through standardized workflows.',
+      },
+      {
+        icon: ShieldCheck,
+        titleVi: 'Giảm sai sót bản vẽ',
+        titleEn: 'Fewer Drawing Errors',
+        descVi: 'Kiểm soát xung đột sớm trên mô hình 3D, hạn chế phát sinh chỉnh sửa công trường.',
+        descEn: 'Detect clashes early in 3D to prevent costly on-site rework.',
+      },
+      {
+        icon: Layers,
+        titleVi: 'Chuẩn hóa dữ liệu',
+        titleEn: 'Standardized Data',
+        descVi: 'Sở hữu bộ Template, thư viện và quy ước đặt tên thống nhất toàn công ty.',
+        descEn: 'Establish unified templates, libraries, and naming conventions firm-wide.',
+      },
+      {
+        icon: Users,
+        titleVi: 'Nâng tầm đội ngũ',
+        titleEn: 'Upskilled Teams',
+        descVi: 'Nhân sự tự tin làm chủ công cụ bản quyền và phối hợp liên bộ môn mượt mà.',
+        descEn: 'Empower staff to master licensed tools and collaborate seamlessly.',
+      },
+      {
+        icon: Headphones,
+        titleVi: 'Hỗ trợ dài hạn',
+        titleEn: 'Long-Term Support',
+        descVi: 'Đồng hành giải đáp kỹ thuật kịp thời khi doanh nghiệp mở rộng quy mô dự án.',
+        descEn: 'Dependable technical backing as your project portfolio scales.',
+      },
+    ],
+
+    quoteBeforeVi: '“Chuyển đổi BIM bền vững không bắt đầu từ việc mua thêm công cụ, mà từ việc ',
+    quoteHighlightVi: 'chuẩn hóa quy trình và trao quyền làm chủ công nghệ cho đúng con người',
+    quoteAfterVi: ' — đó là cam kết xuyên suốt trong mọi dịch vụ của GreenDS.”',
+    quoteBeforeEn: '“Sustainable BIM adoption does not start with buying more tools — it starts with ',
+    quoteHighlightEn: 'standardizing workflows and empowering the right people',
+    quoteAfterEn: ' to deliver better projects every day.”',
+    quoteAuthorVi: 'Đội ngũ Chuyên gia BIM GreenDS',
+    quoteAuthorEn: 'GreenDS BIM Advisory Team',
+    quoteRoleVi: 'Graphisoft Official Partner tại Việt Nam · Từ năm 2015',
+    quoteRoleEn: 'Graphisoft Official Partner in Vietnam · Since 2015',
+    quoteAvatar: '/images/team/greends-team-workshop-2026.jpg',
+
+    bottomLine1Vi: 'Chuẩn hóa hôm nay.',
+    bottomLine2Vi: 'Bứt phá dự án ngày mai.',
+    bottomLine1En: 'Standardize today.',
+    bottomLine2En: 'Accelerate tomorrow’s projects.',
+    bottomDescVi: 'Nhận tư vấn chi tiết và báo giá gói dịch vụ thiết kế riêng cho quy mô doanh nghiệp của bạn.',
+    bottomDescEn: 'Request a tailored proposal and quote aligned with your team size and project goals.',
+    bottomBtnVi: 'Yêu cầu báo giá',
+    bottomBtnEn: 'Request a Quote',
   },
 
   'tu-van-trien-khai': {
     slug: 'tu-van-trien-khai',
-    icon: Briefcase,
-    badgeVi: 'ENTERPRISE BIM CONSULTING',
-    badgeEn: 'ENTERPRISE BIM CONSULTING',
-    tabVi: 'Tư vấn Triển khai BIM',
-    tabEn: 'BIM Implementation',
-    titleVi: 'Tư vấn Triển khai Quy trình BIM Doanh nghiệp',
-    titleEn: 'Enterprise BIM Implementation Consulting',
-    descVi:
-      'Đồng hành cùng các công ty tư vấn thiết kế, tổng thầu và chủ đầu tư xây dựng chuẩn hóa quy trình OpenBIM, thiết lập Template công ty, hạ tầng BIMcloud và CDE theo ISO 19650.',
-    descEn:
-      'End-to-end BIM consulting for AEC firms, contractors, and owners: custom templates, BIMcloud setup, and ISO 19650 OpenBIM CDE workflows.',
-    heroImage: '/images/wp/services/consult-ecosystem.jpg',
-    heroGallery: [
-      '/images/wp/services/consult-ecosystem.jpg',
-      '/images/wp/services/consult-bimcloud.jpg',
-      '/images/wp/services/train-vgu-1.jpg',
-      '/images/wp/services/train-vgu-2.jpg',
-    ],
-    heroBadge: 'OpenBIM · BIMcloud · ISO 19650',
     leadType: 'quote',
-    highlightsVi: [
-      'Khảo sát quy trình hiện hữu & xây dựng Kế hoạch thực hiện BIM (BEP)',
-      'Thiết kế bộ Archicad Template & Thư viện đối tượng chuẩn riêng cho công ty',
-      'Triển khai hệ thống cộng tác BIMcloud & Môi trường dữ liệu chung Catenda CDE',
-      'Cầm tay chỉ việc trên dự án Pilot đầu tiên đến khi đội ngũ làm chủ công nghệ',
+    breadcrumbVi: 'Tư vấn & Triển khai BIM',
+    breadcrumbEn: 'BIM Consulting & Deployment',
+    heroLightVi: 'Tư vấn & Triển khai',
+    heroBoldVi: 'Quy trình OpenBIM chuẩn ISO 19650',
+    heroLightEn: 'Enterprise Consulting &',
+    heroBoldEn: 'ISO 19650 OpenBIM Deployment',
+    heroDescVi:
+      'Xây dựng lộ trình BIM thực tế cho doanh nghiệp Kiến trúc, Kết cấu và Chủ đầu tư — từ thiết lập BEP, Template nội bộ, BIMcloud Teamwork đến đồng hành dự án thí điểm 1-1.',
+    heroDescEn:
+      'Pragmatic BIM adoption for architecture, engineering, and developer teams — from BEP and firm templates to BIMcloud Teamwork and 1-on-1 pilot project mentoring.',
+    heroCtaPrimaryVi: 'Nhận tư vấn lộ trình',
+    heroCtaPrimaryEn: 'Request Roadmap Consultation',
+    heroCtaSecondaryVi: 'Xem chương trình',
+    heroCtaSecondaryEn: 'View Scope',
+    heroImage: '/images/wp/services/consult-bimcloud.jpg',
+    heroImageAltVi: 'Triển khai môi trường cộng tác BIMcloud và OpenBIM',
+    heroImageAltEn: 'BIMcloud and OpenBIM enterprise deployment',
+    heroCaptionVi: 'OpenBIM · BIMcloud · ISO 19650',
+    heroCaptionEn: 'OpenBIM · BIMcloud · ISO 19650',
+
+    coreEyebrowVi: 'GIÁ TRỊ CỐT LÕI',
+    coreEyebrowEn: 'CORE VALUE',
+    coreTitleVi: 'Chuẩn hóa quy trình vận hành BIM mà không gián đoạn tiến độ dự án',
+    coreTitleEn: 'Standardize BIM operations without disrupting live project deadlines',
+    coreImage: '/images/wp/services/consult-ecosystem.jpg',
+    coreImageAltVi: 'Kiến trúc hệ sinh thái phần mềm và quy trình OpenBIM',
+    coreImageAltEn: 'OpenBIM software ecosystem architecture',
+    coreP1Vi:
+      'Nhiều doanh nghiệp đầu tư phần mềm BIM nhưng vẫn gặp tình trạng mỗi người làm một kiểu, file nặng khó phối hợp và không khai thác được dữ liệu bóc tách khối lượng.',
+    coreP1En:
+      'Many firms invest in BIM software yet still struggle with inconsistent modeling habits, heavy coordination files, and underutilized quantity data.',
+    coreP2Vi:
+      'GreenDS khảo sát tận gốc quy trình hiện tại, thiết kế bộ tiêu chuẩn BEP và Template riêng cho công ty, sau đó đồng hành cùng đội ngũ ngay trên dự án thật (Pilot 1-1) để chuyển giao trọn vẹn.',
+    coreP2En:
+      'GreenDS audits your existing workflow, crafts a custom BEP and firm template, and mentors your engineers directly on a live pilot project until full internal autonomy is achieved.',
+    coreMetricsVi: [
+      { value: 'ISO 19650', label: 'Khung quản lý thông tin chuẩn' },
+      { value: 'Pilot 1-1', label: 'Kèm sát ngay trên dự án thật' },
+      { value: '100%', label: 'Bàn giao Template & SOP nội bộ' },
     ],
-    highlightsEn: [
-      'Workflow audit & customized BIM Execution Plan (BEP)',
-      'Bespoke Archicad company templates, favorites, and BIM libraries',
-      'BIMcloud collaboration & Catenda OpenBIM CDE deployment',
-      'On-project pilot coaching until your team achieves full autonomy',
+    coreMetricsEn: [
+      { value: 'ISO 19650', label: 'Information management standard' },
+      { value: '1-on-1 Pilot', label: 'Mentored on a live project' },
+      { value: '100%', label: 'Full template & SOP handover' },
     ],
-    statsVi: [
-      { value: 'ISO 19650', label: 'Quy trình chuẩn hóa OpenBIM / CDE' },
-      { value: 'May đo', label: 'Bộ Template & Thư viện riêng' },
-      { value: 'BIMcloud', label: 'Làm việc nhóm đa chi nhánh' },
-      { value: 'Pilot 1-1', label: 'Đồng hành trực tiếp dự án đầu tiên' },
-    ],
-    statsEn: [
-      { value: 'ISO 19650', label: 'Standardized OpenBIM / CDE workflows' },
-      { value: 'Custom', label: 'Bespoke company templates & libraries' },
-      { value: 'BIMcloud', label: 'Multi-office real-time teamwork' },
-      { value: '1-1 Pilot', label: 'Direct coaching on first project' },
-    ],
-    modulesVi: [
+
+    formatEyebrowVi: 'LỘ TRÌNH TRIỂN KHAI',
+    formatEyebrowEn: 'DELIVERY MODELS',
+    formatTitleVi: '3 giai đoạn chuyển giao linh hoạt theo mức độ sẵn sàng',
+    formatTitleEn: '3 flexible engagement stages matched to your BIM maturity',
+    formats: [
       {
-        title: 'Đánh giá Hiện trạng & Lộ trình Chuyển đổi BIM',
-        desc: 'Phân tích quy trình thiết kế, nhân sự, phần mềm và hạ tầng hiện tại để đề xuất lộ trình đầu tư bản quyền & triển khai tiết kiệm nhất.',
+        icon: Target,
+        titleVi: 'Khảo sát & Thiết kế BEP Doanh nghiệp',
+        titleEn: 'Audit & Enterprise BEP Design',
+        descVi:
+          'Đánh giá hạ tầng, nhân lực và xây dựng Kế hoạch thực hiện BIM (BEP), quy ước đặt tên và cấu trúc thư mục CDE.',
+        descEn:
+          'Assess IT readiness and staff skills, then author your BIM Execution Plan (BEP), naming rules, and CDE structure.',
       },
       {
-        title: 'Xây dựng Bộ Template & Tiêu chuẩn BIM Công ty',
-        desc: 'Chuẩn hóa Layer, Pen Set, Graphic Overrides, Classification, Khung tên bản vẽ và Bảng thống kê khối lượng tự động.',
+        icon: Workflow,
+        titleVi: 'Chuẩn hóa Template & BIMcloud Teamwork',
+        titleEn: 'Template & BIMcloud Setup',
+        descVi:
+          'Xây dựng file mẫu công ty (Layer, Classification, Layout Book) và triển khai máy chủ cộng tác đa bộ môn an toàn.',
+        descEn:
+          'Build firm templates (layers, classifications, layout books) and deploy secure multi-user Teamwork servers.',
       },
       {
-        title: 'Thiết lập BIMcloud & Catenda Hub (CDE)',
-        desc: 'Cài đặt máy chủ BIMcloud nội bộ hoặc SaaS, phân quyền người dùng và kết nối quy trình phê duyệt bản vẽ trên nền tảng đám mây.',
-      },
-      {
-        title: 'Hỗ trợ Kỹ thuật & Kèm cặp Dự án Thí điểm (Pilot)',
-        desc: 'Chuyên gia BIM của GreenDS đồng hành xuyên suốt dự án thực tế đầu tiên để xử lý phát sinh và tối ưu hiệu suất làm việc nhóm.',
-      },
-    ],
-    modulesEn: [
-      {
-        title: 'BIM Readiness Audit & Roadmap',
-        desc: 'Assess current workflows, team skills, and IT infrastructure for a cost-effective BIM rollout.',
-      },
-      {
-        title: 'Company BIM Template & Standards',
-        desc: 'Standardize Layers, Pen Sets, Graphic Overrides, Classifications, Title Blocks, and Schedules.',
-      },
-      {
-        title: 'BIMcloud & Catenda CDE Setup',
-        desc: 'Deploy BIMcloud Server/SaaS, user permissions, and ISO 19650 cloud approval workflows.',
-      },
-      {
-        title: 'Pilot Project Coaching',
-        desc: 'Dedicated GreenDS BIM specialists support your team live throughout the first pilot project.',
-      },
-    ],
-    stepsVi: [
-      { step: '01', title: 'Khảo sát & Tư vấn', desc: 'Làm việc với Ban Giám đốc & Chủ trì thiết kế để xác định mục tiêu.' },
-      { step: '02', title: 'Chuẩn hóa Hệ thống', desc: 'Xây dựng bộ Template, quy ước đặt tên và thiết lập BIMcloud.' },
-      { step: '03', title: 'Đào tạo & Chuyển giao', desc: 'Đào tạo đội ngũ áp dụng đúng bộ tiêu chuẩn mới của doanh nghiệp.' },
-      { step: '04', title: 'Triển khai Dự án Pilot', desc: 'Đồng hành kiểm tra mô hình, tối ưu quy trình và nghiệm thu bàn giao.' },
-    ],
-    stepsEn: [
-      { step: '01', title: 'Audit & Strategy', desc: 'Align with leadership and design leads on BIM KPIs.' },
-      { step: '02', title: 'System Standardization', desc: 'Build custom templates, naming conventions, and BIMcloud.' },
-      { step: '03', title: 'Team Onboarding', desc: 'Train staff on your company’s standardized BIM workflow.' },
-      { step: '04', title: 'Pilot Execution', desc: 'Coach and review live models through project delivery.' },
-    ],
-    gallery: [
-      { src: '/images/wp/services/train-workshop-2024.png', captionVi: 'Tư vấn & chuyển giao công nghệ BIM doanh nghiệp', captionEn: 'Enterprise BIM Consulting & Onboarding' },
-      { src: '/images/wp/services/train-archicad-2.png', captionVi: 'Chuẩn hóa quy trình thiết kế đội ngũ KTS', captionEn: 'Architect Team Workflow Standardization' },
-      { src: '/images/wp/services/consult-openbim-flow.png', captionVi: 'Sơ đồ quy trình OpenBIM & CDE (ISO 19650)', captionEn: 'OpenBIM & CDE Workflow (ISO 19650)', isDiagram: true },
-      { src: '/images/wp/services/consult-kkh.jpg', captionVi: 'Triển khai dự án thí điểm (Pilot) thực tế', captionEn: 'Live Pilot Project Implementation' },
-      { src: '/images/wp/services/shop-kineum.jpg', captionVi: 'Phối hợp mô hình 3D & Kiểm soát chất lượng', captionEn: '3D Model Coordination & QA/QC' },
-      { src: '/images/wp/sections/design_8.png', captionVi: 'Chuẩn hóa hồ sơ bản vẽ & Bảng thống kê', captionEn: 'Standardized Drawings & Automated Schedules' },
-    ],
-    faqsEn: [
-      {
-        q: 'Do mid-sized AEC firms (10–30 staff) benefit from BIM implementation consulting?',
-        a: 'Absolutely. Standardizing company templates and Teamwork rules early saves 30–40% of documentation and scheduling time while preventing multi-user errors.',
-      },
-      {
-        q: 'How long does a typical BIM implementation roadmap take?',
-        a: 'Typically 4 to 8 weeks for standards development, BIMcloud setup, and team training, followed by live coaching during your first pilot project.',
-      },
-      {
-        q: 'Can GreenDS integrate Archicad with Revit or other disciplines?',
-        a: 'Yes. We configure OpenBIM IFC/BCF workflows with Solibri and Catenda Hub for seamless multi-software coordination.',
+        icon: Building2,
+        titleVi: 'Đồng hành Dự án Thí điểm (Pilot 1-1)',
+        titleEn: 'Live Pilot Project Mentoring',
+        descVi:
+          'Chuyên gia GreenDS tham gia rà soát mô hình định kỳ, xử lý vướng mắc IFC/BCF và nghiệm thu chất lượng bàn giao.',
+        descEn:
+          'Regular model audits, IFC/BCF coordination troubleshooting, and handover quality checks alongside your team.',
       },
     ],
-    faqsVi: [
+
+    topicsTitleVi: 'Các hạng mục tư vấn & giải pháp trọng tâm',
+    topicsTitleEn: 'Core Consulting Deliverables & Tracks',
+    topicsSubVi: 'Tập trung đúng vào các điểm nghẽn thực tế trong phối hợp liên bộ môn và quản lý dữ liệu.',
+    topicsSubEn: 'Targeted directly at real coordination bottlenecks and data governance challenges.',
+    topics: [
       {
-        q: 'Doanh nghiệp quy mô vừa và nhỏ (10–30 nhân sự) có cần tư vấn triển khai BIM không?',
-        a: 'Rất cần thiết. Chuẩn hóa bộ Template và quy trình làm việc nhóm ngay từ đầu giúp đội ngũ 10–30 người tiết kiệm 30–40% thời gian dàn trang, thống kê và tránh sai sót khi phối hợp nhiều kiến trúc sư.',
+        titleVi: 'Thiết lập chuẩn OpenBIM (IFC / BCF)',
+        titleEn: 'OpenBIM (IFC / BCF) Interoperability',
+        descVi: 'Chuẩn hóa bộ Translator trao đổi dữ liệu giữa Archicad, Revit, Tekla và các phần mềm kết cấu/MEP.',
+        descEn: 'Configure reliable IFC translators between Archicad, Revit, Tekla, and structural/MEP platforms.',
       },
       {
-        q: 'Thời gian triển khai một gói tư vấn & chuyển giao thường kéo dài bao lâu?',
-        a: 'Trung bình từ 4 đến 8 tuần cho giai đoạn xây dựng tiêu chuẩn, đào tạo và thiết lập BIMcloud, sau đó GreenDS tiếp tục đồng hành hỗ trợ trong dự án thí điểm đầu tiên.',
+        titleVi: 'Triển khai BIMcloud & Phân quyền Dự án',
+        titleEn: 'BIMcloud & Role Governance',
+        descVi: 'Cài đặt BIMcloud On-premise hoặc Cloud, thiết lập chính sách sao lưu và phân quyền theo vai trò.',
+        descEn: 'Deploy on-premise or cloud BIMcloud with backup governance and role-based access control.',
       },
       {
-        q: 'GreenDS có hỗ trợ tích hợp giữa Archicad với Revit hoặc các phần mềm khác không?',
-        a: 'Có. GreenDS tư vấn quy trình OpenBIM chuẩn IFC/BCF kết hợp Solibri và Catenda Hub để phối hợp mượt mà giữa các bộ môn dùng phần mềm khác nhau.',
+        titleVi: 'Quy trình QA/QC tự động với Solibri',
+        titleEn: 'Automated QA/QC with Solibri',
+        descVi: 'Thiết lập bộ Rule-set kiểm tra xung đột, kiểm chuẩn thoát hiểm và chất lượng thông tin mô hình trước phát hành.',
+        descEn: 'Configure rule-sets for clash detection, code compliance, and model data verification prior to issue.',
+      },
+      {
+        titleVi: 'Môi trường dữ liệu chung Catenda CDE',
+        titleEn: 'Catenda Common Data Environment',
+        descVi: 'Tập trung phiên bản mô hình, quản lý Issue BCF trực tuyến và luồng phê duyệt hồ sơ minh bạch cho chủ đầu tư.',
+        descEn: 'Centralize model revisions, online BCF issue tracking, and transparent client approval workflows.',
+      },
+      {
+        titleVi: 'Bộ Template & Thư viện Chuẩn Công ty',
+        titleEn: 'Company Template & Object Library',
+        descVi: 'Đóng gói hệ thống nét in, ký hiệu Việt Nam, bảng thống kê khối lượng tự động tái sử dụng cho mọi dự án.',
+        descEn: 'Package local plotting standards, annotations, and automated quantity schedules for every future project.',
+      },
+      {
+        titleVi: 'Tích hợp Diễn họa & Hạ tầng Địa kỹ thuật',
+        titleEn: 'Visualization & Geotechnical Alignment',
+        descVi: 'Kết nối mượt mà dữ liệu thiết kế sang Enscape, D5 Render, ZWCAD và GEO5 giảm thao tác nhập lại.',
+        descEn: 'Connect design models seamlessly into Enscape, D5 Render, ZWCAD, and GEO5 without manual rework.',
       },
     ],
+
+    midCtaTitleVi: 'Cần chuyên gia đánh giá hiện trạng BIM của công ty?',
+    midCtaTitleEn: 'Need an expert audit of your current BIM workflow?',
+    midCtaDescVi: 'Đặt lịch trao đổi trực tiếp 30 phút cùng chuyên gia tư vấn triển khai của GreenDS.',
+    midCtaDescEn: 'Book a focused 30-minute discovery session with a GreenDS BIM implementation lead.',
+    midCtaBtnVi: 'Trao đổi với chuyên gia',
+    midCtaBtnEn: 'Talk to a Specialist',
+
+    expertEyebrowVi: 'CHUYÊN GIA TRIỂN KHAI OPENBIM',
+    expertEyebrowEn: 'OPENBIM IMPLEMENTATION LEADS',
+    expertTitleVi: 'Đồng hành cùng chuyên gia triển khai dự án thực tế',
+    expertTitleEn: 'Partner with specialists who have deployed BIM across Vietnam',
+    expertBulletsVi: [
+      'Kinh nghiệm tư vấn trực tiếp cho các công ty thiết kế kiến trúc, tư vấn kết cấu và tập đoàn phát triển bất động sản.',
+      'Nắm vững chuẩn quốc tế ISO 19650 kết hợp am hiểu quy định hồ sơ thiết kế cơ sở & thi công tại Việt Nam.',
+      'Quy trình bàn giao rõ ràng: tài liệu hướng dẫn, file Template mẫu và nghiệm thu theo từng mốc tiến độ.',
+      'Cam kết đồng hành hỗ trợ kỹ thuật sau giai đoạn Pilot để quy trình vận hành ổn định lâu dài.',
+    ],
+    expertBulletsEn: [
+      'Proven advisory track record with architecture studios, engineering consultancies, and property developers.',
+      'Mastery of ISO 19650 combined with deep knowledge of Vietnam construction submission standards.',
+      'Clear milestone deliverables: SOP playbooks, firm templates, and measurable sign-off checkpoints.',
+      'Post-pilot technical accompaniment so new workflows stick across your entire organization.',
+    ],
+    expertClosingVi: 'Mục tiêu cuối cùng là đội ngũ của bạn tự chủ hoàn toàn quy trình BIM sau khi kết thúc gói tư vấn.',
+    expertClosingEn: 'Our goal is your team’s complete self-sufficiency once the implementation wraps up.',
+    expertImage: '/images/team/greends-team-ignite-full.jpg',
+    expertImageAltVi: 'Đội ngũ tư vấn triển khai BIM GreenDS',
+    expertImageAltEn: 'GreenDS BIM consulting team',
+
+    benefitsTitleVi: '5 giá trị nhận được khi chuẩn hóa quy trình cùng GreenDS',
+    benefitsTitleEn: '5 core outcomes of standardizing with GreenDS',
+    benefitsSubVi: 'Tạo nền tảng quản trị dữ liệu minh bạch và đồng nhất trên toàn doanh nghiệp.',
+    benefitsSubEn: 'Build a transparent, unified digital backbone across every project team.',
+    benefits: [
+      {
+        icon: Workflow,
+        titleVi: 'Quy trình thống nhất',
+        titleEn: 'Unified Workflow',
+        descVi: 'Xóa bỏ tình trạng mỗi nhóm dựng một kiểu, dễ bàn giao nhân sự giữa các dự án.',
+        descEn: 'Eliminate ad-hoc modeling habits and simplify staff rotation across projects.',
+      },
+      {
+        icon: ShieldCheck,
+        titleVi: 'Kiểm soát rủi ro sớm',
+        titleEn: 'Early Risk Control',
+        descVi: 'Phát hiện xung đột liên bộ môn ngay giai đoạn thiết kế trước khi ra công trường.',
+        descEn: 'Catch cross-discipline clashes in design before construction begins.',
+      },
+      {
+        icon: Cpu,
+        titleVi: 'Cộng tác thời gian thực',
+        titleEn: 'Real-Time Teamwork',
+        descVi: 'Nhiều kiến trúc sư làm chung một mô hình mượt mà không lo xung đột phiên bản.',
+        descEn: 'Multiple architects work on one live model without file version conflicts.',
+      },
+      {
+        icon: FileCheck2,
+        titleVi: 'Đáp ứng tiêu chuẩn thầu',
+        titleEn: 'Tender Readiness',
+        descVi: 'Sẵn sàng hồ sơ năng lực và quy trình đáp ứng yêu cầu BIM từ chủ đầu tư lớn.',
+        descEn: 'Meet enterprise and public-sector BIM tender requirements with confidence.',
+      },
+      {
+        icon: Headphones,
+        titleVi: 'Đồng hành xuyên suốt',
+        titleEn: 'Continuous Backing',
+        descVi: 'Có đầu mối chuyên gia xử lý nhanh tình huống kỹ thuật phát sinh trên dự án thật.',
+        descEn: 'Direct specialist access whenever technical challenges arise on live jobs.',
+      },
+    ],
+
+    quoteBeforeVi: '“Một bộ tiêu chuẩn BIM hiệu quả là bộ tiêu chuẩn ',
+    quoteHighlightVi: 'đủ tinh gọn để kỹ sư áp dụng mỗi ngày và đủ chặt chẽ để quản lý kiểm soát chất lượng',
+    quoteAfterVi: ' trên mọi dự án.”',
+    quoteBeforeEn: '“An effective BIM standard is ',
+    quoteHighlightEn: 'lean enough for daily engineering speed yet rigorous enough to guarantee quality',
+    quoteAfterEn: ' across every project.”',
+    quoteAuthorVi: 'Khối Tư vấn Triển khai BIM — GreenDS',
+    quoteAuthorEn: 'BIM Consulting Division — GreenDS',
+    quoteRoleVi: 'Chuyên gia OpenBIM & ISO 19650 tại Việt Nam',
+    quoteRoleEn: 'OpenBIM & ISO 19650 Advisory in Vietnam',
+    quoteAvatar: '/images/team/greends-team-booth.jpg',
+
+    bottomLine1Vi: 'Chuẩn hóa hôm nay.',
+    bottomLine2Vi: 'Bứt phá dự án ngày mai.',
+    bottomLine1En: 'Standardize today.',
+    bottomLine2En: 'Scale every project tomorrow.',
+    bottomDescVi: 'Gửi nhu cầu triển khai để nhận đề xuất lộ trình và báo giá tư vấn phù hợp với doanh nghiệp của bạn.',
+    bottomDescEn: 'Share your BIM objectives to receive a tailored deployment proposal and quote.',
+    bottomBtnVi: 'Yêu cầu báo giá',
+    bottomBtnEn: 'Request a Quote',
+  },
+
+  'dao-tao': {
+    slug: 'dao-tao',
+    leadType: 'training',
+    breadcrumbVi: 'Đào tạo Doanh nghiệp & Cá nhân',
+    breadcrumbEn: 'Corporate & Individual Training',
+    heroLightVi: 'Đào tạo BIM & Phần mềm',
+    heroBoldVi: 'Chuẩn Graphisoft Learn thực chiến',
+    heroLightEn: 'BIM & AEC Training',
+    heroBoldEn: 'Graphisoft Learn Aligned & Hands-On',
+    heroDescVi:
+      'Chương trình đào tạo bài bản từ cơ bản đến nâng cao cho doanh nghiệp và cá nhân — thực hành trực tiếp trên mô hình dự án thực tế cùng giảng viên được chứng nhận từ hãng.',
+    heroDescEn:
+      'Structured corporate and individual BIM training from fundamentals to enterprise workflows — 100% hands-on on real project models with vendor-certified instructors.',
+    heroCtaPrimaryVi: 'Nhận tư vấn lộ trình',
+    heroCtaPrimaryEn: 'Get Training Roadmap',
+    heroCtaSecondaryVi: 'Xem chương trình',
+    heroCtaSecondaryEn: 'View Courses',
+    heroImage: '/images/wp/services/train-vgu-1.jpg',
+    heroImageAltVi: 'Lớp đào tạo BIM & Archicad thực tế do GreenDS tổ chức',
+    heroImageAltEn: 'GreenDS hands-on BIM & Archicad training session',
+    heroCaptionVi: 'Graphisoft Learn Partner · Chứng nhận chính thức',
+    heroCaptionEn: 'Graphisoft Learn Partner · Official Certification',
+
+    coreEyebrowVi: 'GIÁ TRỊ CỐT LÕI',
+    coreEyebrowEn: 'CORE VALUE',
+    coreTitleVi: 'Học đúng quy trình chuẩn hãng, áp dụng ngay vào dự án công ty',
+    coreTitleEn: 'Learn vendor-standard workflows you can apply immediately on live jobs',
+    coreImage: '/images/wp/services/train-vgu-3.jpg',
+    coreImageAltVi: 'Học viên thực hành trực tiếp mô hình BIM cùng chuyên gia GreenDS',
+    coreImageAltEn: 'Trainees practicing live BIM workflows with GreenDS instructors',
+    coreP1Vi:
+      'Thay vì học rời rạc từng lệnh dễ quên, chương trình của GreenDS bám sát vòng đời một dự án thực tế: từ dựng mô hình chuẩn dữ liệu, triển khai hồ sơ thi công đến bóc tách khối lượng và phối hợp Teamwork.',
+    coreP1En:
+      'Instead of isolated commands, GreenDS curricula follow an actual project lifecycle: structured 3D modeling, automated construction drawings, quantity schedules, and Teamwork collaboration.',
+    coreP2Vi:
+      'Doanh nghiệp có thể đặt lịch đào tạo In-house may đo theo đúng loại hình công trình (cao tầng, biệt thự, công nghiệp) để cả đội ngũ bắt nhịp nhanh nhất.',
+    coreP2En:
+      'Firms can commission customized In-house training aligned with their exact building typology so the entire design team ramps up together.',
+    coreMetricsVi: [
+      { value: '10+ năm', label: 'Đào tạo BIM/CAD tại Việt Nam' },
+      { value: '100%', label: 'Thực hành trên mô hình dự án thật' },
+      { value: 'Chứng chỉ', label: 'Hoàn thành chính thức từ GreenDS' },
+    ],
+    coreMetricsEn: [
+      { value: '10+ yrs', label: 'AEC training track record' },
+      { value: '100%', label: 'Hands-on live model practice' },
+      { value: 'Certified', label: 'Official completion certificate' },
+    ],
+
+    formatEyebrowVi: 'HÌNH THỨC ĐÀO TẠO',
+    formatEyebrowEn: 'TRAINING FORMATS',
+    formatTitleVi: '3 hình thức đào tạo linh hoạt cho doanh nghiệp & cá nhân',
+    formatTitleEn: '3 flexible learning formats for enterprises and professionals',
+    formats: [
+      {
+        icon: Building2,
+        titleVi: 'Đào tạo In-house theo quy trình doanh nghiệp',
+        titleEn: 'Corporate In-House Training',
+        descVi:
+          'Thiết kế giáo trình riêng theo chuẩn bản vẽ và loại hình dự án của công ty, giảng dạy trực tiếp tại văn phòng khách hàng.',
+        descEn:
+          'Tailored syllabus built around your company’s drawing standards and live project types, delivered on-site.',
+      },
+      {
+        icon: Laptop,
+        titleVi: 'Lớp học định kỳ / Trực tuyến',
+        titleEn: 'Scheduled Public & Live Online',
+        descVi:
+          'Lịch học linh hoạt cho kiến trúc sư và kỹ sư cá nhân, tương tác trực tiếp với giảng viên và hỗ trợ sửa bài chi tiết.',
+        descEn:
+          'Flexible cohorts for individual architects and engineers with live instructor feedback and assignment reviews.',
+      },
+      {
+        icon: Users,
+        titleVi: 'Workshop chuyên sâu theo dự án thực tế',
+        titleEn: 'Project-Focused Workshops',
+        descVi:
+          'Các buổi chuyên đề ngắn hạn giải quyết bài toán cụ thể: OpenBIM, bóc tách khối lượng, diễn họa hay tối ưu hồ sơ.',
+        descEn:
+          'Targeted intensive sessions addressing specific deliverables: OpenBIM, QTO, visualization, or documentation.',
+      },
+    ],
+
+    topicsTitleVi: 'Các chuyên đề & khóa học trọng tâm',
+    topicsTitleEn: 'Core Training Tracks & Courses',
+    topicsSubVi: 'Lộ trình rõ ràng theo từng phần mềm và cấp độ từ cơ bản đến quản lý BIM.',
+    topicsSubEn: 'Clear progression by software platform and role — from essentials to BIM management.',
+    topics: [
+      {
+        titleVi: 'Archicad Cơ bản & Nâng cao (OpenBIM)',
+        titleEn: 'Archicad Essentials & Advanced (OpenBIM)',
+        descVi: 'Dựng hình thông minh, quản lý Layer/Classification, Layout Book chuẩn hồ sơ thi công và xuất khối lượng tự động.',
+        descEn: 'Smart BIM modeling, Layer/Classification management, production Layout Books, and automated schedules.',
+      },
+      {
+        titleVi: 'Enscape & D5 Render Diễn họa Thời gian thực',
+        titleEn: 'Enscape & D5 Render Visualization',
+        descVi: 'Thiết lập ánh sáng, vật liệu PBR, đồng bộ trực tiếp mô hình Archicad/SketchUp và xuất phim trình diễn nhanh.',
+        descEn: 'PBR materials, lighting setups, live BIM sync, and rapid stills, panoramas, and walkthrough animations.',
+      },
+      {
+        titleVi: 'Solibri & Catenda Kiểm soát Chất lượng BIM',
+        titleEn: 'Solibri & Catenda BIM QA/QC',
+        descVi: 'Kiểm tra xung đột tự động, rà soát thông tin mô hình IFC và quản lý luồng phối hợp Issue BCF trên CDE.',
+        descEn: 'Automated clash detection, IFC data auditing, and cloud BCF issue coordination.',
+      },
+      {
+        titleVi: 'ZWCAD Chuẩn DWG cho Đội ngũ Thiết kế',
+        titleEn: 'ZWCAD DWG Mastery for Design Teams',
+        descVi: 'Làm chủ công cụ 2D/3D tương thích hoàn toàn DWG, quản lý Xref, Dynamic Block và tối ưu tốc độ triển khai.',
+        descEn: 'Master full DWG-compatible 2D/3D drafting, Xrefs, smart blocks, and team productivity standards.',
+      },
+      {
+        titleVi: 'GEO5 Phân tích Địa kỹ thuật Chuyên sâu',
+        titleEn: 'GEO5 Geotechnical Analysis',
+        descVi: 'Thực hành mô phỏng hố đào sâu, ổn định mái dốc, móng cọc và xuất thuyết minh tính toán theo tiêu chuẩn.',
+        descEn: 'Hands-on deep excavation, slope stability, pile design, and compliant calculation reports.',
+      },
+      {
+        titleVi: 'BIMcloud Teamwork & Quản lý Dự án BIM',
+        titleEn: 'BIMcloud Teamwork & BIM Coordination',
+        descVi: 'Kỹ năng làm việc nhóm nhiều người cùng lúc, phân quyền quản trị dự án và tổ chức quy trình chuẩn ISO 19650.',
+        descEn: 'Multi-user Teamwork best practices, project role management, and ISO 19650 collaboration.',
+      },
+    ],
+
+    midCtaTitleVi: 'Cần xây dựng chương trình đào tạo riêng cho phòng thiết kế?',
+    midCtaTitleEn: 'Want a custom training syllabus for your design studio?',
+    midCtaDescVi: 'Gửi quy mô đội ngũ và mục tiêu dự án để GreenDS đề xuất khung giờ và đề cương phù hợp.',
+    midCtaDescEn: 'Share your team size and project goals to receive a tailored agenda and schedule.',
+    midCtaBtnVi: 'Trao đổi với chuyên gia',
+    midCtaBtnEn: 'Talk to a Specialist',
+
+    expertEyebrowVi: 'ĐỘI NGŨ GIẢNG VIÊN THỰC CHIẾN',
+    expertEyebrowEn: 'CERTIFIED INSTRUCTORS',
+    expertTitleVi: 'Học trực tiếp từ chuyên gia triển khai dự án thực tế',
+    expertTitleEn: 'Learn directly from practicing BIM specialists',
+    expertBulletsVi: [
+      'Giảng viên được đào tạo và chứng nhận bởi Graphisoft — giàu kinh nghiệm triển khai dự án kiến trúc & xây dựng.',
+      'Giáo trình cập nhật liên tục theo phiên bản phần mềm mới nhất và xu hướng công nghệ AI trong thiết kế.',
+      'Tài liệu thực hành, bộ file mẫu và video/ghi chú tổng hợp giúp học viên dễ ôn tập sau khóa học.',
+      'Kênh giải đáp thắc mắc kỹ thuật liên tục hỗ trợ học viên khi áp dụng vào công việc thực tế.',
+    ],
+    expertBulletsEn: [
+      'Graphisoft-trained instructors with real-world architectural and construction delivery experience.',
+      'Up-to-date curricula aligned with the latest software releases and AI design workflows.',
+      'Structured exercise datasets, templates, and reference guides for confident post-course review.',
+      'Dedicated technical Q&A support as participants apply new skills to live office projects.',
+    ],
+    expertClosingVi: '100% học viên hoàn thành đều có sản phẩm mô hình & hồ sơ thực tế để ứng dụng ngay.',
+    expertClosingEn: 'Every graduate finishes with a real project model and documentation set ready for production.',
+    expertImage: '/images/team/greends-team-workshop-2026.jpg',
+    expertImageAltVi: 'Đội ngũ giảng viên & chuyên gia GreenDS tại Workshop Archicad 2026',
+    expertImageAltEn: 'GreenDS instructors at Archicad Workshop 2026',
+
+    benefitsTitleVi: '5 giá trị nhận được sau chương trình đào tạo tại GreenDS',
+    benefitsTitleEn: '5 key outcomes from GreenDS training programs',
+    benefitsSubVi: 'Rút ngắn đường cong học tập và chuẩn hóa năng lực toàn bộ nhân sự kỹ thuật.',
+    benefitsSubEn: 'Shorten the learning curve and elevate technical capability across your whole team.',
+    benefits: [
+      {
+        icon: Award,
+        titleVi: 'Giáo trình chuẩn hãng',
+        titleEn: 'Official Curriculum',
+        descVi: 'Bám sát khung năng lực Graphisoft Learn và quy trình chuẩn quốc tế.',
+        descEn: 'Structured on Graphisoft Learn competencies and global standards.',
+      },
+      {
+        icon: Laptop,
+        titleVi: '100% thực hành thật',
+        titleEn: '100% Hands-On',
+        descVi: 'Thực hành từng bước trên công trình thực tế thay vì học lý thuyết rời rạc.',
+        descEn: 'Step-by-step exercises on real projects rather than abstract theory.',
+      },
+      {
+        icon: TrendingUp,
+        titleVi: 'Tăng năng suất ngay',
+        titleEn: 'Immediate ROI',
+        descVi: 'Đội ngũ áp dụng trực tiếp vào dự án đang chạy chỉ sau vài tuần đào tạo.',
+        descEn: 'Teams apply workflows to active projects within weeks of training.',
+      },
+      {
+        icon: Layers,
+        titleVi: 'Bộ Template mẫu',
+        titleEn: 'Ready Templates',
+        descVi: 'Nhận trọn bộ file mẫu, cấu hình nét in và bảng thống kê thực tiễn.',
+        descEn: 'Take away practical templates, plot styles, and quantity schedules.',
+      },
+      {
+        icon: Headphones,
+        titleVi: 'Đồng hành sau khóa',
+        titleEn: 'Post-Course Support',
+        descVi: 'Tiếp tục được chuyên gia GreenDS giải đáp khi gặp bài toán thực tế.',
+        descEn: 'Continued access to GreenDS specialists as real project questions arise.',
+      },
+    ],
+
+    quoteBeforeVi: '“Đầu tư hiệu quả nhất trong chuyển đổi số AEC là ',
+    quoteHighlightVi: 'đào tạo đội ngũ làm chủ đúng quy trình ngay từ đầu',
+    quoteAfterVi: ' — tiết kiệm hàng trăm giờ chỉnh sửa cho mỗi dự án về sau.”',
+    quoteBeforeEn: '“The highest-return investment in AEC digital transformation is ',
+    quoteHighlightEn: 'training your team on the right workflow from day one',
+    quoteAfterEn: ' — saving hundreds of rework hours on every future project.”',
+    quoteAuthorVi: 'Bộ phận Đào tạo — GreenDS',
+    quoteAuthorEn: 'Training Academy — GreenDS',
+    quoteRoleVi: 'Graphisoft Learn Partner tại Việt Nam',
+    quoteRoleEn: 'Graphisoft Learn Partner in Vietnam',
+    quoteAvatar: '/images/wp/services/train-vgu-4.jpg',
+
+    bottomLine1Vi: 'Chuẩn hóa hôm nay.',
+    bottomLine2Vi: 'Bứt phá dự án ngày mai.',
+    bottomLine1En: 'Upskill today.',
+    bottomLine2En: 'Deliver faster tomorrow.',
+    bottomDescVi: 'Đăng ký nhận đề cương khóa học và báo giá đào tạo doanh nghiệp hoặc cá nhân từ GreenDS.',
+    bottomDescEn: 'Request our detailed course syllabus and corporate or individual training quote.',
+    bottomBtnVi: 'Yêu cầu báo giá',
+    bottomBtnEn: 'Request a Quote',
+  },
+
+  'gia-cong-ban-ve': {
+    slug: 'gia-cong-ban-ve',
+    leadType: 'outsourcing',
+    breadcrumbVi: 'Gia công Bản vẽ & Hỗ trợ Kỹ thuật',
+    breadcrumbEn: 'Shop Drawing & Technical Support',
+    heroLightVi: 'Gia công Bản vẽ BIM &',
+    heroBoldVi: 'Tối ưu Quy trình Kỹ thuật chuẩn quốc tế',
+    heroLightEn: 'BIM Shop Drawing &',
+    heroBoldEn: 'International Technical Production',
+    heroDescVi:
+      'Mở rộng tức thì năng lực sản xuất bản vẽ BIM LOD 300–400 theo tiêu chuẩn Nhật Bản, Châu Âu & Úc — bảo mật NDA tuyệt đối, kiểm duyệt QA/QC 2 lớp và bàn giao đúng tiến độ.',
+    heroDescEn:
+      'Expand your BIM production capacity with LOD 300–400 models and shop drawings built to Japan, EU & AU standards — under strict NDA, 2-tier QA/QC, and guaranteed deadlines.',
+    heroCtaPrimaryVi: 'Nhận tư vấn lộ trình',
+    heroCtaPrimaryEn: 'Discuss Your Project',
+    heroCtaSecondaryVi: 'Xem chương trình',
+    heroCtaSecondaryEn: 'Explore Deliverables',
+    heroImage: '/images/wp/services/shop-kineum.jpg',
+    heroImageAltVi: 'Mô hình BIM & hồ sơ Shop Drawing tiêu chuẩn quốc tế tại GreenDS',
+    heroImageAltEn: 'International BIM modeling and shop drawing production at GreenDS',
+    heroCaptionVi: 'LOD 300–400 · Bảo mật NDA · Chuẩn Nhật / Âu / Úc',
+    heroCaptionEn: 'LOD 300–400 · Strict NDA · JP / EU / AU Standards',
+
+    coreEyebrowVi: 'GIÁ TRỊ CỐT LÕI',
+    coreEyebrowEn: 'CORE VALUE',
+    coreTitleVi: 'Giảm tải áp lực tiến độ với đội ngũ triển khai BIM chuyên trách',
+    coreTitleEn: 'Relieve deadline pressure with a dedicated BIM production team',
+    coreImage: '/images/wp/services/shop-ace-bim.jpg',
+    coreImageAltVi: 'Triển khai chi tiết mô hình BIM và bản vẽ thi công Shop Drawing',
+    coreImageAltEn: 'Detailed BIM modeling and construction shop drawings',
+    coreP1Vi:
+      'Khi dự án bước vào giai đoạn cao điểm hồ sơ kỹ thuật hoặc nhận thầu dự án quốc tế, tuyển dụng nhân sự ngắn hạn vừa tốn chi phí vừa tiềm ẩn rủi ro chất lượng bản vẽ.',
+    coreP1En:
+      'During peak documentation sprints or international tenders, short-term hiring increases overhead while risking inconsistent drawing quality.',
+    coreP2Vi:
+      'Đội ngũ kỹ sư GreenDS đóng vai trò như phòng triển khai mở rộng của doanh nghiệp: nhận đầu bài từ 2D CAD/PDF hoặc Concept, dựng mô hình Archicad/BIM chuẩn xác, xuất Shop Drawing và tối ưu hỗ trợ kỹ thuật dài hạn.',
+    coreP2En:
+      'GreenDS acts as your extended production studio: converting 2D CAD, PDFs, or concepts into accurate Archicad/BIM models, full shop drawing packages, and ongoing technical support.',
+    coreMetricsVi: [
+      { value: 'LOD 300–400', label: 'Độ chi tiết mô hình thi công' },
+      { value: '100% NDA', label: 'Cam kết bảo mật dữ liệu dự án' },
+      { value: 'QA/QC 2 lớp', label: 'Kiểm chuẩn trước khi bàn giao' },
+    ],
+    coreMetricsEn: [
+      { value: 'LOD 300–400', label: 'Construction-grade model detail' },
+      { value: '100% NDA', label: 'Strict project confidentiality' },
+      { value: '2-Tier QA/QC', label: 'Verified before every handover' },
+    ],
+
+    formatEyebrowVi: 'HÌNH THỨC HỢP TÁC',
+    formatEyebrowEn: 'ENGAGEMENT MODELS',
+    formatTitleVi: '3 hình thức hợp tác gia công & hỗ trợ kỹ thuật linh hoạt',
+    formatTitleEn: '3 flexible production and technical support models',
+    formats: [
+      {
+        icon: FileCheck2,
+        titleVi: 'Triển khai trọn gói theo Dự án',
+        titleEn: 'Project-Based Production',
+        descVi:
+          'Báo giá rõ ràng theo phạm vi hồ sơ (2D sang 3D BIM, triển khai Shop Drawing hoặc bóc tách khối lượng) với mốc bàn giao cam kết.',
+        descEn:
+          'Fixed-scope deliverables (CAD-to-BIM, shop drawings, or QTO) with transparent pricing and committed milestones.',
+      },
+      {
+        icon: Users,
+        titleVi: 'Đội ngũ Kỹ sư Chuyên trách (Dedicated Team)',
+        titleEn: 'Dedicated BIM Team',
+        descVi:
+          'Bố trí nhóm kỹ sư GreenDS làm việc liên tục theo tiêu chuẩn và khung giờ của văn phòng bạn trong các đợt cao điểm.',
+        descEn:
+          'Assigned GreenDS specialists working seamlessly to your firm’s standards and schedule during peak demand.',
+      },
+      {
+        icon: Wrench,
+        titleVi: 'Tối ưu Quy trình & Hỗ trợ Kỹ thuật Định kỳ',
+        titleEn: 'Workflow & Technical Support',
+        descVi:
+          'Xử lý sự cố file nặng, chuẩn hóa thư viện GDL/Template và hỗ trợ kỹ thuật ưu tiên cho đội ngũ nội bộ.',
+        descEn:
+          'Heavy-model troubleshooting, GDL/template optimization, and priority technical assistance for internal staff.',
+      },
+    ],
+
+    topicsTitleVi: 'Các hạng mục triển khai & bàn giao trọng tâm',
+    topicsTitleEn: 'Core Deliverables & Technical Capabilities',
+    topicsSubVi: 'Đáp ứng tiêu chuẩn bản vẽ khắt khe cho thị trường Việt Nam, Nhật Bản, Châu Âu và Úc.',
+    topicsSubEn: 'Meeting demanding drafting standards across Vietnam, Japan, Europe, and Australia.',
+    topics: [
+      {
+        titleVi: 'Chuyển đổi 2D CAD / PDF sang Mô hình BIM (Archicad)',
+        titleEn: '2D CAD / PDF to Archicad BIM',
+        descVi: 'Dựng lại mô hình 3D thông minh chuẩn cấu trúc Layer, vật liệu và thuộc tính phục vụ quản lý tài sản.',
+        descEn: 'Rebuild smart 3D models with structured layers, materials, and metadata ready for lifecycle use.',
+      },
+      {
+        titleVi: 'Hồ sơ Bản vẽ Thi công (Shop Drawing LOD 350–400)',
+        titleEn: 'Construction Shop Drawings (LOD 350–400)',
+        descVi: 'Xuất đầy đủ mặt bằng, mặt cắt, chi tiết kiến trúc, cửa, cầu thang và cấu tạo hoàn thiện chuẩn xác.',
+        descEn: 'Complete floor plans, sections, architectural details, door/window schedules, and finishing callouts.',
+      },
+      {
+        titleVi: 'Kiểm tra Xung đột & Hoàn công (As-Built BIM)',
+        titleEn: 'Clash Coordination & As-Built BIM',
+        descVi: 'Rà soát xung đột liên bộ môn bằng Solibri/IFC và cập nhật mô hình hoàn công chính xác theo thực tế thi công.',
+        descEn: 'Cross-discipline clash audits with Solibri/IFC and accurate as-built model updates.',
+      },
+      {
+        titleVi: 'Bóc tách Khối lượng (QTO) từ Mô hình BIM',
+        titleEn: 'Model-Based Quantity Takeoffs (QTO)',
+        descVi: 'Xuất bảng thống kê vật tư, diện tích hoàn thiện và cấu kiện liên kết trực tiếp mô hình giúp dự toán chính xác.',
+        descEn: 'Automated material, area, and component schedules directly linked to model geometry.',
+      },
+      {
+        titleVi: 'Tùy biến Thư viện Đối tượng & GDL Archicad',
+        titleEn: 'Custom BIM Object & GDL Creation',
+        descVi: 'Thiết kế thư viện tham số theo sản phẩm nhà sản xuất hoặc chi tiết đặc thù riêng của văn phòng kiến trúc.',
+        descEn: 'Parametric component libraries tailored to manufacturer specs or signature architectural details.',
+      },
+      {
+        titleVi: 'Tối ưu Hiệu năng File & Hỗ trợ Kỹ thuật Ưu tiên',
+        titleEn: 'Model Optimization & Priority Support',
+        descVi: 'Xử lý dự án quy mô lớn, tối ưu tốc độ mở file trên BIMcloud và hỗ trợ kỹ thuật nhanh cho đội dự án.',
+        descEn: 'Large-project performance tuning, BIMcloud health checks, and priority troubleshooting.',
+      },
+    ],
+
+    midCtaTitleVi: 'Cần báo giá nhanh cho gói hồ sơ bản vẽ sắp tới?',
+    midCtaTitleEn: 'Need a fast estimate for an upcoming drawing package?',
+    midCtaDescVi: 'Gửi phạm vi sơ bộ hoặc yêu cầu bảo mật NDA — GreenDS phản hồi trong vòng 2 giờ làm việc.',
+    midCtaDescEn: 'Share your preliminary scope or NDA — GreenDS responds within 2 business hours.',
+    midCtaBtnVi: 'Trao đổi với chuyên gia',
+    midCtaBtnEn: 'Talk to a Specialist',
+
+    expertEyebrowVi: 'NĂNG LỰC SẢN XUẤT & QA/QC',
+    expertEyebrowEn: 'PRODUCTION & QA/QC TEAM',
+    expertTitleVi: 'Đội ngũ kỹ sư BIM giàu kinh nghiệm dự án quốc tế',
+    expertTitleEn: 'Experienced BIM engineers proven on international packages',
+    expertBulletsVi: [
+      'Kinh nghiệm thực chiến với hồ sơ tiêu chuẩn Nhật Bản, Châu Âu, Úc và các dự án thương mại, nhà ở cao tầng.',
+      'Quy trình kiểm soát chất lượng 2 lớp (Trưởng nhóm kỹ thuật + BIM Manager) trước khi phát hành mỗi đợt bàn giao.',
+      'Ký kết thỏa thuận bảo mật thông tin (NDA) chặt chẽ và quản lý dữ liệu tập trung trên hệ thống an toàn.',
+      'Giao tiếp mạch lạc qua báo cáo tiến độ định kỳ, BCF Issue và trao đổi trực tuyến cùng đội ngũ của bạn.',
+    ],
+    expertBulletsEn: [
+      'Proven production experience with Japan, EU, AU standards across residential and commercial projects.',
+      'Strict 2-tier quality review (Technical Lead + BIM Manager) before every milestone issue.',
+      'Formal NDA protection and secure, access-controlled project data environments.',
+      'Transparent milestone reporting via BCF issue tracking and direct sync calls with your leads.',
+    ],
+    expertClosingVi: 'Đúng chuẩn kỹ thuật — đúng cam kết tiến độ — bảo mật tuyệt đối dữ liệu khách hàng.',
+    expertClosingEn: 'Exact technical compliance — on-time delivery — uncompromising client confidentiality.',
+    expertImage: '/images/team/greends-team-booth.jpg',
+    expertImageAltVi: 'Đội ngũ kỹ sư triển khai và hỗ trợ kỹ thuật GreenDS',
+    expertImageAltEn: 'GreenDS BIM production and technical support engineers',
+
+    benefitsTitleVi: '5 giá trị nhận được khi hợp tác gia công cùng GreenDS',
+    benefitsTitleEn: '5 advantages of outsourcing production to GreenDS',
+    benefitsSubVi: 'Linh hoạt quy mô nhân sự kỹ thuật mà vẫn giữ trọn chuẩn mực chất lượng hồ sơ.',
+    benefitsSubEn: 'Scale your drafting capacity flexibly while maintaining strict drawing quality.',
+    benefits: [
+      {
+        icon: ShieldCheck,
+        titleVi: 'Bảo mật NDA tuyệt đối',
+        titleEn: 'Strict NDA Security',
+        descVi: 'Cam kết pháp lý rõ ràng và phân quyền truy cập dữ liệu chặt chẽ.',
+        descEn: 'Binding confidentiality agreements with controlled data access.',
+      },
+      {
+        icon: FileCheck2,
+        titleVi: 'Chuẩn mực quốc tế',
+        titleEn: 'Global Standards',
+        descVi: 'Am hiểu quy cách thể hiện bản vẽ Nhật Bản, Châu Âu và Việt Nam.',
+        descEn: 'Compliant with Japan, European, Australian, and Vietnam conventions.',
+      },
+      {
+        icon: TrendingUp,
+        titleVi: 'Tối ưu chi phí nhân sự',
+        titleEn: 'Cost Efficiency',
+        descVi: 'Mở rộng năng lực sản xuất ngay khi cần mà không tăng định phí cố định.',
+        descEn: 'Expand delivery bandwidth on demand without fixed hiring overhead.',
+      },
+      {
+        icon: Target,
+        titleVi: 'Đúng mốc tiến độ',
+        titleEn: 'On-Time Milestones',
+        descVi: 'Quản trị tiến độ minh bạch theo từng đợt phát hành hồ sơ dự án.',
+        descEn: 'Predictable milestone tracking across every drawing submission.',
+      },
+      {
+        icon: Headphones,
+        titleVi: 'Phản hồi kỹ thuật nhanh',
+        titleEn: 'Fast Coordination',
+        descVi: 'Tiếp nhận chỉnh sửa thiết kế linh hoạt và cập nhật đồng bộ trên mô hình.',
+        descEn: 'Agile handling of design revisions synced cleanly across all sheets.',
+      },
+    ],
+
+    quoteBeforeVi: '“Gia công bản vẽ không chỉ là vẽ lại theo đầu bài — mà là ',
+    quoteHighlightVi: 'đồng hành kiểm soát chất lượng kỹ thuật như một bộ phận thực thụ',
+    quoteAfterVi: ' của doanh nghiệp khách hàng.”',
+    quoteBeforeEn: '“BIM production outsourcing is not just drafting — it is ',
+    quoteHighlightEn: 'owning technical quality as a true extension of your engineering team',
+    quoteAfterEn: ' on every submission.”',
+    quoteAuthorVi: 'Khối Gia công Bản vẽ & Hỗ trợ Kỹ thuật — GreenDS',
+    quoteAuthorEn: 'Shop Drawing & Technical Support — GreenDS',
+    quoteRoleVi: 'Chuẩn LOD 300–400 · Đối tác Graphisoft tại Việt Nam',
+    quoteRoleEn: 'LOD 300–400 Delivery · Graphisoft Partner Vietnam',
+    quoteAvatar: '/images/team/greends-team-ignite-full.jpg',
+
+    bottomLine1Vi: 'Chuẩn hóa hôm nay.',
+    bottomLine2Vi: 'Bứt phá dự án ngày mai.',
+    bottomLine1En: 'Streamline production today.',
+    bottomLine2En: 'Win bigger projects tomorrow.',
+    bottomDescVi: 'Gửi yêu cầu để nhận báo giá gia công bản vẽ hoặc gói hỗ trợ kỹ thuật chuyên biệt từ GreenDS.',
+    bottomDescEn: 'Send your scope to receive a tailored shop drawing or technical support proposal.',
+    bottomBtnVi: 'Yêu cầu báo giá',
+    bottomBtnEn: 'Request a Quote',
   },
 };
 
 export default function ServicePage({ lang }) {
   const { slug } = useParams();
-  const s = SERVICES_DATA[slug] || SERVICES_DATA['dao-tao'];
-  const [openFaq, setOpenFaq] = useState(0);
-  const [heroIdx, setHeroIdx] = useState(0);
-  const [lightboxIdx, setLightboxIdx] = useState(null);
-
-  const heroImages = s.heroGallery || [s.heroImage, ...s.gallery.slice(0, 3).map((g) => (typeof g === 'string' ? g : g.src))];
-
-  useEffect(() => {
-    setOpenFaq(0);
-    setHeroIdx(0);
-    setLightboxIdx(null);
-  }, [slug]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setHeroIdx((i) => (i + 1) % heroImages.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [slug, heroImages.length]);
-
-  const highlights = lang === 'vi' ? s.highlightsVi : s.highlightsEn;
-  const stats = lang === 'vi' ? s.statsVi : s.statsEn;
-  const modules = lang === 'vi' ? s.modulesVi : s.modulesEn;
-  const steps = lang === 'vi' ? s.stepsVi : s.stepsEn;
-  const faqs = lang === 'vi' ? s.faqsVi : s.faqsEn || s.faqsVi;
-  const quoteLink = `/bao-gia?type=${s.leadType || 'quote'}`;
+  const isVi = lang === 'vi';
+  const activeKey = slug && SERVICES_CONTENT[slug] ? slug : 'tong-quan';
+  const service = SERVICES_CONTENT[activeKey];
 
   return (
-    <div className="bg-[#FAF9F6] pb-20">
-      {/* 1. BREADCRUMB + SERVICE SWITCHER */}
-      <div className="bg-white border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500">
-            <Link to="/" className="hover:text-[#16A34A]">{lang === 'vi' ? 'Trang chủ' : 'Home'}</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span>{lang === 'vi' ? 'Dịch vụ' : 'Services'}</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="font-semibold text-slate-900">{lang === 'vi' ? s.tabVi : s.tabEn}</span>
-          </div>
+    <div className="min-h-screen bg-white text-[#0F172A]">
+      {/* 1. HERO SECTION — Dark Emerald Gradient */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
+        {/* Subtle geometric blueprint grid */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <pattern id="svc-hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="white" strokeWidth="1" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#svc-hero-grid)" />
+        </svg>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {Object.values(SERVICES_DATA).map((item) => {
-              const active = item.slug === s.slug;
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-14 lg:pb-24">
+          {/* Breadcrumb */}
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#D1E7DA]/80 mb-6"
+          >
+            <Link to="/" className="hover:text-white transition">
+              {isVi ? 'Trang chủ' : 'Home'}
+            </Link>
+            <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            {activeKey === 'tong-quan' ? (
+              <span className="text-white font-medium">{isVi ? 'Dịch vụ' : 'Services'}</span>
+            ) : (
+              <>
+                <Link to="/dich-vu" className="hover:text-white transition">
+                  {isVi ? 'Dịch vụ' : 'Services'}
+                </Link>
+                <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                <span className="text-white font-medium">
+                  {isVi ? service.breadcrumbVi : service.breadcrumbEn}
+                </span>
+              </>
+            )}
+          </nav>
+
+          {/* Compact Service Switcher Pills */}
+          <div className="flex flex-wrap items-center gap-2 mb-8">
+            {SERVICE_TABS.map((tab) => {
+              const isActive = tab.slug === activeKey;
               return (
                 <Link
-                  key={item.slug}
-                  to={`/dich-vu/${item.slug}`}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                    active
-                      ? 'bg-[#14532D] text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-green-50 hover:text-[#14532D]'
+                  key={tab.slug}
+                  to={tab.path}
+                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition ${
+                    isActive
+                      ? 'logo-surface logo-text-dark bg-white text-[#0E3B26] font-semibold shadow-sm'
+                      : 'bg-white/10 text-[#D1E7DA] border border-white/15 hover:bg-white/20 hover:text-white'
                   }`}
                 >
-                  {lang === 'vi' ? item.tabVi : item.tabEn}
+                  {isVi ? tab.labelVi : tab.labelEn}
                 </Link>
               );
             })}
           </div>
-        </div>
-      </div>
 
-      {/* 2. NATURAL BORDERLESS HERO SECTION */}
-      <section className="py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#16A34A]">
-              <Award className="w-4 h-4" />
-              <span>{lang === 'vi' ? s.badgeVi : s.badgeEn}</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left 7 cols */}
+            <div className="lg:col-span-7">
+              <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] leading-[1.15] tracking-[-0.02em] text-white">
+                <span className="font-light block sm:inline">
+                  {isVi ? service.heroLightVi : service.heroLightEn}{' '}
+                </span>
+                <span className="font-bold">
+                  {isVi ? service.heroBoldVi : service.heroBoldEn}
+                </span>
+              </h1>
+
+              <p className="mt-5 text-base sm:text-lg text-[#D1E7DA] leading-[1.65] max-w-2xl">
+                {isVi ? service.heroDescVi : service.heroDescEn}
+              </p>
+
+              {/* 2 Hero CTAs */}
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  to={`/bao-gia?type=${service.leadType}`}
+                  className="logo-surface logo-text-dark inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
+                >
+                  {isVi ? service.heroCtaPrimaryVi : service.heroCtaPrimaryEn}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="#chuong-trinh"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition"
+                >
+                  {isVi ? service.heroCtaSecondaryVi : service.heroCtaSecondaryEn}
+                </a>
+              </div>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-slate-900 leading-[1.12] tracking-tight">
-              {lang === 'vi' ? s.titleVi : s.titleEn}
-            </h1>
+            {/* Right 5 cols — Artistic Framed Real Photo */}
+            <div className="lg:col-span-5">
+              <div className="relative">
+                <div className="relative overflow-hidden rounded-tl-[64px] sm:rounded-tl-[84px] rounded-br-[64px] sm:rounded-br-[84px] rounded-tr-2xl rounded-bl-2xl border border-white/25 ring-8 ring-white/[0.06] shadow-2xl aspect-[4/3] bg-[#0B2D1D]">
+                  <img
+                    src={service.heroImage}
+                    alt={isVi ? service.heroImageAltVi : service.heroImageAltEn}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3.5 py-1 text-xs font-medium text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      {isVi ? service.heroCaptionVi : service.heroCaptionEn}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-              {lang === 'vi' ? s.descVi : s.descEn}
+      {/* 2. SECTION GIÁ TRỊ CỐT LÕI — White Split 50/50 */}
+      <section className="bg-white py-16 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[4/3]">
+              <img
+                src={service.coreImage}
+                alt={isVi ? service.coreImageAltVi : service.coreImageAltEn}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-3">
+                {isVi ? service.coreEyebrowVi : service.coreEyebrowEn}
+              </p>
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+                {isVi ? service.coreTitleVi : service.coreTitleEn}
+              </h2>
+              <p className="mt-4 text-[15px] sm:text-base text-[#475569] leading-[1.65]">
+                {isVi ? service.coreP1Vi : service.coreP1En}
+              </p>
+              <p className="mt-3.5 text-[15px] sm:text-base text-[#475569] leading-[1.65]">
+                {isVi ? service.coreP2Vi : service.coreP2En}
+              </p>
+
+              {/* 3 Highlight Metrics */}
+              <div className="mt-7 pt-6 border-t border-[#E2E8F0] grid grid-cols-3 gap-4">
+                {(isVi ? service.coreMetricsVi : service.coreMetricsEn).map((metric, idx) => (
+                  <div key={idx}>
+                    <div className="font-heading font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#15803D]">
+                      {metric.value}
+                    </div>
+                    <div className="mt-1 text-xs sm:text-[13px] text-[#475569] leading-snug">
+                      {metric.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. SECTION HÌNH THỨC & LỘ TRÌNH DỊCH VỤ — Soft #F4F7F5 */}
+      <section
+        id="chuong-trinh"
+        className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0] scroll-mt-24"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-10">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2.5">
+              {isVi ? service.formatEyebrowVi : service.formatEyebrowEn}
             </p>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+              {isVi ? service.formatTitleVi : service.formatTitleEn}
+            </h2>
+          </div>
 
-            <div className="space-y-2.5 pt-1">
-              {highlights.map((pt) => (
-                <div key={pt} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-800">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-1" />
-                  <span>{pt}</span>
+          {/* Top: 3 Flexible Deployment Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {service.formats.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={idx}
+                  className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-7 flex flex-col justify-between hover:border-[#D1E3D8] hover:shadow-md transition-all"
+                >
+                  <div>
+                    <div className="w-11 h-11 rounded-xl bg-[#E8F5EC] text-[#15803D] flex items-center justify-center mb-5">
+                      <Icon className="w-5 h-5" strokeWidth={1.75} />
+                    </div>
+                    <h3 className="font-heading text-lg font-bold text-[#0F172A] leading-snug mb-2.5">
+                      {isVi ? item.titleVi : item.titleEn}
+                    </h3>
+                    <p className="text-sm text-[#475569] leading-[1.65]">
+                      {isVi ? item.descVi : item.descEn}
+                    </p>
+                  </div>
+                  {item.to && (
+                    <Link
+                      to={item.to}
+                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] transition"
+                    >
+                      {isVi ? 'Xem chi tiết dịch vụ' : 'Explore service'}
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Bottom: Key Solutions & Topics — 2-Column Clean List */}
+          <div className="mt-14 pt-12 border-t border-[#E2E8F0]">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+              <div>
+                <h3 className="font-heading text-xl sm:text-2xl font-bold text-[#0F172A] leading-tight">
+                  {isVi ? service.topicsTitleVi : service.topicsTitleEn}
+                </h3>
+                <p className="mt-1.5 text-sm sm:text-[15px] text-[#475569]">
+                  {isVi ? service.topicsSubVi : service.topicsSubEn}
+                </p>
+              </div>
+              <Link
+                to="/san-pham"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] shrink-0 transition"
+              >
+                {isVi ? 'Xem 15+ phần mềm bản quyền' : 'View 15+ licensed tools'}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
+              {service.topics.map((topic, idx) => (
+                <div key={idx} className="flex items-start gap-3.5">
+                  <CheckCircle2
+                    className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5"
+                    strokeWidth={2}
+                  />
+                  <div>
+                    <h4 className="font-heading text-[15px] sm:text-base font-bold text-[#0F172A]">
+                      {isVi ? topic.titleVi : topic.titleEn}
+                    </h4>
+                    <p className="mt-1 text-sm text-[#475569] leading-[1.6]">
+                      {isVi ? topic.descVi : topic.descEn}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div className="flex flex-wrap items-center gap-3 pt-3">
+      {/* 4. BANNER CTA GIỮA TRANG — Dark Emerald Card inside Container */}
+      <section className="bg-white pt-14 pb-6 lg:pt-16 lg:pb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E3B26] to-[#14532D] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 text-white shadow-lg">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <pattern id="svc-mid-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+                  <path d="M 36 0 L 0 0 0 36" fill="none" stroke="white" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#svc-mid-grid)" />
+            </svg>
+
+            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="max-w-2xl">
+                <h2 className="font-heading text-2xl sm:text-[28px] font-bold text-white leading-tight">
+                  {isVi ? service.midCtaTitleVi : service.midCtaTitleEn}
+                </h2>
+                <p className="mt-2 text-sm sm:text-base text-[#D1E7DA]">
+                  {isVi ? service.midCtaDescVi : service.midCtaDescEn}
+                </p>
+              </div>
               <Link
-                to={quoteLink}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white text-sm font-bold transition-colors shadow-sm"
+                to={`/bao-gia?type=${service.leadType}`}
+                className="logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-md shrink-0 transition"
               >
-                <span>{lang === 'vi' ? 'Đăng ký tư vấn dịch vụ' : 'Request Consultation'}</span>
+                {isVi ? service.midCtaBtnVi : service.midCtaBtnEn}
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <a
-                href="tel:0903877966"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-slate-300 hover:border-[#14532D] text-slate-800 hover:text-[#14532D] text-sm font-bold transition-colors"
-              >
-                <Phone className="w-4 h-4 text-[#16A34A]" />
-                <span>0903 877 966</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 relative group">
-            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden shadow-xl bg-slate-100">
-              {heroImages.map((imgSrc, idx) => {
-                const active = heroIdx === idx;
-                return (
-                  <div
-                    key={imgSrc + idx}
-                    className={`absolute inset-0 transition-all duration-1000 ease-out ${
-                      active ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-105 z-0 pointer-events-none'
-                    }`}
-                  >
-                    <img
-                      src={imgSrc}
-                      alt={`${lang === 'vi' ? s.titleVi : s.titleEn} ${idx + 1}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                );
-              })}
-
-              {/* Subtle bottom gradient for controls readability */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/45 to-transparent z-20" />
-
-              {/* Prev / Next Arrows */}
-              <button
-                onClick={() => setHeroIdx((i) => (i - 1 + heroImages.length) % heroImages.length)}
-                aria-label="Ảnh trước"
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-slate-800 flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => setHeroIdx((i) => (i + 1) % heroImages.length)}
-                aria-label="Ảnh sau"
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-white/80 hover:bg-white text-slate-800 flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-
-              {/* Progress Dots (Bottom-Left) */}
-              <div className="absolute bottom-4 left-4 z-30 flex items-center gap-1.5">
-                {heroImages.map((_, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setHeroIdx(idx)}
-                    aria-label={`Slide ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      heroIdx === idx ? 'bg-white w-6' : 'bg-white/50 hover:bg-white/80 w-2'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Badge (Bottom-Right) */}
-              <div className="absolute bottom-3.5 right-4 z-30 rounded-xl bg-slate-950/70 backdrop-blur-md text-white px-3.5 py-1.5 text-xs font-semibold">
-                {s.heroBadge}
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. OPEN METRICS STRIP */}
-      <section className="py-8 border-y border-slate-200/80 dark:border-emerald-500/15 bg-white/70 dark:bg-emerald-950/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-8">
-          {stats.map((st) => (
-            <div key={st.value} className="border-l-2 border-[#16A34A] dark:border-emerald-400 pl-4">
-              <div className="font-display text-2xl sm:text-3xl font-extrabold text-[#14532D] dark:text-emerald-400">
-                {st.value}
-              </div>
-              <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">{st.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. 2-COLUMN EDITORIAL DETAILS + STICKY CONTACT SIDEBAR */}
-      <section className="py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-12 items-start">
-          {/* Left 8 Columns: Open Editorial Layout (Zero Heavy Boxes) */}
-          <div className="lg:col-span-8 space-y-14">
-            {/* Service Scope — Clean Hairline Columns */}
-            <div className="space-y-7">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                  {lang === 'vi' ? 'NỘI DUNG TRIỂN KHAI' : 'SERVICE SCOPE'}
-                </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                  {lang === 'vi' ? 'Hạng mục chuyên môn tại GreenDS' : 'Core Deliverables'}
-                </h2>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-x-10 gap-y-8">
-                {modules.map((mod, idx) => (
-                  <div key={mod.title} className="pt-5 border-t border-slate-300/80 space-y-2">
-                    <div className="text-xs font-extrabold tracking-wider text-[#16A34A]">0{idx + 1}</div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">{mod.title}</h3>
-                    <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">{mod.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 4-Step Delivery Workflow — Open Connected Steps */}
-            <div className="space-y-7 pt-4 border-t border-slate-200/80">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                  {lang === 'vi' ? 'QUY TRÌNH LÀM VIỆC' : 'WORKFLOW'}
-                </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                  {lang === 'vi' ? 'Quy trình triển khai chuẩn hóa' : 'Standardized Delivery Process'}
-                </h2>
-              </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {steps.map((st, idx) => (
-                  <div key={st.step} className="space-y-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-full bg-[#14532D] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                        {st.step}
-                      </span>
-                      {idx < steps.length - 1 && (
-                        <div className="flex-1 border-t border-emerald-500/25 hidden lg:block" />
-                      )}
-                    </div>
-                    <h3 className="font-display font-bold text-slate-900 text-base pt-1">{st.title}</h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{st.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Natural Asymmetric Photo Gallery (Zero Borders) */}
-            <div className="space-y-6 pt-4 border-t border-slate-200/80">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-1.5">
-                  {lang === 'vi' ? 'HÌNH ẢNH THỰC TẾ' : 'PROJECT & TRAINING GALLERY'}
-                </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                  {lang === 'vi' ? 'Hoạt động & Sản phẩm triển khai' : 'Real Activities & Outputs'}
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-                {s.gallery.map((item, i) => {
-                  const imgSrc = typeof item === 'string' ? item : item.src;
-                  const cap = typeof item === 'string' ? '' : lang === 'vi' ? item.captionVi : item.captionEn;
-                  const isDiagram = typeof item !== 'string' && !!item.isDiagram;
-                  const totalImgs = s.gallery.length;
-                  const spanClass =
-                    totalImgs === 9 || totalImgs === 6
-                      ? 'sm:col-span-4'
-                      : totalImgs === 3
-                      ? i === 0
-                        ? 'sm:col-span-12 aspect-[21/9]'
-                        : 'sm:col-span-6 aspect-[16/10]'
-                      : totalImgs === 4
-                      ? 'sm:col-span-6 aspect-[16/10]'
-                      : 'sm:col-span-4 aspect-[4/3]';
-                  const imgAspect = totalImgs === 9 || totalImgs === 6 ? 'aspect-[4/3]' : 'h-full';
-                  return (
-                    <button
-                      type="button"
-                      key={imgSrc + i}
-                      onClick={() => setLightboxIdx(i)}
-                      className={`group text-left rounded-2xl overflow-hidden shadow-sm cursor-pointer bg-white/95 dark:bg-slate-100/95 p-1.5 ring-1 ring-slate-200/80 dark:ring-emerald-500/25 flex flex-col ${spanClass}`}
-                    >
-                      <div className={`relative w-full overflow-hidden rounded-xl ${imgAspect} ${isDiagram ? 'bg-white p-2' : ''}`}>
-                        <img
-                          src={imgSrc}
-                          alt={cap || `${s.titleVi} ${i + 1}`}
-                          className={`w-full h-full ${isDiagram ? 'object-contain' : 'object-cover group-hover:scale-105'} transition-transform duration-700 ease-out`}
-                        />
-                        <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/15 transition-colors" />
-                      </div>
-                      {cap && (
-                        <div className="px-2 pt-2 pb-1 text-[11px] font-bold text-slate-700 truncate">
-                          {cap}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* FAQ Accordion — Clean Hairline Dividers */}
-            <div className="space-y-5 pt-4 border-t border-slate-200/80">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                {lang === 'vi' ? 'Câu hỏi thường gặp' : 'Frequently Asked Questions'}
+      {/* 5. SECTION ĐỘI NGŨ CHUYÊN GIA THỰC CHIẾN — White Split 50/50 (Photo Right) */}
+      <section className="bg-white py-14 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-3">
+                {isVi ? service.expertEyebrowVi : service.expertEyebrowEn}
+              </p>
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+                {isVi ? service.expertTitleVi : service.expertTitleEn}
               </h2>
-              <div className="divide-y divide-slate-200 border-y border-slate-200">
-                {faqs.map((faq, idx) => {
-                  const isOpen = openFaq === idx;
-                  return (
-                    <div key={faq.q}>
-                      <button
-                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                        className="w-full py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 hover:text-[#14532D] cursor-pointer"
-                      >
-                        <span>{faq.q}</span>
-                        {isOpen ? (
-                          <Minus className="w-4 h-4 text-[#16A34A] shrink-0" />
-                        ) : (
-                          <Plus className="w-4 h-4 text-slate-400 shrink-0" />
-                        )}
-                      </button>
-                      {isOpen && (
-                        <div className="pb-4 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
-                          {faq.a}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+
+              <ul className="mt-6 space-y-3.5">
+                {(isVi ? service.expertBulletsVi : service.expertBulletsEn).map((bullet, idx) => (
+                  <li key={idx} className="flex items-start gap-3">
+                    <CheckCircle2
+                      className="w-5 h-5 text-[#15803D] shrink-0 mt-0.5"
+                      strokeWidth={2}
+                    />
+                    <span className="text-[15px] text-[#475569] leading-[1.6]">{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-6 pl-4 border-l-2 border-[#15803D] text-[15px] sm:text-base font-semibold text-[#0F172A] leading-relaxed">
+                {isVi ? service.expertClosingVi : service.expertClosingEn}
+              </p>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[4/3]">
+              <img
+                src={service.expertImage}
+                alt={isVi ? service.expertImageAltVi : service.expertImageAltEn}
+                className="h-full w-full object-cover object-top"
+              />
             </div>
           </div>
-
-          {/* Right 4 Columns: Sticky Contact Card (Unified with LeadFormPage) */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <div className="bg-white dark:bg-[#0D2116] rounded-2xl border border-slate-200/80 dark:border-emerald-500/20 shadow-sm p-5 space-y-4">
-              <div className="border-b border-slate-100 dark:border-emerald-500/15 pb-3">
-                <div className="text-xs font-bold uppercase tracking-widest text-[#16A34A] mb-0.5">
-                  GreenDS BIM Services
-                </div>
-                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                  {lang === 'vi' ? 'Tư vấn & Báo giá Dịch vụ' : 'Service Consultation'}
-                </h3>
-              </div>
-
-              <div className="space-y-2.5 text-sm">
-                <a
-                  href="tel:+84903877966"
-                  className="flex items-center gap-2.5 font-bold text-[#14532D] dark:text-emerald-400 hover:underline"
-                >
-                  <Phone className="w-4 h-4 shrink-0" />
-                  <span>Hotline: +84 903 877 966</span>
-                </a>
-                <a
-                  href="https://zalo.me/0903877966"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2.5 font-bold text-sky-600 dark:text-sky-400 hover:underline"
-                >
-                  <MessageCircle className="w-4 h-4 shrink-0" />
-                  <span>Zalo OA: 0903 877 966</span>
-                </a>
-                <a
-                  href="mailto:info@greends.com.vn"
-                  className="flex items-center gap-2.5 font-semibold text-slate-700 dark:text-slate-200 hover:text-[#16A34A]"
-                >
-                  <Mail className="w-4 h-4 text-[#16A34A] shrink-0" />
-                  <span>Email: info@greends.com.vn</span>
-                </a>
-              </div>
-
-              <Link
-                to={quoteLink}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#14532D] hover:bg-[#16A34A] text-white font-bold text-sm transition-colors shadow-sm"
-              >
-                <span>{lang === 'vi' ? 'Đăng ký tư vấn ngay' : 'Request Service Quote'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </aside>
         </div>
       </section>
 
-      {/* GALLERY LIGHTBOX */}
-      {lightboxIdx !== null && (() => {
-        const curItem = s.gallery[lightboxIdx];
-        const curSrc = typeof curItem === 'string' ? curItem : curItem?.src;
-        const curCap = typeof curItem === 'string' ? '' : lang === 'vi' ? curItem?.captionVi : curItem?.captionEn;
-        return (
-          <div
-            onClick={() => setLightboxIdx(null)}
-            className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 gap-3"
-          >
-            <button
-              onClick={() => setLightboxIdx(null)}
-              aria-label="Đóng"
-              className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIdx((i) => (i - 1 + s.gallery.length) % s.gallery.length);
-              }}
-              aria-label="Ảnh trước"
-              className="absolute left-4 sm:left-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <img
-              src={curSrc}
-              alt={curCap || `${s.titleVi} ${lightboxIdx + 1}`}
-              onClick={(e) => e.stopPropagation()}
-              className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain bg-white"
-            />
-            {curCap && (
-              <div onClick={(e) => e.stopPropagation()} className="px-4 py-1.5 rounded-full bg-white/10 text-white text-xs sm:text-sm font-bold">
-                {curCap} ({lightboxIdx + 1}/{s.gallery.length})
-              </div>
-            )}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxIdx((i) => (i + 1) % s.gallery.length);
-              }}
-              aria-label="Ảnh sau"
-              className="absolute right-4 sm:right-8 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+      {/* 6. SECTION 5 GIÁ TRỊ NHẬN ĐƯỢC — Soft #F4F7F5, 5 Columns Open (No Card Boxes) */}
+      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mx-auto text-center mb-12">
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+              {isVi ? service.benefitsTitleVi : service.benefitsTitleEn}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#475569]">
+              {isVi ? service.benefitsSubVi : service.benefitsSubEn}
+            </p>
           </div>
-        );
-      })()}
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-9">
+            {service.benefits.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div key={idx} className="flex flex-col items-start">
+                  <Icon className="w-10 h-10 text-[#15803D]" strokeWidth={1.5} />
+                  <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug">
+                    {isVi ? item.titleVi : item.titleEn}
+                  </h3>
+                  <p className="mt-2 text-sm text-[#475569] leading-[1.6]">
+                    {isVi ? item.descVi : item.descEn}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. SECTION TRÍCH DẪN ĐỊNH HƯỚNG — White Centered */}
+      <section className="bg-white py-16 lg:py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
+            <div className="relative shrink-0">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-[#D1E3D8] shadow-sm bg-[#F8FAF9]">
+                <img
+                  src={service.quoteAvatar}
+                  alt={isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+              <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-[#15803D] flex items-center justify-center">
+                <Quote className="w-3.5 h-3.5" />
+              </div>
+            </div>
+
+            <div className="text-center sm:text-left">
+              <blockquote className="font-heading text-xl lg:text-2xl font-normal leading-relaxed text-[#0F172A]">
+                {isVi ? service.quoteBeforeVi : service.quoteBeforeEn}
+                <span className="font-bold text-[#15803D]">
+                  {isVi ? service.quoteHighlightVi : service.quoteHighlightEn}
+                </span>
+                {isVi ? service.quoteAfterVi : service.quoteAfterEn}
+              </blockquote>
+              <div className="mt-4">
+                <div className="text-sm font-bold text-[#0F172A]">
+                  {isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
+                </div>
+                <div className="text-xs text-[#64748B] mt-0.5">
+                  {isVi ? service.quoteRoleVi : service.quoteRoleEn}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. SECTION CTA BÁO GIÁ CUỐI TRANG — Dark Emerald Card above Footer */}
+      <section className="bg-white pt-2 pb-16 lg:pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E3B26] to-[#14532D] px-7 py-10 sm:px-12 sm:py-12 text-white shadow-xl">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <pattern id="svc-bottom-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+                  <path d="M 44 0 L 0 0 0 44" fill="none" stroke="white" strokeWidth="1" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#svc-bottom-grid)" />
+            </svg>
+
+            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-2xl">
+                <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-[1.2] tracking-[-0.02em]">
+                  <span className="block font-light text-[#D1E7DA]">
+                    {isVi ? service.bottomLine1Vi : service.bottomLine1En}
+                  </span>
+                  <span className="block mt-0.5">
+                    {isVi ? service.bottomLine2Vi : service.bottomLine2En}
+                  </span>
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-[#D1E7DA]">
+                  {isVi ? service.bottomDescVi : service.bottomDescEn}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  to={`/bao-gia?type=${service.leadType}`}
+                  className="logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
+                >
+                  {isVi ? service.bottomBtnVi : service.bottomBtnEn}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

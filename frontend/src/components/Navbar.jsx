@@ -220,31 +220,69 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               </button>
               {isServicesActive && <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
               {serviceOpen && (
-                <div className="absolute top-full left-0 w-80 bg-white dark:bg-[#0A1F14] border border-green-100 dark:border-emerald-500/25 rounded-2xl shadow-xl p-2 z-50">
-                  <Link
-                    to="/dich-vu/dao-tao"
-                    onClick={closeAllMenus}
-                    className="block rounded-xl px-4 py-3 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300"
-                  >
-                    <div className="font-bold text-sm whitespace-nowrap">{lang === 'vi' ? 'Đào tạo BIM / Archicad' : 'BIM / Archicad Training'}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'Cá nhân & Doanh nghiệp' : 'Corporate & Individual'}</div>
-                  </Link>
-                  <Link
-                    to="/dich-vu/gia-cong-ban-ve"
-                    onClick={closeAllMenus}
-                    className="block rounded-xl px-4 py-3 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300"
-                  >
-                    <div className="font-bold text-sm whitespace-nowrap">{lang === 'vi' ? 'Gia công bản vẽ (Shop Drawing)' : 'Shop Drawing Outsourcing'}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'Tiêu chuẩn Nhật Bản & Châu Âu' : 'Japan & EU Standards (LOD 200-450)'}</div>
-                  </Link>
-                  <Link
-                    to="/dich-vu/tu-van-trien-khai"
-                    onClick={closeAllMenus}
-                    className="block rounded-xl px-4 py-3 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300"
-                  >
-                    <div className="font-bold text-sm whitespace-nowrap">{lang === 'vi' ? 'Tư vấn triển khai BIM' : 'BIM Implementation'}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{lang === 'vi' ? 'Chuẩn hóa quy trình & BIMcloud' : 'Workflow, Templates & BIMcloud'}</div>
-                  </Link>
+                <div className="absolute top-full left-0 w-80 bg-white dark:bg-[#0A1F14] border border-slate-200 dark:border-emerald-500/25 rounded-xl shadow-lg shadow-slate-900/10 p-2 z-50 space-y-0.5">
+                  {[
+                    {
+                      to: '/dich-vu/tu-van-trien-khai',
+                      titleVi: 'Tư vấn & Triển khai BIM (OpenBIM)',
+                      titleEn: 'BIM Implementation (OpenBIM)',
+                      subVi: 'Chuẩn hóa quy trình, Template & BIMcloud',
+                      subEn: 'Workflow standardization, Templates & BIMcloud',
+                    },
+                    {
+                      to: '/dich-vu/dao-tao',
+                      titleVi: 'Đào tạo Doanh nghiệp & Cá nhân',
+                      titleEn: 'Corporate & Individual Training',
+                      subVi: 'Đào tạo Archicad & BIM chuẩn Graphisoft',
+                      subEn: 'Graphisoft-aligned Archicad & BIM courses',
+                    },
+                    {
+                      to: '/dich-vu/gia-cong-ban-ve',
+                      titleVi: 'Gia công Bản vẽ & Hỗ trợ Kỹ thuật',
+                      titleEn: 'Shop Drawing & Technical Services',
+                      subVi: 'Mô hình LOD 200–450 chuẩn Nhật & Âu',
+                      subEn: 'Japan & EU standards (LOD 200–450)',
+                    },
+                  ].map((item) => {
+                    const activeItem = pathname === item.to;
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={closeAllMenus}
+                        className={`block rounded-lg px-3.5 py-2.5 transition-colors ${
+                          activeItem
+                            ? 'bg-[#F4F7F5] dark:bg-emerald-500/15 text-[#15803D] dark:text-emerald-400'
+                            : 'text-[#0F172A] dark:text-slate-100 hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15 hover:text-[#15803D] dark:hover:text-emerald-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 font-semibold text-sm">
+                          {activeItem && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400 shrink-0" />}
+                          <span>{lang === 'vi' ? item.titleVi : item.titleEn}</span>
+                        </div>
+                        <div className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
+                          {lang === 'vi' ? item.subVi : item.subEn}
+                        </div>
+                      </Link>
+                    );
+                  })}
+                  <div className="pt-1.5 mt-1 border-t border-slate-100 dark:border-emerald-500/15">
+                    <Link
+                      to="/dich-vu"
+                      onClick={closeAllMenus}
+                      className={`flex items-center justify-between rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+                        pathname === '/dich-vu'
+                          ? 'bg-[#E8F5EC] dark:bg-emerald-500/20 text-[#15803D] dark:text-emerald-300'
+                          : 'text-[#15803D] dark:text-emerald-400 hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        {pathname === '/dich-vu' && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
+                        {lang === 'vi' ? 'Tổng quan tất cả Dịch vụ' : 'All Services Overview'}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
@@ -491,10 +529,11 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               )}
             </div>
             <div className="pl-3 border-l-2 border-emerald-500/30 space-y-1">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#16A34A] pt-1">{t.navServices}</div>
-              <Link to="/dich-vu/dao-tao" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{lang === 'vi' ? 'Đào tạo BIM / Archicad' : 'BIM / Archicad Training'}</Link>
-              <Link to="/dich-vu/gia-cong-ban-ve" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{lang === 'vi' ? 'Gia công bản vẽ (Shop Drawing)' : 'Shop Drawing Outsourcing'}</Link>
-              <Link to="/dich-vu/tu-van-trien-khai" onClick={() => setMobileOpen(false)} className="block py-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">{lang === 'vi' ? 'Tư vấn triển khai BIM' : 'BIM Consulting'}</Link>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#15803D] pt-1">{t.navServices}</div>
+              <Link to="/dich-vu/tu-van-trien-khai" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname === '/dich-vu/tu-van-trien-khai' ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{pathname === '/dich-vu/tu-van-trien-khai' && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Tư vấn & Triển khai BIM (OpenBIM)' : 'BIM Implementation (OpenBIM)'}</Link>
+              <Link to="/dich-vu/dao-tao" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname === '/dich-vu/dao-tao' ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{pathname === '/dich-vu/dao-tao' && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Đào tạo Doanh nghiệp & Cá nhân' : 'Corporate & Individual Training'}</Link>
+              <Link to="/dich-vu/gia-cong-ban-ve" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-sm font-semibold ${pathname === '/dich-vu/gia-cong-ban-ve' ? 'text-[#15803D]' : 'text-slate-700 dark:text-slate-200'}`}>{pathname === '/dich-vu/gia-cong-ban-ve' && <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />}{lang === 'vi' ? 'Gia công Bản vẽ & Hỗ trợ Kỹ thuật' : 'Shop Drawing & Technical Services'}</Link>
+              <Link to="/dich-vu" onClick={() => setMobileOpen(false)} className={`flex items-center gap-2 py-1.5 text-xs font-bold ${pathname === '/dich-vu' ? 'text-[#15803D]' : 'text-[#15803D]/90'}`}>{lang === 'vi' ? 'Tổng quan tất cả Dịch vụ →' : 'All Services Overview →'}</Link>
             </div>
             <Link to="/tin-tuc" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">{t.navNews}</Link>
             <Link to="/cuoc-thi-bim" onClick={() => setMobileOpen(false)} className="block py-2 font-bold text-slate-800 dark:text-slate-100">{lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'Archicad BIM Competition'}</Link>
