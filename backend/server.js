@@ -255,19 +255,32 @@ const ROLE_PASSWORDS = {
 // token -> { role, createdAt }
 const activeSessions = new Map();
 
+const LEGACY_PARTNER_LOGO_UPGRADE = {
+  '/images/wp/banners/1.svg': '/images/wp/hero-logos/archicad.svg',
+  '/images/wp/banners/2.svg': '/images/wp/hero-logos/bimcloud.svg',
+  '/images/wp/banners/3.svg': '/images/wp/hero-logos/bimx.svg',
+  '/images/wp/banners/4.svg': '/images/wp/hero-logos/catenda.svg',
+  '/images/wp/banners/9.svg': '/images/wp/hero-logos/solibri.svg',
+  '/images/wp/banners/10.svg': '/images/wp/hero-logos/geo5.svg',
+  '/images/wp/banners/12.svg': '/images/wp/hero-logos/chaos-enscape.svg',
+  '/images/wp/banners/13.svg': '/images/wp/hero-logos/chaos-vray.svg',
+  '/images/wp/banners/7-1.svg': '/images/wp/hero-logos/eptar.svg',
+};
+
 const DEFAULT_PARTNER_LOGOS = [
-  // Software Partners (category: 'software_partner')
-  { id: 'sp-archicad', name: 'Graphisoft Archicad', category: 'software_partner', logo_url: '/images/wp/banners/1.svg', website_url: '/san-pham/archicad', display_order: 1, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-bimcloud', name: 'Graphisoft BIMcloud', category: 'software_partner', logo_url: '/images/wp/banners/2.svg', website_url: '/san-pham/bimcloud', display_order: 2, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-bimx', name: 'Graphisoft BIMx', category: 'software_partner', logo_url: '/images/wp/banners/3.svg', website_url: '/san-pham/bimx', display_order: 3, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-catenda', name: 'Catenda (CDE)', category: 'software_partner', logo_url: '/images/wp/banners/4.svg', website_url: '/san-pham/catenda', display_order: 4, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-solibri', name: 'Solibri', category: 'software_partner', logo_url: '/images/wp/banners/9.svg', website_url: '/san-pham/solibri', display_order: 5, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-geo5', name: 'GEO5 (FINE)', category: 'software_partner', logo_url: '/images/wp/banners/10.svg', website_url: '/san-pham/geo5', display_order: 6, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-enscape', name: 'Chaos Enscape', category: 'software_partner', logo_url: '/images/wp/banners/12.svg', website_url: '/san-pham/enscape', display_order: 7, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-vray', name: 'Chaos V-Ray', category: 'software_partner', logo_url: '/images/wp/banners/13.svg', website_url: '/san-pham/v-ray', display_order: 8, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  // Software Partners (category: 'software_partner') — tightly cropped, zero whitespace
+  { id: 'sp-archicad', name: 'Graphisoft Archicad', category: 'software_partner', logo_url: '/images/wp/hero-logos/archicad.svg', website_url: '/san-pham/archicad', display_order: 1, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-bimcloud', name: 'Graphisoft BIMcloud', category: 'software_partner', logo_url: '/images/wp/hero-logos/bimcloud.svg', website_url: '/san-pham/bimcloud', display_order: 2, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-bimx', name: 'Graphisoft BIMx', category: 'software_partner', logo_url: '/images/wp/hero-logos/bimx.svg', website_url: '/san-pham/bimx', display_order: 3, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-catenda', name: 'Catenda (CDE)', category: 'software_partner', logo_url: '/images/wp/hero-logos/catenda.svg', website_url: '/san-pham/catenda', display_order: 4, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-solibri', name: 'Solibri', category: 'software_partner', logo_url: '/images/wp/hero-logos/solibri.svg', website_url: '/san-pham/solibri', display_order: 5, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-geo5', name: 'GEO5 (FINE)', category: 'software_partner', logo_url: '/images/wp/hero-logos/geo5.svg', website_url: '/san-pham/geo5', display_order: 6, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-enscape', name: 'Chaos Enscape', category: 'software_partner', logo_url: '/images/wp/hero-logos/chaos-enscape.svg', website_url: '/san-pham/enscape', display_order: 7, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-vray', name: 'Chaos V-Ray', category: 'software_partner', logo_url: '/images/wp/hero-logos/chaos-vray.svg', website_url: '/san-pham/v-ray', display_order: 8, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 'sp-zwcad', name: 'ZWCAD', category: 'software_partner', logo_url: '/images/wp/prod_zwcad.png', website_url: '/san-pham/zwcad', display_order: 9, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 'sp-allplan', name: 'Allplan', category: 'software_partner', logo_url: '/images/wp/prod_allplan.png', website_url: '/san-pham/allplan', display_order: 10, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
-  { id: 'sp-eptar', name: 'EPTAR', category: 'software_partner', logo_url: '/images/wp/banners/7-1.svg', website_url: '/san-pham/eptar', display_order: 11, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-bluebeam', name: 'Bluebeam', category: 'software_partner', logo_url: '/images/wp/hero-logos/bluebeam.png', website_url: '/san-pham/bluebeam', display_order: 11, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-eptar', name: 'EPTAR', category: 'software_partner', logo_url: '/images/wp/hero-logos/eptar.svg', website_url: '/san-pham/eptar', display_order: 12, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
   // Enterprise Clients (category: 'enterprise_client')
   { id: 'ec-fpt', name: 'FPT Software', category: 'enterprise_client', logo_url: '/images/wp/banners/14-1.svg', website_url: '', display_order: 1, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
   { id: 'ec-kume', name: 'Kume Design Asia', category: 'enterprise_client', logo_url: '/images/wp/banners/16-1.svg', website_url: '', display_order: 2, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
@@ -419,7 +432,11 @@ function readCms() {
       promoBanner: { ...DEFAULT_CMS.promoBanner, ...(parsed.promoBanner || {}) },
       homePromo: { ...DEFAULT_CMS.homePromo, ...(parsed.homePromo || {}) },
       partnerLogos: Array.isArray(parsed.partnerLogos) && parsed.partnerLogos.length > 0
-        ? parsed.partnerLogos
+        ? parsed.partnerLogos.map((l) =>
+            l.category === 'software_partner' && LEGACY_PARTNER_LOGO_UPGRADE[l.logo_url]
+              ? { ...l, logo_url: LEGACY_PARTNER_LOGO_UPGRADE[l.logo_url] }
+              : l
+          )
         : DEFAULT_PARTNER_LOGOS,
       settings: { ...DEFAULT_CMS.settings, ...(parsed.settings || {}) },
       siteTranslations: {

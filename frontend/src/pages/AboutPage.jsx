@@ -48,14 +48,14 @@ const CLIENT_LOGOS = [
  *   inside an h-12 overflow-hidden frame so every logo renders at ~22-26px visual height.
  */
 const VENDOR_PARTNERS = [
-  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/archicad' },
-  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/enscape' },
-  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/v-ray' },
-  { src: '/images/wp/banners/9.svg', alt: 'Solibri (Nemetschek)', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/solibri' },
-  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', imgCls: 'max-h-5 sm:max-h-6', to: '/san-pham/allplan' },
-  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', imgCls: 'max-h-5 sm:max-h-6', to: '/san-pham/zwcad' },
-  { src: '/images/wp/banners/10.svg', alt: 'GEO5 (FINE Software)', imgCls: 'h-[64px] sm:h-[72px]', to: '/san-pham/geo5' },
-  { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/catenda' },
+  { src: '/images/wp/hero-logos/archicad.svg', alt: 'Graphisoft Archicad', to: '/san-pham/archicad' },
+  { src: '/images/wp/hero-logos/chaos-enscape.svg', alt: 'Chaos Enscape', to: '/san-pham/enscape' },
+  { src: '/images/wp/hero-logos/chaos-vray.svg', alt: 'Chaos V-Ray', to: '/san-pham/v-ray' },
+  { src: '/images/wp/hero-logos/solibri.svg', alt: 'Solibri (Nemetschek)', to: '/san-pham/solibri' },
+  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', to: '/san-pham/allplan' },
+  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', to: '/san-pham/zwcad' },
+  { src: '/images/wp/hero-logos/geo5.svg', alt: 'GEO5 (FINE Software)', to: '/san-pham/geo5' },
+  { src: '/images/wp/hero-logos/catenda.svg', alt: 'Catenda (OpenBIM CDE)', to: '/san-pham/catenda' },
 ];
 
 const GRAPHISOFT_AWARD = {
@@ -476,8 +476,14 @@ export default function AboutPage({ lang }) {
               </p>
               <div className="logo-surface bg-white border border-[#E2E8F0] rounded-2xl px-4 py-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 items-center">
                 {vendorPartners.map((vendor) => {
-                  const isBannerSvg = /\/images\/wp\/banners\/.+\.svg$/i.test(vendor.src || '');
-                  const imgCls = vendor.imgCls || (isBannerSvg ? 'h-[68px] sm:h-[76px]' : 'max-h-7 sm:max-h-8 max-w-[130px]');
+                  const srcLower = String(vendor.src || '').toLowerCase();
+                  const isWideWordmark = /allplan|zwcad|geo5/.test(srcLower);
+                  const isSquareIcon = /eptar/.test(srcLower);
+                  const imgCls = isWideWordmark
+                    ? 'h-5 sm:h-6 max-w-[120px]'
+                    : isSquareIcon
+                      ? 'h-7 sm:h-8 max-w-[64px]'
+                      : 'h-8 sm:h-9 max-w-[140px]';
                   const inner = (
                     <img
                       src={vendor.src}

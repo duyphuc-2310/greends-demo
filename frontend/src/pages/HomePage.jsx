@@ -181,17 +181,18 @@ const HERO_SLIDES = [
 ];
 
 const VENDOR_LOGOS = [
-  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/banners/2.svg', alt: 'Graphisoft BIMcloud', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/banners/3.svg', alt: 'Graphisoft BIMx', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/banners/4.svg', alt: 'Catenda', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/banners/9.svg', alt: 'Solibri', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/banners/10.svg', alt: 'GEO5', cls: 'h-16 sm:h-[72px] max-w-[175px]' },
-  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', cls: 'h-20 sm:h-24 max-w-[210px]' },
-  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD', cls: 'h-7 sm:h-8 max-w-[140px]' },
-  { src: '/images/wp/prod_allplan.png', alt: 'Allplan', cls: 'h-7 sm:h-8 max-w-[140px]' },
-  { src: '/images/wp/banners/7-1.svg', alt: 'EPTAR', cls: 'h-16 sm:h-[72px] max-w-[175px]' },
+  { src: '/images/wp/hero-logos/archicad.svg', alt: 'Graphisoft Archicad' },
+  { src: '/images/wp/hero-logos/bimcloud.svg', alt: 'Graphisoft BIMcloud' },
+  { src: '/images/wp/hero-logos/bimx.svg', alt: 'Graphisoft BIMx' },
+  { src: '/images/wp/hero-logos/catenda.svg', alt: 'Catenda' },
+  { src: '/images/wp/hero-logos/solibri.svg', alt: 'Solibri' },
+  { src: '/images/wp/hero-logos/geo5.svg', alt: 'GEO5' },
+  { src: '/images/wp/hero-logos/chaos-enscape.svg', alt: 'Chaos Enscape' },
+  { src: '/images/wp/hero-logos/chaos-vray.svg', alt: 'Chaos V-Ray' },
+  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD' },
+  { src: '/images/wp/prod_allplan.png', alt: 'Allplan' },
+  { src: '/images/wp/hero-logos/bluebeam.png', alt: 'Bluebeam' },
+  { src: '/images/wp/hero-logos/eptar.svg', alt: 'EPTAR' },
 ];
 
 const CLIENT_LOGOS = [
@@ -389,10 +390,16 @@ export default function HomePage({ lang }) {
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
           <div className="animate-marquee hover:[animation-play-state:paused] items-center">
             {[...vendorLogos, ...vendorLogos].map((item, i) => {
-              const isBannerSvg = /\/images\/wp\/banners\/.+\.svg$/i.test(item.src || '');
-              const imgCls = item.cls || (isBannerSvg ? 'h-16 sm:h-20 max-w-[200px]' : 'max-h-10 sm:max-h-12 max-w-[160px]');
+              const srcLower = String(item.src || '').toLowerCase();
+              const isWideWordmark = /allplan|zwcad|geo5/.test(srcLower);
+              const isSquareIcon = /eptar/.test(srcLower);
+              const imgCls = isWideWordmark
+                ? 'h-6 sm:h-7 max-w-[140px]'
+                : isSquareIcon
+                  ? 'h-8 sm:h-9 max-w-[72px]'
+                  : 'h-9 sm:h-10 max-w-[165px]';
               return (
-                <div key={i} className="h-20 sm:h-24 px-7 sm:px-9 border-r border-slate-200/80 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                <div key={i} className="h-16 sm:h-20 px-7 sm:px-9 border-r border-slate-200/80 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300">
                   <img
                     src={item.src}
                     alt={item.alt}
