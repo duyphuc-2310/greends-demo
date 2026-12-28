@@ -46,6 +46,7 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/products-5.svg',
     logo: '/images/wp/greends-logo-main.png',
+    logoClass: 'h-9 sm:h-10 max-w-[175px]',
     badge: 'Since 2018 · Official Partner',
     titleVi: 'GIẢI PHÁP PHẦN MỀM BIM & CAD CHÍNH HÃNG',
     titleEn: 'OFFICIAL BIM & CAD SOFTWARE SOLUTIONS',
@@ -59,7 +60,8 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/archicad.svg',
-    logo: '/images/wp/banners/1.svg',
+    logo: '/images/wp/hero-logos/archicad.svg',
+    logoClass: 'h-9 sm:h-10 max-w-[180px]',
     badge: 'Archicad · AI-enabled BIM',
     titleVi: 'BEST DESIGN EXPERIENCE',
     titleEn: 'BEST DESIGN EXPERIENCE',
@@ -73,7 +75,8 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/products-2.svg',
-    logo: '/images/wp/banners/12.svg',
+    logo: '/images/wp/hero-logos/chaos-enscape.svg',
+    logoClass: 'h-9 sm:h-10 max-w-[185px]',
     badge: 'Chaos Enscape & V-Ray',
     titleVi: 'DIỄN HỌA TỨC THÌ & RAY-TRACING 4K',
     titleEn: 'REAL-TIME RENDERING & RAY-TRACING',
@@ -87,7 +90,8 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/catenda.svg',
-    logo: '/images/wp/banners/4.svg',
+    logo: '/images/wp/hero-logos/catenda.svg',
+    logoClass: 'h-8 sm:h-9 max-w-[180px]',
     badge: 'OpenBIM CDE · ISO 19650',
     titleVi: 'NỀN TẢNG QUẢN LÝ DỮ LIỆU CHUNG CATENDA',
     titleEn: 'CATENDA OPENBIM CDE PLATFORM',
@@ -102,6 +106,7 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/zwcad.svg',
     logo: '/images/wp/prod_zwcad.png',
+    logoClass: 'h-7 sm:h-8 max-w-[165px]',
     badge: 'ZWCAD · 100% DWG',
     titleVi: 'ZWCAD — NHANH & TIẾT KIỆM',
     titleEn: 'ZWCAD — FAST & DWG NATIVE',
@@ -115,7 +120,8 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/greends-main.svg',
-    logo: '/images/wp/prod_bluebeam.jpg',
+    logo: '/images/wp/hero-logos/bluebeam.svg',
+    logoClass: 'h-8 sm:h-9 max-w-[175px]',
     badge: 'Bluebeam Revu · PDF Markup',
     titleVi: 'BLUEBEAM REVU — CỘNG TÁC HỒ SƠ PDF',
     titleEn: 'BLUEBEAM REVU — PDF COLLABORATION',
@@ -129,7 +135,8 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/solibri.png',
-    logo: '/images/wp/banners/9.svg',
+    logo: '/images/wp/hero-logos/solibri.svg',
+    logoClass: 'h-9 sm:h-10 max-w-[180px]',
     badge: 'Solibri Office · BIM QA/QC',
     titleVi: 'KIỂM TRA XUNG ĐỘT & CHẤT LƯỢNG MÔ HÌNH BIM',
     titleEn: 'AUTOMATED BIM QUALITY ASSURANCE',
@@ -143,7 +150,8 @@ const HERO_SLIDES = [
   },
   {
     src: '/images/wp/revslides/geo5.svg',
-    logo: '/images/wp/banners/10.svg',
+    logo: '/images/wp/hero-logos/geo5.svg',
+    logoClass: 'h-8 sm:h-9 max-w-[175px]',
     badge: 'GEO5 · 30+ Modules',
     titleVi: 'ĐỊA KỸ THUẬT & NỀN MÓNG GEO5',
     titleEn: 'GEO5 GEOTECHNICAL SUITE',
@@ -158,6 +166,7 @@ const HERO_SLIDES = [
   {
     src: '/images/wp/revslides/shop-drawing.jpg',
     logo: '/images/wp/greends-logo-main.png',
+    logoClass: 'h-9 sm:h-10 max-w-[175px]',
     badge: 'LOD 200–450 · JP / EU',
     titleVi: 'GIA CÔNG BẢN VẼ CHUẨN NHẬT / ÂU',
     titleEn: 'JAPAN & EU SHOP DRAWING',
@@ -248,13 +257,13 @@ export default function HomePage({ lang }) {
           {/* Left Column: Compact Cool Frosted Content Panel (4 cols) */}
           <div className="lg:col-span-4 bg-gradient-to-br from-[#F8FAF9] via-[#FFFFFF] to-[#EDF5F0]/75 dark:from-[#0E2418] dark:via-[#0B1D13] dark:to-[#112C1D] backdrop-blur-xl p-5 sm:p-6 lg:p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-emerald-500/20">
             <div className="space-y-3">
-              {/* Top Row: Unboxed Product Logo + Feature Badge */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="h-11 sm:h-12 flex items-center">
+              {/* Top Row: Fixed-Height Optically Calibrated Logo Slot + Feature Badge */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="h-11 sm:h-12 flex items-center justify-start min-w-0">
                   <img
                     src={HERO_SLIDES[heroSlide].logo}
                     alt={HERO_SLIDES[heroSlide].titleVi}
-                    className="h-full w-auto max-w-[190px] object-contain object-left"
+                    className={`${HERO_SLIDES[heroSlide].logoClass || 'h-9 sm:h-10 max-w-[175px]'} w-auto object-contain object-left transition-opacity duration-300`}
                   />
                 </div>
                 <span className="px-2.5 py-1 rounded-full bg-[#E8F5EC] dark:bg-emerald-950/80 border border-[#D1E3D8] dark:border-emerald-500/30 text-[10px] font-bold text-[#166534] dark:text-emerald-200 shrink-0">
