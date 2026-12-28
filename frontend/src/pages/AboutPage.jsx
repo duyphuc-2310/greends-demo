@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Compass,
+  Expand,
   GraduationCap,
   Headphones,
   Layers,
@@ -103,9 +105,72 @@ const TEAM_PROFILES = [
   },
 ];
 
+const TEAM_GALLERY = [
+  {
+    src: '/images/team/greends-team-ignite-full.jpg',
+    pos: 'object-[center_58%]',
+    tagVi: 'Sự kiện IGNITE',
+    tagEn: 'IGNITE Event',
+    captionVi: 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam',
+    captionEn: 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam',
+  },
+  {
+    src: '/images/team/greends-team-workshop-2026.jpg',
+    pos: 'object-center',
+    tagVi: 'Workshop 2026',
+    tagEn: 'Workshop 2026',
+    captionVi: 'Workshop Archicad Offline 2026 — Design Intelligence: Kiến tạo tương lai thiết kế',
+    captionEn: 'Archicad Offline Workshop 2026 — Design Intelligence',
+  },
+  {
+    src: '/images/team/greends-team-booth.jpg',
+    pos: 'object-center',
+    tagVi: 'Trải nghiệm BIM',
+    tagEn: 'Live BIM Demo',
+    captionVi: 'Đội ngũ kỹ thuật & tư vấn GreenDS hỗ trợ trải nghiệm giải pháp BIM trực tiếp',
+    captionEn: 'GreenDS specialists hosting live BIM demonstrations for AEC guests',
+  },
+  {
+    src: '/images/wp/services/train-vgu-1.jpg',
+    pos: 'object-center',
+    tagVi: 'Đào tạo Đại học',
+    tagEn: 'University Training',
+    captionVi: 'Chuyên gia GreenDS giảng dạy chương trình Archicad BIM tại Đại học Việt Đức (VGU)',
+    captionEn: 'GreenDS trainers leading Archicad BIM classes at Vietnamese-German University (VGU)',
+  },
+  {
+    src: '/images/wp/news_7639.png',
+    pos: 'object-center',
+    tagVi: 'Hội Kiến trúc sư',
+    tagEn: 'Architects Congress',
+    captionVi: 'GreenDS triển lãm giải pháp công nghệ tại Đại hội Hội Kiến trúc sư TP. Hồ Chí Minh',
+    captionEn: 'GreenDS showcasing BIM solutions at Ho Chi Minh City Architects Association Congress',
+  },
+  {
+    src: '/images/wp/news_7659.jpg',
+    pos: 'object-center',
+    tagVi: 'GEOTEC HANOI',
+    tagEn: 'GEOTEC HANOI',
+    captionVi: 'Đội ngũ GreenDS & giải pháp GEO5 đồng hành tại Hội nghị Quốc tế GEOTEC HANOI',
+    captionEn: 'GreenDS & GEO5 team at GEOTEC HANOI International Conference',
+  },
+];
+
 export default function AboutPage({ lang }) {
   const isVi = lang === 'vi';
-  const [teamModalOpen, setTeamModalOpen] = useState(false);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const [galleryPaused, setGalleryPaused] = useState(false);
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+
+  useEffect(() => {
+    if (galleryPaused || lightboxIdx !== null) return undefined;
+    const timer = setInterval(() => {
+      setActivePhoto((prev) => (prev + 1) % TEAM_GALLERY.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [galleryPaused, lightboxIdx]);
+
+  const currentTeamSlide = TEAM_GALLERY[activePhoto];
 
   const metrics = isVi
     ? [
@@ -623,35 +688,114 @@ export default function AboutPage({ lang }) {
             ))}
           </div>
 
-          {/* Collective Full-Team Photo Highlight (zero member cropping) */}
-          <button
-            type="button"
-            onClick={() => setTeamModalOpen(true)}
-            className="w-full group relative rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm cursor-pointer text-left aspect-[3/2] sm:aspect-[16/9] max-h-[500px] bg-[#0E3B26]"
+          {/* Multi-Photo Interactive Team Gallery Showcase */}
+          <div
+            className="space-y-3.5"
+            onMouseEnter={() => setGalleryPaused(true)}
+            onMouseLeave={() => setGalleryPaused(false)}
           >
-            <img
-              src="/images/team/greends-team-ignite-full.jpg"
-              alt={isVi ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE Graphisoft Vietnam' : 'Full GreenDS team at IGNITE Graphisoft Vietnam'}
-              className="h-full w-full object-cover object-[center_58%] group-hover:scale-[1.02] transition-transform duration-700 ease-out"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-            <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  <Users className="w-3.5 h-3.5" />
-                  <span>Green Dragon Solution</span>
-                </div>
-                <div className="text-sm sm:text-base font-semibold mt-0.5">
-                  {isVi
-                    ? 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam'
-                    : 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam'}
+            {/* Main Stage with Smooth Crossfade & Subtle Zoom */}
+            <div className="relative rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-md aspect-[3/2] sm:aspect-[16/9] max-h-[520px] bg-[#0E3B26]">
+              {TEAM_GALLERY.map((slide, idx) => {
+                const isCurrent = idx === activePhoto;
+                return (
+                  <img
+                    key={slide.src}
+                    src={slide.src}
+                    alt={isVi ? slide.captionVi : slide.captionEn}
+                    onClick={() => setLightboxIdx(idx)}
+                    className={`absolute inset-0 h-full w-full object-cover ${slide.pos} cursor-pointer transition-all duration-700 ease-out ${
+                      isCurrent
+                        ? 'opacity-100 scale-100 z-10'
+                        : 'opacity-0 scale-105 pointer-events-none z-0'
+                    }`}
+                  />
+                );
+              })}
+
+              {/* Gradient Overlay */}
+              <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+
+              {/* Top-Right Counter & Enlarge Button */}
+              <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
+                <span className="font-mono tabular-nums text-xs font-semibold text-white bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-full">
+                  {String(activePhoto + 1).padStart(2, '0')} / {String(TEAM_GALLERY.length).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(activePhoto)}
+                  aria-label={isVi ? 'Phóng to ảnh' : 'Enlarge photo'}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-full transition cursor-pointer"
+                >
+                  <Expand className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{isVi ? 'Phóng to' : 'Enlarge'}</span>
+                </button>
+              </div>
+
+              {/* Prev / Next Navigation Buttons */}
+              <button
+                type="button"
+                onClick={() => setActivePhoto((prev) => (prev - 1 + TEAM_GALLERY.length) % TEAM_GALLERY.length)}
+                aria-label={isVi ? 'Ảnh trước' : 'Previous photo'}
+                className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActivePhoto((prev) => (prev + 1) % TEAM_GALLERY.length)}
+                aria-label={isVi ? 'Ảnh tiếp theo' : 'Next photo'}
+                className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+
+              {/* Bottom Caption */}
+              <div className="absolute bottom-4 left-5 right-5 z-30 flex flex-wrap items-end justify-between gap-3 text-white">
+                <div className="max-w-3xl">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                    <Users className="w-3.5 h-3.5" />
+                    <span>{isVi ? currentTeamSlide.tagVi : currentTeamSlide.tagEn}</span>
+                    <span className="opacity-50">·</span>
+                    <span>Green Dragon Solution</span>
+                  </div>
+                  <div className="text-sm sm:text-base font-semibold mt-0.5 leading-snug drop-shadow-sm">
+                    {isVi ? currentTeamSlide.captionVi : currentTeamSlide.captionEn}
+                  </div>
                 </div>
               </div>
-              <span className="text-xs font-medium bg-white/15 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full">
-                {isVi ? 'Bấm để phóng to' : 'Click to enlarge'}
-              </span>
             </div>
-          </button>
+
+            {/* Interactive Thumbnail Filmstrip (6 Real Team & Activity Photos) */}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
+              {TEAM_GALLERY.map((slide, idx) => {
+                const isSelected = idx === activePhoto;
+                return (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    onClick={() => setActivePhoto(idx)}
+                    className={`group relative aspect-[16/10] rounded-xl overflow-hidden border transition-all duration-300 cursor-pointer ${
+                      isSelected
+                        ? 'border-[#15803D] ring-2 ring-[#15803D] ring-offset-2 opacity-100 shadow-sm'
+                        : 'border-[#E2E8F0] opacity-65 hover:opacity-100 hover:-translate-y-0.5'
+                    }`}
+                  >
+                    <img
+                      src={slide.src}
+                      alt={isVi ? slide.tagVi : slide.tagEn}
+                      className={`h-full w-full object-cover ${slide.pos} group-hover:scale-105 transition-transform duration-500`}
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2 py-1">
+                      <span className="block truncate text-[10px] font-semibold text-white">
+                        {isVi ? slide.tagVi : slide.tagEn}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -746,31 +890,58 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* TEAM PHOTO LIGHTBOX */}
-      {teamModalOpen && (
+      {/* MULTI-PHOTO TEAM LIGHTBOX */}
+      {lightboxIdx !== null && (
         <div
-          onClick={() => setTeamModalOpen(false)}
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          onClick={() => setLightboxIdx(null)}
+          className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4"
         >
           <button
             type="button"
-            onClick={() => setTeamModalOpen(false)}
+            onClick={() => setLightboxIdx(null)}
             aria-label={isVi ? 'Đóng' : 'Close'}
             className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIdx((prev) => (prev - 1 + TEAM_GALLERY.length) % TEAM_GALLERY.length);
+            }}
+            aria-label={isVi ? 'Ảnh trước' : 'Previous photo'}
+            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+
           <img
-            src="/images/team/greends-team-ignite-full.jpg"
-            alt="Đội ngũ GreenDS tại sự kiện IGNITE"
+            src={TEAM_GALLERY[lightboxIdx].src}
+            alt={isVi ? TEAM_GALLERY[lightboxIdx].captionVi : TEAM_GALLERY[lightboxIdx].captionEn}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl max-h-[82vh] w-auto rounded-2xl shadow-2xl object-contain"
+            className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain"
           />
-          <p className="mt-4 text-white text-sm font-medium text-center">
-            {isVi
-              ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam'
-              : 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam'}
+
+          <p className="mt-4 text-white text-sm font-medium text-center max-w-2xl">
+            {isVi ? TEAM_GALLERY[lightboxIdx].captionVi : TEAM_GALLERY[lightboxIdx].captionEn}
+            <span className="ml-2 text-xs font-mono text-emerald-300">
+              ({lightboxIdx + 1}/{TEAM_GALLERY.length})
+            </span>
           </p>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxIdx((prev) => (prev + 1) % TEAM_GALLERY.length);
+            }}
+            aria-label={isVi ? 'Ảnh sau' : 'Next photo'}
+            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       )}
     </div>
