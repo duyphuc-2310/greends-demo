@@ -132,10 +132,16 @@
 html.dark .bg-\[\#FAF9F6\],
 html.dark .bg-\[\#FAF9F6\]\/78,
 html.dark .bg-\[\#F4F7F5\],
-html.dark .bg-\[\#F8FAF9\],
-html.dark .bg-\[\#EDF5F0\],
-html.dark .bg-\[\#F4F9F6\] {
+html.dark .bg-\[\#EDF5F0\] {
   background-color: #0a1710;
+}
+
+html.dark .bg-\[\#F8FAF9\] {
+  background-color: #12261b;
+}
+
+html.dark .bg-\[\#F4F9F6\] {
+  background-color: rgba(16, 185, 129, 0.14);
 }
 
 html.dark .bg-white:not(.logo-surface):not(.surface-card-light) {
@@ -163,7 +169,7 @@ html.dark [class*="from-emerald-50"] {
 }
 
 html.dark .bg-\[\#E8F5EC\] {
-  background-color: rgba(21, 128, 61, 0.22);
+  background-color: rgba(21, 128, 61, 0.24);
 }
 
 html.dark .logo-surface {
@@ -173,7 +179,7 @@ html.dark .logo-surface {
 html.dark .surface-card-light {
   background-color: #0f2117;
   color: #f1f5f9;
-  border-color: rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.22);
 }
 
 html.dark .surface-card-light .card-title {
@@ -205,20 +211,29 @@ html.dark .bg-emerald-100 {
 }
 
 html.dark .text-slate-900,
-html.dark .text-slate-800 {
-  color: #f1f5f9;
+html.dark .text-slate-800,
+html.dark .text-\[\#0F172A\]:not(.logo-text-dark) {
+  color: #f8fafc;
 }
 
 html.dark .text-slate-700,
-html.dark .text-slate-600 {
+html.dark .text-slate-600,
+html.dark .text-\[\#475569\]:not(.logo-text-dark) {
   color: #cbd5e1;
 }
 
-html.dark .text-slate-500 {
+html.dark .text-slate-500,
+html.dark .text-\[\#64748B\]:not(.logo-text-dark) {
   color: #94a3b8;
 }
 
-html.dark .text-\[\#14532D\]:not(.bg-\[\#4ADE80\]):not(.logo-text-dark) {
+html.dark .text-\[\#CBD5E1\] {
+  color: #475569;
+}
+
+html.dark .text-\[\#14532D\]:not(.bg-\[\#4ADE80\]):not(.logo-text-dark),
+html.dark .text-\[\#15803D\]:not(.logo-text-dark),
+html.dark .text-\[\#166534\]:not(.logo-text-dark) {
   color: #6ee7b7;
 }
 
@@ -231,8 +246,11 @@ html.dark .border-slate-300\/80,
 html.dark .border-slate-100,
 html.dark .border-green-100,
 html.dark .border-green-200,
-html.dark .border-emerald-200 {
-  border-color: rgba(52, 211, 153, 0.2);
+html.dark .border-emerald-200,
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#CBD5E1\],
+html.dark .border-\[\#D1E3D8\] {
+  border-color: rgba(52, 211, 153, 0.22);
 }
 
 html.dark input:not([type="checkbox"]):not([type="radio"]),
