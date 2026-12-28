@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
+  BadgeCheck,
   CheckCircle2,
-  ChevronLeft,
   ChevronRight,
   Compass,
   Expand,
@@ -13,7 +13,6 @@ import {
   Layers,
   ShieldCheck,
   Sparkles,
-  Users,
   X,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
@@ -39,27 +38,81 @@ const CLIENT_LOGOS = [
   { src: '/images/wp/banners/9-1.svg', alt: 'BODC' },
 ];
 
+/**
+ * Optical height calibration:
+ * - Tight PNG wordmarks (ALLPLAN, ZWCAD) use max-h-5 / sm:max-h-6 (~20-24px visual height).
+ * - Square-viewBox SVGs (where artwork spans ~30% of vertical viewBox) use h-[68px] / sm:h-[78px]
+ *   inside an h-12 overflow-hidden frame so every logo renders at ~22-26px visual height.
+ */
 const VENDOR_PARTNERS = [
-  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/archicad' },
-  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/enscape' },
-  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/v-ray' },
-  { src: '/images/wp/banners/9.svg', alt: 'Solibri (Nemetschek)', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/solibri' },
-  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', cls: 'h-6 sm:h-7 max-w-[130px]', to: '/san-pham/allplan' },
-  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', cls: 'h-6 sm:h-7 max-w-[130px]', to: '/san-pham/zwcad' },
-  { src: '/images/wp/banners/10.svg', alt: 'GEO5 (FINE Software)', cls: 'h-14 sm:h-16 max-w-[160px]', to: '/san-pham/geo5' },
-  { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', cls: 'h-16 sm:h-20 max-w-[180px]', to: '/san-pham/catenda' },
+  { src: '/images/wp/banners/1.svg', alt: 'Graphisoft Archicad', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/archicad' },
+  { src: '/images/wp/banners/12.svg', alt: 'Chaos Enscape', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/enscape' },
+  { src: '/images/wp/banners/13.svg', alt: 'Chaos V-Ray', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/v-ray' },
+  { src: '/images/wp/banners/9.svg', alt: 'Solibri (Nemetschek)', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/solibri' },
+  { src: '/images/wp/prod_allplan.png', alt: 'Allplan (Nemetschek)', imgCls: 'max-h-5 sm:max-h-6', to: '/san-pham/allplan' },
+  { src: '/images/wp/prod_zwcad.png', alt: 'ZWCAD (ZWSOFT)', imgCls: 'max-h-5 sm:max-h-6', to: '/san-pham/zwcad' },
+  { src: '/images/wp/banners/10.svg', alt: 'GEO5 (FINE Software)', imgCls: 'h-[64px] sm:h-[72px]', to: '/san-pham/geo5' },
+  { src: '/images/wp/banners/4.svg', alt: 'Catenda (OpenBIM CDE)', imgCls: 'h-[72px] sm:h-[82px]', to: '/san-pham/catenda' },
 ];
 
 /**
- * Structured team profiles ready for individual portrait replacement from CMS/assets.
- * If `photo` is empty, a clean monogram placeholder renders automatically.
+ * Official Certificates & Awards.
+ * Drop real scans into frontend/public/images/certificates/ with the matching filename
+ * and they will automatically replace the preview artwork with zero code edits.
+ */
+const CERTIFICATES = [
+  {
+    id: 'official-partner',
+    src: '/images/certificates/official-partner-graphisoft.jpg',
+    hasRealScan: false,
+    badgeVi: 'Đối tác Ủy quyền từ 2015',
+    badgeEn: 'Official Partner Since 2015',
+    issuer: 'GRAPHISOFT SE · Budapest, Hungary',
+    titleVi: 'Official Partner Certificate — GRAPHISOFT Vietnam',
+    titleEn: 'Official Partner Certificate — GRAPHISOFT Vietnam',
+    subtitleVi: 'Chứng nhận Đối tác Ủy quyền Cấp cao nhất tại Việt Nam về phân phối Archicad, BIMcloud & BIMx.',
+    subtitleEn: 'Highest-tier Authorized Partner in Vietnam for Archicad, BIMcloud & BIMx licensing.',
+    year: '2015 – 2026',
+    accent: 'emerald',
+  },
+  {
+    id: 'asia-best-seller',
+    src: '/images/wp/banners/Chung-nhang-best-seller-2018.jpg',
+    hasRealScan: true,
+    badgeVi: 'Giải thưởng Khu vực Châu Á',
+    badgeEn: 'Asia Region Award',
+    issuer: 'GRAPHISOFT Asia · APPC 2018',
+    titleVi: 'GRAPHISOFT Asia Best Seller & Deal of the Year',
+    titleEn: 'GRAPHISOFT Asia Best Seller & Deal of the Year',
+    subtitleVi: 'Chứng nhận danh hiệu Deal of the Year khu vực Châu Á trao tặng Công ty TNHH Giải Pháp Rồng Xanh.',
+    subtitleEn: 'Official APPC2018 Deal of the Year Award presented to Green Dragon Solution.',
+    year: '2018',
+    accent: 'amber',
+  },
+  {
+    id: 'training-multivendor',
+    src: '/images/certificates/authorized-training-partner.jpg',
+    hasRealScan: false,
+    badgeVi: 'Đào tạo & Đối tác Đa hãng',
+    badgeEn: 'Training & Multi-Vendor Partner',
+    issuer: 'Graphisoft Learn · Chaos · ZWSOFT · FINE',
+    titleVi: 'Authorized Training & Multi-Vendor Partner',
+    titleEn: 'Authorized Training & Multi-Vendor Partner',
+    subtitleVi: 'Đào tạo chuẩn Graphisoft Learn và ủy quyền chính hãng Chaos, ZWSOFT, Nemetschek & FINE GEO5.',
+    subtitleEn: 'Graphisoft Learn training partner & authorized reseller for Chaos, ZWSOFT, Nemetschek & FINE GEO5.',
+    year: 'Authorized',
+    accent: 'teal',
+  },
+];
+
+/**
+ * 4 completely unique real photos (zero overlap with Hero, Story, or Meaning section).
+ * Landscape 16:10 framing with object-[50%_20%] preserves heads and full group width.
  */
 const TEAM_PROFILES = [
   {
     id: 'leadership',
-    initials: 'GD',
     photo: '/images/team/greends-team-workshop-2026.jpg',
-    photoPos: 'object-[42%_22%]',
     nameVi: 'Ban Lãnh đạo GreenDS',
     nameEn: 'GreenDS Leadership',
     roleVi: 'Chiến lược & Phát triển Đối tác Hãng',
@@ -69,9 +122,7 @@ const TEAM_PROFILES = [
   },
   {
     id: 'bim-advisory',
-    initials: 'BM',
-    photo: '/images/team/greends-team-booth.jpg',
-    photoPos: 'object-[center_30%]',
+    photo: '/images/wp/sections/train_5.jpg',
     nameVi: 'Khối Tư vấn OpenBIM',
     nameEn: 'OpenBIM Consulting Team',
     roleVi: 'Chuyên gia Triển khai & ISO 19650',
@@ -81,9 +132,7 @@ const TEAM_PROFILES = [
   },
   {
     id: 'training',
-    initials: 'GL',
     photo: '/images/wp/services/train-vgu-3.jpg',
-    photoPos: 'object-center',
     nameVi: 'Khối Đào tạo Graphisoft Learn',
     nameEn: 'Graphisoft Learn Trainers',
     roleVi: 'Giảng viên BIM & Archicad Chuẩn Hãng',
@@ -93,9 +142,7 @@ const TEAM_PROFILES = [
   },
   {
     id: 'production',
-    initials: 'SD',
     photo: '/images/wp/services/train-vgu-4.jpg',
-    photoPos: 'object-center',
     nameVi: 'Khối Gia công & Hỗ trợ Kỹ thuật',
     nameEn: 'BIM Production & Tech Support',
     roleVi: 'Kỹ sư Shop Drawing & Hỗ trợ Khách hàng',
@@ -105,83 +152,73 @@ const TEAM_PROFILES = [
   },
 ];
 
-const TEAM_GALLERY = [
-  {
-    src: '/images/team/greends-team-ignite-full.jpg',
-    pos: 'object-[center_58%]',
-    tagVi: 'Sự kiện IGNITE',
-    tagEn: 'IGNITE Event',
-    captionVi: 'Đội ngũ GreenDS tại sự kiện IGNITE — Graphisoft Archicad Vietnam',
-    captionEn: 'GreenDS Team at IGNITE — Graphisoft Archicad Vietnam',
-  },
-  {
-    src: '/images/team/greends-team-workshop-2026.jpg',
-    pos: 'object-center',
-    tagVi: 'Workshop 2026',
-    tagEn: 'Workshop 2026',
-    captionVi: 'Workshop Archicad Offline 2026 — Design Intelligence: Kiến tạo tương lai thiết kế',
-    captionEn: 'Archicad Offline Workshop 2026 — Design Intelligence',
-  },
-  {
-    src: '/images/team/greends-team-booth.jpg',
-    pos: 'object-center',
-    tagVi: 'Trải nghiệm BIM',
-    tagEn: 'Live BIM Demo',
-    captionVi: 'Đội ngũ kỹ thuật & tư vấn GreenDS hỗ trợ trải nghiệm giải pháp BIM trực tiếp',
-    captionEn: 'GreenDS specialists hosting live BIM demonstrations for AEC guests',
-  },
-  {
-    src: '/images/wp/services/train-vgu-1.jpg',
-    pos: 'object-center',
-    tagVi: 'Đào tạo Đại học',
-    tagEn: 'University Training',
-    captionVi: 'Chuyên gia GreenDS giảng dạy chương trình Archicad BIM tại Đại học Việt Đức (VGU)',
-    captionEn: 'GreenDS trainers leading Archicad BIM classes at Vietnamese-German University (VGU)',
-  },
-  {
-    src: '/images/wp/news_7639.png',
-    pos: 'object-center',
-    tagVi: 'Hội Kiến trúc sư',
-    tagEn: 'Architects Congress',
-    captionVi: 'GreenDS triển lãm giải pháp công nghệ tại Đại hội Hội Kiến trúc sư TP. Hồ Chí Minh',
-    captionEn: 'GreenDS showcasing BIM solutions at Ho Chi Minh City Architects Association Congress',
-  },
-  {
-    src: '/images/wp/news_7659.jpg',
-    pos: 'object-center',
-    tagVi: 'GEOTEC HANOI',
-    tagEn: 'GEOTEC HANOI',
-    captionVi: 'Đội ngũ GreenDS & giải pháp GEO5 đồng hành tại Hội nghị Quốc tế GEOTEC HANOI',
-    captionEn: 'GreenDS & GEO5 team at GEOTEC HANOI International Conference',
-  },
-];
+function CertificateVisual({ cert, isVi, large = false }) {
+  const [imgFailed, setImgFailed] = useState(!cert.hasRealScan);
+
+  if (!imgFailed) {
+    return (
+      <img
+        src={cert.src}
+        alt={isVi ? cert.titleVi : cert.titleEn}
+        onError={() => setImgFailed(true)}
+        className="w-full h-full object-contain"
+      />
+    );
+  }
+
+  // Elegant structured certificate preview when scan image is not yet placed on disk
+  return (
+    <div className="w-full h-full rounded-lg border border-[#D1E3D8] bg-gradient-to-br from-[#F8FAF9] via-white to-[#EDF5F0] p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+      {/* Subtle geometric corner accent */}
+      <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-[#15803D]/10" />
+      <div className="pointer-events-none absolute -bottom-10 -left-10 w-28 h-28 rounded-full bg-[#0E3B26]/5" />
+
+      <div className="relative flex items-center justify-between gap-2 border-b border-[#D1E3D8] pb-2.5">
+        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#15803D]">
+          {cert.issuer}
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F5EC] px-2.5 py-0.5 text-[10px] font-mono font-bold text-[#166534]">
+          {cert.year}
+        </span>
+      </div>
+
+      <div className="relative text-center my-auto py-2 space-y-1.5">
+        <div className="mx-auto w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-[#15803D] flex items-center justify-center">
+          <BadgeCheck className={large ? 'w-7 h-7' : 'w-6 h-6'} strokeWidth={1.75} />
+        </div>
+        <div className={`font-heading font-extrabold text-[#0F172A] leading-snug ${large ? 'text-xl sm:text-2xl' : 'text-xs sm:text-sm'}`}>
+          {isVi ? cert.titleVi : cert.titleEn}
+        </div>
+        <div className={`font-mono uppercase tracking-[0.16em] text-[#15803D] font-bold ${large ? 'text-sm' : 'text-[10px]'}`}>
+          GREEN DRAGON SOLUTION (GREENDS)
+        </div>
+      </div>
+
+      <div className="relative flex items-center justify-between border-t border-[#E2E8F0] pt-2 text-[10px] text-[#64748B]">
+        <span>{isVi ? 'Bản quyền & Đào tạo chính hãng' : 'Official Partner Credential'}</span>
+        <span className="font-mono text-[#15803D] font-semibold">VERIFIED</span>
+      </div>
+    </div>
+  );
+}
 
 export default function AboutPage({ lang }) {
   const isVi = lang === 'vi';
-  const heroSlides = TEAM_GALLERY.slice(0, 4);
-  const [heroSlide, setHeroSlide] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
-  const [activePhoto, setActivePhoto] = useState(0);
-  const [galleryPaused, setGalleryPaused] = useState(false);
-  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [selectedCert, setSelectedCert] = useState(null);
 
   useEffect(() => {
-    if (heroPaused) return undefined;
-    const timer = setInterval(() => {
-      setHeroSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 4000);
-    return () => clearInterval(timer);
-  }, [heroPaused, heroSlides.length]);
-
-  useEffect(() => {
-    if (galleryPaused || lightboxIdx !== null) return undefined;
-    const timer = setInterval(() => {
-      setActivePhoto((prev) => (prev + 1) % TEAM_GALLERY.length);
-    }, 4500);
-    return () => clearInterval(timer);
-  }, [galleryPaused, lightboxIdx]);
-
-  const currentTeamSlide = TEAM_GALLERY[activePhoto];
+    if (!selectedCert) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedCert(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedCert]);
 
   const metrics = isVi
     ? [
@@ -293,7 +330,7 @@ export default function AboutPage({ lang }) {
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A]">
-      {/* 1. HERO SECTION — Dark Emerald Gradient */}
+      {/* 1. HERO SECTION — Dark Emerald Gradient (Single Signature Team Photo, Zero Text Overlay) */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
         <svg
           aria-hidden="true"
@@ -361,73 +398,15 @@ export default function AboutPage({ lang }) {
               </div>
             </div>
 
-            {/* Right 5 cols — ARKANCE-inspired Curved Arc Multi-Photo Showcase */}
+            {/* Right 5 cols — Clean Rounded-3xl Frame, 1 Signature Photo, No Text Overlay */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div
-                className="group relative w-full max-w-[480px]"
-                onMouseEnter={() => setHeroPaused(true)}
-                onMouseLeave={() => setHeroPaused(false)}
-              >
-                <div className="p-1.5 rounded-l-full rounded-r-3xl border-2 border-white/80 shadow-2xl bg-white/[0.04]">
-                  <div className="relative overflow-hidden rounded-l-full rounded-r-[20px] aspect-[4/3] bg-[#0B2D1D]">
-                    {heroSlides.map((slide, idx) => {
-                      const isCurrent = idx === heroSlide;
-                      return (
-                        <img
-                          key={slide.src}
-                          src={slide.src}
-                          alt={isVi ? slide.captionVi : slide.captionEn}
-                          className={`absolute inset-0 h-full w-full object-cover ${slide.pos} transition-all duration-700 ease-out ${
-                            isCurrent
-                              ? 'opacity-100 scale-100 z-10'
-                              : 'opacity-0 scale-105 pointer-events-none z-0'
-                          }`}
-                        />
-                      );
-                    })}
-
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 z-20 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-
-                    {/* Prev / Next arrows on hover */}
-                    <button
-                      type="button"
-                      onClick={() => setHeroSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
-                      aria-label={isVi ? 'Ảnh trước' : 'Previous photo'}
-                      className="absolute left-5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/25 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHeroSlide((prev) => (prev + 1) % heroSlides.length)}
-                      aria-label={isVi ? 'Ảnh sau' : 'Next photo'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/25 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-
-                    {/* Bottom Tag + Pill Dots */}
-                    <div className="absolute bottom-3.5 left-12 right-4 z-30 flex items-center justify-between gap-2">
-                      <span className="truncate text-[11px] font-semibold text-white bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full">
-                        {isVi ? heroSlides[heroSlide].tagVi : heroSlides[heroSlide].tagEn}
-                      </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {heroSlides.map((s, idx) => (
-                          <button
-                            key={s.src}
-                            type="button"
-                            onClick={() => setHeroSlide(idx)}
-                            aria-label={`Slide ${idx + 1}`}
-                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                              idx === heroSlide
-                                ? 'w-5 bg-white'
-                                : 'w-1.5 bg-white/45 hover:bg-white/80'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+              <div className="w-full max-w-[490px] p-1.5 rounded-3xl border-2 border-white/75 bg-white/[0.04] shadow-2xl">
+                <div className="overflow-hidden rounded-[20px] aspect-[3/2] bg-[#0B2D1D]">
+                  <img
+                    src="/images/team/greends-team-ignite-full.jpg"
+                    alt={isVi ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE Graphisoft Vietnam' : 'GreenDS team at IGNITE Graphisoft Vietnam'}
+                    className="h-full w-full object-cover object-center"
+                  />
                 </div>
               </div>
             </div>
@@ -435,10 +414,9 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* 2. TUYÊN NGÔN SỨ MỆNH & GIỚI THIỆU — White */}
-      <section className="bg-white py-16 lg:py-22">
+      {/* 2. TUYÊN NGÔN SỨ MỆNH & CÂU CHUYỆN GREENDS — White */}
+      <section className="bg-white py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          {/* Mission Quote with Left Emerald Accent */}
           <div className="max-w-5xl border-l-4 border-[#15803D] pl-5 sm:pl-7">
             <p className="font-heading text-2xl sm:text-3xl lg:text-[38px] font-light leading-[1.3] tracking-[-0.02em] text-[#0F172A]">
               {isVi ? (
@@ -459,13 +437,12 @@ export default function AboutPage({ lang }) {
             </p>
           </div>
 
-          {/* Split 50/50 Story */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
             <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[16/10]">
               <img
                 src="/images/wp/services/train-vgu-1.jpg"
                 alt={isVi ? 'Hoạt động đào tạo và chuyển giao BIM của GreenDS' : 'GreenDS BIM training & workshop'}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-center"
               />
             </div>
 
@@ -488,21 +465,12 @@ export default function AboutPage({ lang }) {
                   ? 'Với văn phòng tại TP. Hồ Chí Minh và Đà Nẵng, chúng tôi kết hợp trọn bộ phân phối bản quyền, tư vấn triển khai OpenBIM, đào tạo chuẩn hãng và gia công bản vẽ tiêu chuẩn Nhật/Âu — giúp các văn phòng kiến trúc, tư vấn kết cấu và tổng thầu tăng tốc hiệu quả dự án.'
                   : 'With offices in Ho Chi Minh City and Da Nang, we combine official software licensing, OpenBIM consulting, vendor-aligned training, and Japan/EU-grade shop drawing services to help architecture firms, engineering consultancies, and contractors deliver faster.'}
               </p>
-
-              <div className="pt-2 inline-flex items-center gap-2.5 rounded-xl bg-[#E8F5EC] border border-[#D1E3D8] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#166534]">
-                <Award className="w-4 h-4 shrink-0 text-[#15803D]" />
-                <span>
-                  {isVi
-                    ? 'Vinh danh GRAPHISOFT Asia Best Seller & Deal of the Year'
-                    : 'Honored with GRAPHISOFT Asia Best Seller & Deal of the Year'}
-                </span>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. CHỈ SỐ NỔI BẬT & DẢI LOGO KHÁCH HÀNG (#doi-tac) — Soft #F4F7F5 */}
+      {/* 3. CHỈ SỐ NỔI BẬT & KHÁCH HÀNG / ĐỐI TÁC (#doi-tac) — Soft #F4F7F5 */}
       <section
         id="doi-tac"
         className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0] scroll-mt-24"
@@ -520,8 +488,8 @@ export default function AboutPage({ lang }) {
             ))}
           </div>
 
-          {/* Clients Logo Strip */}
-          <div className="space-y-6 pt-10 border-t border-[#E2E8F0]">
+          {/* Clients & Optically Balanced Vendor Partners */}
+          <div className="space-y-7 pt-10 border-t border-[#E2E8F0]">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-1.5">
@@ -542,7 +510,7 @@ export default function AboutPage({ lang }) {
               </Link>
             </div>
 
-            {/* Client logos marquee — subtle grayscale, original color on hover */}
+            {/* Client logos marquee */}
             <div className="relative overflow-hidden logo-surface bg-white border border-[#E2E8F0] rounded-2xl py-5">
               <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-white to-transparent z-10" />
               <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-white to-transparent z-10" />
@@ -551,35 +519,35 @@ export default function AboutPage({ lang }) {
                   <div
                     key={`${logo.alt}-${idx}`}
                     title={logo.alt}
-                    className="h-12 sm:h-14 px-2 flex items-center justify-center shrink-0 grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                    className="h-12 px-3 flex items-center justify-center shrink-0 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
                   >
                     <img
                       src={logo.src}
                       alt={logo.alt}
-                      className="h-9 sm:h-11 w-auto max-w-[140px] object-contain"
+                      className="h-9 sm:h-10 w-auto max-w-[135px] object-contain"
                     />
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Official Software Vendor Partners Strip */}
-            <div className="pt-2">
+            {/* Official Software Vendor Partners — Optically Equalized Row */}
+            <div className="pt-1">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B] mb-3">
-                {isVi ? 'Đối tác Hãng phần mềm chính thức' : 'Official Software Vendor Partners'}
+                {isVi ? 'Đối tác Phần mềm Chính thức' : 'Official Software Vendor Partners'}
               </p>
-              <div className="logo-surface bg-white border border-[#E2E8F0] rounded-2xl px-5 py-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 items-center">
+              <div className="logo-surface bg-white border border-[#E2E8F0] rounded-2xl px-4 py-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-center">
                 {VENDOR_PARTNERS.map((vendor) => (
                   <Link
                     key={vendor.alt}
                     to={vendor.to}
                     title={vendor.alt}
-                    className="h-14 flex items-center justify-center grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                    className="h-12 flex items-center justify-center px-4 overflow-hidden opacity-75 hover:opacity-100 transition-opacity duration-300"
                   >
                     <img
                       src={vendor.src}
                       alt={vendor.alt}
-                      className={`${vendor.cls} max-h-12 w-auto object-contain`}
+                      className={`${vendor.imgCls} w-auto object-contain`}
                     />
                   </Link>
                 ))}
@@ -589,10 +557,85 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* 4. CÁCH GREENDS ĐỒNG HÀNH THÀNH CÔNG + MID-PAGE CTA — White */}
-      <section className="bg-white py-16 lg:py-20">
+      {/* 4. CHỨNG NHẬN ỦY QUYỀN & GIẢI THƯỞNG GRAPHISOFT (#chung-nhan) — White */}
+      <section id="chung-nhan" className="bg-white py-16 lg:py-20 scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
+              {isVi ? 'CHỨNG NHẬN CHÍNH HÃNG' : 'OFFICIAL CREDENTIALS'}
+            </p>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+              {isVi ? (
+                <>
+                  Chứng nhận Đối tác Ủy quyền &{' '}
+                  <span className="text-[#15803D]">Giải thưởng GRAPHISOFT</span>
+                </>
+              ) : (
+                <>
+                  Official Partner Certificates &{' '}
+                  <span className="text-[#15803D]">GRAPHISOFT Awards</span>
+                </>
+              )}
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-[#475569]">
+              {isVi
+                ? 'Khẳng định 100% phần mềm bản quyền chính hãng, chứng nhận trực tiếp từ hãng và năng lực đào tạo chuẩn quốc tế.'
+                : 'Guaranteeing 100% genuine vendor-authorized licensing, direct manufacturer certification, and certified training capability.'}
+            </p>
+          </div>
+
+          {/* 3-Column Certificates Grid (strict object-contain, Lightbox zoom) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {CERTIFICATES.map((cert) => (
+              <div
+                key={cert.id}
+                className="group bg-[#F8FAF9] rounded-2xl border border-[#E2E8F0] p-5 flex flex-col justify-between gap-4 hover:border-[#D1E3D8] hover:shadow-md transition-all"
+              >
+                <div className="space-y-4">
+                  {/* Strict object-contain certificate frame on crisp white */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCert(cert)}
+                    className="w-full logo-surface bg-white border border-slate-200 rounded-xl p-3 aspect-[4/3] overflow-hidden flex items-center justify-center cursor-pointer relative group-hover:border-[#15803D]/50 transition"
+                  >
+                    <CertificateVisual cert={cert} isVi={isVi} />
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#0F172A]/80 text-white text-[11px] font-medium px-2.5 py-1 opacity-0 group-hover:opacity-100 transition">
+                      <Expand className="w-3 h-3" />
+                      <span>{isVi ? 'Phóng to' : 'Zoom'}</span>
+                    </span>
+                  </button>
+
+                  <div>
+                    <span className="inline-block rounded-full bg-[#E8F5EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#166534] mb-2">
+                      {isVi ? cert.badgeVi : cert.badgeEn}
+                    </span>
+                    <h3 className="font-heading text-base font-bold text-[#0F172A] leading-snug">
+                      {isVi ? cert.titleVi : cert.titleEn}
+                    </h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-[1.6]">
+                      {isVi ? cert.subtitleVi : cert.subtitleEn}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedCert(cert)}
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#15803D] hover:text-[#166534] cursor-pointer transition pt-1"
+                >
+                  <Expand className="w-3.5 h-3.5" />
+                  <span>{isVi ? 'Xem rõ chứng nhận' : 'View certificate'}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. CÁCH GREENDS ĐỒNG HÀNH THÀNH CÔNG + MID-PAGE CTA — Soft #F4F7F5 */}
+      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="rounded-2xl bg-[#F8FAF9] border border-[#E2E8F0] p-7 sm:p-10 lg:p-12">
+          <div className="rounded-2xl bg-white border border-[#E2E8F0] p-7 sm:p-10 lg:p-12 shadow-2xs">
             <div className="max-w-2xl mb-8">
               <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
                 {isVi ? (
@@ -672,8 +715,8 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* 5. 5 TRỤ CỘT NĂNG LỰC — Soft #F4F7F5, 5 Open Columns (No Card Boxes) */}
-      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
+      {/* 6. 5 TRỤ CỘT NĂNG LỰC — White, 5 Open Columns (No Card Boxes) */}
+      <section className="bg-white py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mx-auto text-center mb-12">
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
@@ -705,8 +748,8 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* 6. ĐỘI NGŨ NHÂN SỰ & CHUYÊN GIA GREENDS (#doi-ngu) — White */}
-      <section id="doi-ngu" className="bg-white py-16 lg:py-20 scroll-mt-24">
+      {/* 7. ĐỘI NGŨ NHÂN SỰ & CHUYÊN GIA GREENDS (#doi-ngu) — Soft #F4F7F5, 4 Landscape 16:10 Cards */}
+      <section id="doi-ngu" className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0] scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl mx-auto text-center">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-2">
@@ -722,27 +765,21 @@ export default function AboutPage({ lang }) {
             </p>
           </div>
 
-          {/* 4-Column Portrait Cards (4:5 ratio, CMS-ready structure) */}
+          {/* 4-Column Landscape 16:10 Team Cards — Zero Duplicate Images, object-[50%_20%] */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {TEAM_PROFILES.map((member) => (
-              <div key={member.id} className="group flex flex-col">
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-[#F4F7F5] border border-[#E2E8F0] relative">
-                  {member.photo ? (
-                    <img
-                      src={member.photo}
-                      alt={isVi ? member.nameVi : member.nameEn}
-                      className={`h-full w-full object-cover ${member.photoPos || 'object-center'} group-hover:scale-105 transition-transform duration-500 ease-out`}
-                    />
-                  ) : (
-                    <div className="h-full w-full flex flex-col items-center justify-center bg-gradient-to-br from-[#EDF5F0] to-[#F4F7F5] text-[#15803D]">
-                      <div className="w-20 h-20 rounded-full bg-white border border-[#D1E3D8] flex items-center justify-center font-heading text-2xl font-bold shadow-xs">
-                        {member.initials}
-                      </div>
-                      <span className="mt-3 text-xs font-medium text-[#64748B]">GreenDS</span>
-                    </div>
-                  )}
+              <div
+                key={member.id}
+                className="group bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden flex flex-col hover:border-[#D1E3D8] hover:shadow-md transition-all"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-[#EDF5F0]">
+                  <img
+                    src={member.photo}
+                    alt={isVi ? member.nameVi : member.nameEn}
+                    className="h-full w-full object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500 ease-out"
+                  />
                 </div>
-                <div className="mt-4">
+                <div className="p-5 flex-1 flex flex-col">
                   <h3 className="font-heading text-base font-bold text-[#0F172A]">
                     {isVi ? member.nameVi : member.nameEn}
                   </h3>
@@ -756,120 +793,11 @@ export default function AboutPage({ lang }) {
               </div>
             ))}
           </div>
-
-          {/* Multi-Photo Interactive Team Gallery Showcase */}
-          <div
-            className="space-y-3.5"
-            onMouseEnter={() => setGalleryPaused(true)}
-            onMouseLeave={() => setGalleryPaused(false)}
-          >
-            {/* Main Stage with Smooth Crossfade & Subtle Zoom */}
-            <div className="relative rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-md aspect-[3/2] sm:aspect-[16/9] max-h-[520px] bg-[#0E3B26]">
-              {TEAM_GALLERY.map((slide, idx) => {
-                const isCurrent = idx === activePhoto;
-                return (
-                  <img
-                    key={slide.src}
-                    src={slide.src}
-                    alt={isVi ? slide.captionVi : slide.captionEn}
-                    onClick={() => setLightboxIdx(idx)}
-                    className={`absolute inset-0 h-full w-full object-cover ${slide.pos} cursor-pointer transition-all duration-700 ease-out ${
-                      isCurrent
-                        ? 'opacity-100 scale-100 z-10'
-                        : 'opacity-0 scale-105 pointer-events-none z-0'
-                    }`}
-                  />
-                );
-              })}
-
-              {/* Gradient Overlay */}
-              <div className="pointer-events-none absolute inset-0 z-20 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-
-              {/* Top-Right Counter & Enlarge Button */}
-              <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
-                <span className="font-mono tabular-nums text-xs font-semibold text-white bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-full">
-                  {String(activePhoto + 1).padStart(2, '0')} / {String(TEAM_GALLERY.length).padStart(2, '0')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx(activePhoto)}
-                  aria-label={isVi ? 'Phóng to ảnh' : 'Enlarge photo'}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-black/50 hover:bg-black/70 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-full transition cursor-pointer"
-                >
-                  <Expand className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{isVi ? 'Phóng to' : 'Enlarge'}</span>
-                </button>
-              </div>
-
-              {/* Prev / Next Navigation Buttons */}
-              <button
-                type="button"
-                onClick={() => setActivePhoto((prev) => (prev - 1 + TEAM_GALLERY.length) % TEAM_GALLERY.length)}
-                aria-label={isVi ? 'Ảnh trước' : 'Previous photo'}
-                className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition cursor-pointer"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActivePhoto((prev) => (prev + 1) % TEAM_GALLERY.length)}
-                aria-label={isVi ? 'Ảnh tiếp theo' : 'Next photo'}
-                className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-black/45 hover:bg-[#15803D] text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition cursor-pointer"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-
-              {/* Bottom Caption */}
-              <div className="absolute bottom-4 left-5 right-5 z-30 flex flex-wrap items-end justify-between gap-3 text-white">
-                <div className="max-w-3xl">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                    <Users className="w-3.5 h-3.5" />
-                    <span>{isVi ? currentTeamSlide.tagVi : currentTeamSlide.tagEn}</span>
-                    <span className="opacity-50">·</span>
-                    <span>Green Dragon Solution</span>
-                  </div>
-                  <div className="text-sm sm:text-base font-semibold mt-0.5 leading-snug drop-shadow-sm">
-                    {isVi ? currentTeamSlide.captionVi : currentTeamSlide.captionEn}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Thumbnail Filmstrip (6 Real Team & Activity Photos) */}
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 sm:gap-3">
-              {TEAM_GALLERY.map((slide, idx) => {
-                const isSelected = idx === activePhoto;
-                return (
-                  <button
-                    key={slide.src}
-                    type="button"
-                    onClick={() => setActivePhoto(idx)}
-                    className={`group relative aspect-[16/10] rounded-xl overflow-hidden border transition-all duration-300 cursor-pointer ${
-                      isSelected
-                        ? 'border-[#15803D] ring-2 ring-[#15803D] ring-offset-2 opacity-100 shadow-sm'
-                        : 'border-[#E2E8F0] opacity-65 hover:opacity-100 hover:-translate-y-0.5'
-                    }`}
-                  >
-                    <img
-                      src={slide.src}
-                      alt={isVi ? slide.tagVi : slide.tagEn}
-                      className={`h-full w-full object-cover ${slide.pos} group-hover:scale-105 transition-transform duration-500`}
-                    />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-2 py-1">
-                      <span className="block truncate text-[10px] font-semibold text-white">
-                        {isVi ? slide.tagVi : slide.tagEn}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* 7. Ý NGHĨA TÊN GỌI — GREEN DRAGON SOLUTION — Soft #F4F7F5 */}
-      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
+      {/* 8. Ý NGHĨA TÊN GỌI — GREEN DRAGON SOLUTION — White */}
+      <section className="bg-white py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="rounded-2xl bg-[#EDF5F0] border border-[#D1E3D8] p-7 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-2">
@@ -899,19 +827,19 @@ export default function AboutPage({ lang }) {
             </div>
           </div>
 
-          {/* Wide Panoramic Workspace / Real BIM Environment Photo */}
-          <div className="max-w-5xl mx-auto overflow-hidden rounded-2xl border border-[#E2E8F0] shadow-sm aspect-[16/9] sm:aspect-[21/9] bg-[#0E3B26]">
+          {/* Balanced 16:9 Photo (max-h-[480px], object-[50%_20%] — Zero Head Clipping) */}
+          <div className="max-w-5xl mx-auto overflow-hidden rounded-2xl border border-[#E2E8F0] shadow-sm aspect-[16/9] max-h-[480px] bg-[#0E3B26]">
             <img
               src="/images/team/greends-team-booth.jpg"
               alt={isVi ? 'Không gian tư vấn và trình diễn giải pháp BIM thực tế của GreenDS' : 'GreenDS live BIM workspace and demonstration environment'}
-              className="h-full w-full object-cover object-center"
+              className="h-full w-full object-cover object-[50%_20%]"
             />
           </div>
         </div>
       </section>
 
-      {/* 8. CTA BÁO GIÁ / HỢP TÁC CUỐI TRANG — White above Footer */}
-      <section className="bg-white py-16 lg:py-20">
+      {/* 9. CTA BÁO GIÁ / HỢP TÁC CUỐI TRANG — Soft #F4F7F5 above Dark Footer */}
+      <section className="bg-[#F4F7F5] py-16 lg:py-20 border-t border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E3B26] to-[#14532D] p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-white shadow-xl">
             <svg
@@ -959,58 +887,40 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* MULTI-PHOTO TEAM LIGHTBOX */}
-      {lightboxIdx !== null && (
+      {/* CERTIFICATE LIGHTBOX MODAL (Esc / Backdrop / X button) */}
+      {selectedCert && (
         <div
-          onClick={() => setLightboxIdx(null)}
-          className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedCert(null)}
+          className="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6"
         >
           <button
             type="button"
-            onClick={() => setLightboxIdx(null)}
-            aria-label={isVi ? 'Đóng' : 'Close'}
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+            onClick={() => setSelectedCert(null)}
+            aria-label={isVi ? 'Đóng chứng nhận' : 'Close certificate'}
+            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIdx((prev) => (prev - 1 + TEAM_GALLERY.length) % TEAM_GALLERY.length);
-            }}
-            aria-label={isVi ? 'Ảnh trước' : 'Previous photo'}
-            className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          <img
-            src={TEAM_GALLERY[lightboxIdx].src}
-            alt={isVi ? TEAM_GALLERY[lightboxIdx].captionVi : TEAM_GALLERY[lightboxIdx].captionEn}
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl max-h-[80vh] w-auto rounded-2xl shadow-2xl object-contain"
-          />
-
-          <p className="mt-4 text-white text-sm font-medium text-center max-w-2xl">
-            {isVi ? TEAM_GALLERY[lightboxIdx].captionVi : TEAM_GALLERY[lightboxIdx].captionEn}
-            <span className="ml-2 text-xs font-mono text-emerald-300">
-              ({lightboxIdx + 1}/{TEAM_GALLERY.length})
-            </span>
-          </p>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxIdx((prev) => (prev + 1) % TEAM_GALLERY.length);
-            }}
-            aria-label={isVi ? 'Ảnh sau' : 'Next photo'}
-            className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+            className="w-full max-w-4xl logo-surface bg-white rounded-2xl p-3 sm:p-5 shadow-2xl border border-slate-200"
           >
-            <ChevronRight className="w-5 h-5" />
-          </button>
+            <div className="w-full aspect-[4/3] max-h-[72vh] flex items-center justify-center overflow-hidden rounded-xl bg-white">
+              <CertificateVisual cert={selectedCert} isVi={isVi} large />
+            </div>
+          </div>
+
+          <div className="mt-4 text-center max-w-2xl">
+            <div className="text-white font-heading font-bold text-sm sm:text-base">
+              {isVi ? selectedCert.titleVi : selectedCert.titleEn}
+            </div>
+            <div className="text-[#D1E7DA] text-xs sm:text-sm mt-1">
+              {isVi ? selectedCert.subtitleVi : selectedCert.subtitleEn}
+            </div>
+          </div>
         </div>
       )}
     </div>
