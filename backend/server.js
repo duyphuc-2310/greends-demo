@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import ExcelJS from 'exceljs';
@@ -47,20 +48,182 @@ const MIME_TYPES = {
   '.pdf': 'application/pdf',
 };
 
-function serveStaticFile(res, filePath, cacheControl = 'public, max-age=3600') {
+const IS_PROD = process.env.NODE_ENV === 'production' || !!process.env.RENDER;
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://greends.com.vn').replace(/\/+$/, '');
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://greends.com.vn',
+  'https://www.greends.com.vn',
+  'https://greends-demo.onrender.com',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4000',
+  'http://127.0.0.1:4000',
+];
+const ALLOWED_ORIGINS = new Set([
+  ...DEFAULT_ALLOWED_ORIGINS,
+  ...String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+]);
+
+const COMPRESSIBLE_EXTS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.txt', '.xml']);
+
+function getSecurityHeaders(isHtml = false) {
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  };
+  if (IS_PROD) {
+    headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+  }
+  if (isHtml) {
+    headers['Content-Security-Policy'] = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+      "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+      "img-src 'self' data: blob: https:",
+      "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://maps.google.com https://www.google.com",
+      "connect-src 'self' https:",
+    ].join('; ');
+  }
+  return headers;
+}
+
+function getCorsHeaders(req) {
+  const origin = String(req?.headers?.origin || '').replace(/\/+$/, '');
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, x-admin-token',
+    Vary: 'Origin, Accept-Encoding',
+  };
+  if (!origin) return headers;
+  if (ALLOWED_ORIGINS.has(origin) || (!IS_PROD && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin))) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+// Memory-safe IP Rate Limiter (sliding window)
+const rateBuckets = new Map();
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket?.remoteAddress || 'unknown';
+}
+function checkRateLimit(bucketKey, limit, windowMs) {
+  const now = Date.now();
+  const entry = rateBuckets.get(bucketKey);
+  if (!entry || now > entry.resetAt) {
+    rateBuckets.set(bucketKey, { count: 1, resetAt: now + windowMs });
+    if (rateBuckets.size > 5000) {
+      for (const [k, v] of rateBuckets) {
+        if (now > v.resetAt) rateBuckets.delete(k);
+      }
+    }
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  if (entry.count >= limit) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+  }
+  entry.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+function sanitizeSvgContent(svgString) {
+  return String(svgString || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/gi, '')
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/\b(?:href|xlink:href)\s*=\s*(["'])\s*javascript:[^"']*\1/gi, '');
+}
+
+function serveStaticFile(req, res, filePath, cacheControl = 'public, max-age=3600') {
   try {
     if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) return false;
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-    res.writeHead(200, {
+    const baseHeaders = {
+      ...getSecurityHeaders(ext === '.html'),
       'Content-Type': contentType,
       'Cache-Control': cacheControl,
-    });
+      Vary: 'Accept-Encoding',
+    };
+    const stat = fs.statSync(filePath);
+    const acceptEnc = String(req?.headers?.['accept-encoding'] || '');
+    if (COMPRESSIBLE_EXTS.has(ext) && stat.size > 1024 && (acceptEnc.includes('br') || acceptEnc.includes('gzip'))) {
+      const raw = fs.readFileSync(filePath);
+      if (acceptEnc.includes('br')) {
+        const compressed = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } });
+        res.writeHead(200, { ...baseHeaders, 'Content-Encoding': 'br', 'Content-Length': compressed.length });
+        res.end(compressed);
+        return true;
+      }
+      const compressed = zlib.gzipSync(raw, { level: 6 });
+      res.writeHead(200, { ...baseHeaders, 'Content-Encoding': 'gzip', 'Content-Length': compressed.length });
+      res.end(compressed);
+      return true;
+    }
+    res.writeHead(200, { ...baseHeaders, 'Content-Length': stat.size });
     fs.createReadStream(filePath).pipe(res);
     return true;
   } catch {
     return false;
   }
+}
+
+function buildDynamicSitemapXml() {
+  const staticPaths = [
+    { path: '/', priority: '1.0' },
+    { path: '/san-pham', priority: '0.9' },
+    { path: '/dich-vu', priority: '0.9' },
+    { path: '/dich-vu/tu-van-trien-khai', priority: '0.8' },
+    { path: '/dich-vu/dao-tao', priority: '0.8' },
+    { path: '/dich-vu/gia-cong-ban-ve', priority: '0.8' },
+    { path: '/tin-tuc', priority: '0.8' },
+    { path: '/cuoc-thi-bim', priority: '0.8' },
+    { path: '/ve-greends', priority: '0.8' },
+    { path: '/lien-he', priority: '0.8' },
+    { path: '/bao-gia', priority: '0.7' },
+    { path: '/dung-thu', priority: '0.7' },
+  ];
+  const productSlugs = [
+    'archicad', 'bimcloud', 'bimx', 'zwcad', 'catenda', 'solibri', 'bluebeam',
+    'allplan', 'enscape', 'v-ray', 'corona', 'veras', 'd5-render', 'geo5', 'eptar',
+  ];
+  const cms = readCms();
+  const customProdSlugs = (cms.customProducts || []).map((p) => p.slug).filter(Boolean);
+  const allProdSlugs = Array.from(new Set([...productSlugs, ...customProdSlugs]));
+
+  const urls = [
+    ...staticPaths.map((u) => `  <url><loc>${SITE_ORIGIN}${u.path}</loc><priority>${u.priority}</priority></url>`),
+    ...allProdSlugs.map((slug) => `  <url><loc>${SITE_ORIGIN}/san-pham/${encodeURIComponent(slug)}</loc><priority>0.8</priority></url>`),
+  ];
+
+  // Published custom CMS posts
+  for (const post of cms.customPosts || []) {
+    if ((post.status || 'published') === 'draft' || !post.slug || post.externalUrl) continue;
+    urls.push(`  <url><loc>${SITE_ORIGIN}/tin-tuc/${encodeURIComponent(post.slug)}</loc><priority>0.7</priority></url>`);
+  }
+
+  // Published WordPress archive index (deduplicated)
+  try {
+    if (fs.existsSync(WP_NEWS_INDEX)) {
+      const idxArr = JSON.parse(fs.readFileSync(WP_NEWS_INDEX, 'utf8'));
+      const seen = new Set();
+      for (const item of idxArr) {
+        if (!item?.slug || seen.has(item.slug)) continue;
+        seen.add(item.slug);
+        urls.push(`  <url><loc>${SITE_ORIGIN}/tin-tuc/${encodeURIComponent(item.slug)}</loc><priority>0.6</priority></url>`);
+      }
+    }
+  } catch {
+    // fallback silently to static + custom URLs
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
 function getWpNewsStats() {
@@ -547,14 +710,34 @@ if (!fs.existsSync(LEADS_CSV)) {
   writeLeads(readLeads());
 }
 
-function sendJson(res, status, payload) {
-  res.writeHead(status, {
+function sendJson(res, status, payload, extraHeaders = {}) {
+  const reqObj = res.__req || null;
+  const normalized =
+    payload && typeof payload === 'object' && payload.ok === false
+      ? { success: false, message: payload.message || payload.error || 'Request failed', ...payload }
+      : payload;
+  const jsonStr = JSON.stringify(normalized);
+  const headers = {
+    ...getSecurityHeaders(false),
+    ...getCorsHeaders(reqObj),
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, x-admin-token',
-  });
-  res.end(JSON.stringify(payload));
+    'Cache-Control': 'no-store',
+    ...extraHeaders,
+  };
+  const acceptEnc = String(reqObj?.headers?.['accept-encoding'] || '');
+  if (status !== 204 && jsonStr.length > 1024 && (acceptEnc.includes('br') || acceptEnc.includes('gzip'))) {
+    const raw = Buffer.from(jsonStr, 'utf8');
+    if (acceptEnc.includes('br')) {
+      const compressed = zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } });
+      res.writeHead(status, { ...headers, 'Content-Encoding': 'br', 'Content-Length': compressed.length });
+      return res.end(compressed);
+    }
+    const compressed = zlib.gzipSync(raw, { level: 6 });
+    res.writeHead(status, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': compressed.length });
+    return res.end(compressed);
+  }
+  res.writeHead(status, headers);
+  res.end(status === 204 ? '' : jsonStr);
 }
 
 function getSession(req, url) {
@@ -643,10 +826,31 @@ function computeDashboardStats(leads, daysParam = 14) {
 }
 
 const server = http.createServer(async (req, res) => {
+  res.__req = req;
+  try {
   const url = new URL(req.url || '/', `http://localhost:${PORT}`);
 
   if (req.method === 'OPTIONS') {
     return sendJson(res, 204, {});
+  }
+
+  // Dynamic XML Sitemap (products + services + published blog posts)
+  if (req.method === 'GET' && url.pathname === '/sitemap.xml') {
+    const xml = buildDynamicSitemapXml();
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    const headers = {
+      ...getSecurityHeaders(false),
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      Vary: 'Accept-Encoding',
+    };
+    if (acceptEnc.includes('gzip')) {
+      const gz = zlib.gzipSync(Buffer.from(xml, 'utf8'));
+      res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': gz.length });
+      return res.end(gz);
+    }
+    res.writeHead(200, headers);
+    return res.end(xml);
   }
 
   // Standalone Internal Admin Portal (available at /admin always, and at / in local backend-only dev mode)
@@ -656,25 +860,19 @@ const server = http.createServer(async (req, res) => {
     url.pathname === '/admin/login' ||
     (!SERVE_FRONTEND && url.pathname === '/');
   if (req.method === 'GET' && isAdminRoute) {
-    if (fs.existsSync(ADMIN_HTML)) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-      return res.end(fs.readFileSync(ADMIN_HTML));
-    }
+    if (serveStaticFile(req, res, ADMIN_HTML, 'no-store')) return;
   }
 
   // Runtime uploaded images (served directly from UPLOADS_DIR so new Admin uploads show immediately)
   if (req.method === 'GET' && url.pathname.startsWith('/images/uploads/')) {
     const safeName = path.basename(decodeURIComponent(url.pathname));
     const uploadPath = path.join(UPLOADS_DIR, safeName);
-    if (serveStaticFile(res, uploadPath, 'public, max-age=86400')) return;
+    if (serveStaticFile(req, res, uploadPath, 'public, max-age=86400')) return;
   }
 
   if (req.method === 'GET' && url.pathname === '/greends-logo.png') {
     const logoFile = path.join(__dirname, '..', 'frontend', 'public', 'images', 'wp', 'greends-logo-main.png');
-    if (fs.existsSync(logoFile)) {
-      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
-      return res.end(fs.readFileSync(logoFile));
-    }
+    if (serveStaticFile(req, res, logoFile, 'public, max-age=86400')) return;
   }
 
   // Public Website (React SPA + static assets + SEO 301 Redirects) when running in single-server production mode
@@ -685,7 +883,7 @@ const server = http.createServer(async (req, res) => {
       (r) => normalizeRedirectPath(r.from) === normPath
     );
     if (redirectRule && redirectRule.to) {
-      res.writeHead(301, { Location: redirectRule.to });
+      res.writeHead(301, { ...getSecurityHeaders(false), Location: redirectRule.to });
       return res.end();
     }
 
@@ -695,26 +893,49 @@ const server = http.createServer(async (req, res) => {
         const candidate = path.resolve(FRONTEND_DIST, reqRel);
         if (candidate.startsWith(path.resolve(FRONTEND_DIST))) {
           const isHashedAsset = reqRel.startsWith('assets/');
-          if (serveStaticFile(res, candidate, isHashedAsset ? 'public, max-age=31536000, immutable' : 'public, max-age=3600')) {
+          if (serveStaticFile(req, res, candidate, isHashedAsset ? 'public, max-age=31536000, immutable' : 'public, max-age=3600')) {
             return;
           }
         }
       }
       const indexHtml = path.join(FRONTEND_DIST, 'index.html');
-      if (serveStaticFile(res, indexHtml, 'no-cache')) return;
+      if (serveStaticFile(req, res, indexHtml, 'no-cache')) return;
     }
   }
 
   if (req.method === 'GET' && url.pathname === '/api/health') {
-    return sendJson(res, 200, { status: 'ok', count: readLeads().length });
+    const leadsCount = readLeads().length;
+    const cmsOk = !!readCms();
+    return sendJson(res, 200, {
+      ok: true,
+      status: 'ok',
+      storage: cmsOk ? 'ready' : 'degraded',
+      count: leadsCount,
+      uptimeSec: Math.round(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
   }
 
   if (req.method === 'GET' && url.pathname === '/api/cms/public') {
-    return sendJson(res, 200, { ok: true, cms: getSafePublicCms() });
+    return sendJson(
+      res,
+      200,
+      { ok: true, cms: getSafePublicCms() },
+      { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' }
+    );
   }
 
-  // Admin Login with Role Support (admin / sale / marketing)
+  // Admin Login with Role Support (admin / sale / marketing) + Brute-force Rate Limit (10 req / 15 min)
   if (req.method === 'POST' && url.pathname === '/api/admin/login') {
+    const rl = checkRateLimit(`login:${getClientIp(req)}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return sendJson(
+        res,
+        429,
+        { ok: false, error: 'Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau ít phút.' },
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
     try {
       const body = await parseBody(req);
       const pwd = String(body.password || '');
@@ -765,8 +986,17 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // Public Lead Submission
+  // Public Lead Submission (Rate Limited: 10 req / hour / IP + Honeypot)
   if (req.method === 'POST' && url.pathname === '/api/leads') {
+    const rl = checkRateLimit(`lead:${getClientIp(req)}`, 10, 60 * 60 * 1000);
+    if (!rl.allowed) {
+      return sendJson(
+        res,
+        429,
+        { ok: false, error: 'Bạn đã gửi quá nhiều yêu cầu trong giờ qua. Vui lòng thử lại sau hoặc gọi Hotline 0903 877 966.' },
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
     try {
       const body = await parseBody(req);
       const fullName = String(body.fullName || '').trim();
@@ -1288,9 +1518,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && url.pathname === '/api/cms/upload') {
     let body;
     try {
-      body = await parseBody(req, 25_000_000);
+      body = await parseBody(req, 7_500_000);
     } catch (err) {
-      return sendJson(res, 413, { ok: false, error: 'Ảnh quá dung lượng cho phép (tối đa ~18MB).' });
+      return sendJson(res, 413, { ok: false, error: 'Ảnh vượt quá dung lượng cho phép (tối đa 5MB/ảnh).' });
     }
     const dataUrl = String(body.dataUrl || '');
     const m = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);base64,(.+)$/i);
@@ -1298,9 +1528,17 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 400, { ok: false, error: 'Chỉ hỗ trợ ảnh PNG, JPG, WEBP, GIF, AVIF hoặc SVG.' });
     }
     const ext = m[1].toLowerCase().replace('svg+xml', 'svg').replace('jpeg', 'jpg');
+    let fileBuf = Buffer.from(m[2], 'base64');
+    if (fileBuf.length > 5 * 1024 * 1024) {
+      return sendJson(res, 413, { ok: false, error: 'Ảnh vượt quá 5MB sau khi giải mã. Vui lòng nén ảnh trước khi tải lên.' });
+    }
+    if (ext === 'svg') {
+      const cleanedSvg = sanitizeSvgContent(fileBuf.toString('utf8'));
+      fileBuf = Buffer.from(cleanedSvg, 'utf8');
+    }
     const safeName = `${slugify(body.name || 'img') || 'img'}-${Date.now()}.${ext}`;
     fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    fs.writeFileSync(path.join(UPLOADS_DIR, safeName), Buffer.from(m[2], 'base64'));
+    fs.writeFileSync(path.join(UPLOADS_DIR, safeName), fileBuf);
     return sendJson(res, 201, { ok: true, url: `/images/uploads/${safeName}` });
   }
 
@@ -1792,6 +2030,22 @@ function extractYoutubeId(input) {
   }
 
   return sendJson(res, 404, { ok: false, error: 'Not found' });
+  } catch (err) {
+    console.error('[GreenDS Server Error]', err);
+    if (!res.headersSent) {
+      return sendJson(res, 500, {
+        ok: false,
+        error: IS_PROD ? 'Lỗi máy chủ nội bộ. Vui lòng thử lại sau.' : err?.message || 'Internal server error',
+      });
+    }
+  }
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[UnhandledRejection]', reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[UncaughtException]', err);
 });
 
 server.listen(PORT, HOST, () => {

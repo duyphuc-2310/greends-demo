@@ -3,34 +3,20 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigate } from 'react-ro
 import { useCms } from './data/cmsStore';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ErrorBoundary from './components/ErrorBoundary';
+import SeoManager from './components/SeoManager';
 import HomePage from './pages/HomePage';
-import ProductsListPage from './pages/ProductsListPage';
-import ProductDetailPage from './pages/ProductDetailPage';
-import LeadFormPage from './pages/LeadFormPage';
-import ServicePage from './pages/ServicePage';
-import AboutPage from './pages/AboutPage';
-import CompetitionPage from './pages/CompetitionPage';
 
-const loadSimplePages = () => import('./pages/SimplePages');
-const loadNewsDetail = () => import('./pages/NewsDetailPage');
-
-const NewsPage = lazy(() => loadSimplePages().then((m) => ({ default: m.NewsPage })));
-const NewsDetailPage = lazy(loadNewsDetail);
-
-const ROUTE_TITLES = {
-  '/': 'GreenDS — Giải pháp BIM & Phần mềm Bản quyền AEC',
-  '/san-pham': 'Danh mục 15+ Phần mềm Bản quyền AEC | GreenDS',
-  '/dich-vu': 'Dịch vụ Tư vấn BIM, Đào tạo & Gia công Bản vẽ | GreenDS',
-  '/dich-vu/dao-tao': 'Đào tạo BIM & Archicad Chuẩn Graphisoft | GreenDS',
-  '/dich-vu/gia-cong-ban-ve': 'Gia công Bản vẽ BIM Tiêu chuẩn Nhật & Âu | GreenDS',
-  '/dich-vu/tu-van-trien-khai': 'Tư vấn Triển khai OpenBIM Doanh nghiệp | GreenDS',
-  '/tin-tuc': 'Tin tức, Sự kiện & Kiến thức BIM | GreenDS',
-  '/cuoc-thi-bim': 'Cuộc thi Archicad BIM Việt Nam | GreenDS',
-  '/archicad-bim-competition': 'Cuộc thi Archicad BIM Competition | GreenDS',
-  '/ve-greends': 'Về GreenDS — Đối tác Chính thức Graphisoft tại Việt Nam',
-  '/bao-gia': 'Liên hệ & Tư vấn Giải pháp GreenDS',
-  '/lien-he': 'Liên hệ & Hợp tác cùng GreenDS',
-};
+// Route-based code splitting (keeps HomePage fast; splits heavy sub-pages into on-demand chunks)
+const ProductsListPage = lazy(() => import('./pages/ProductsListPage'));
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
+const LeadFormPage = lazy(() => import('./pages/LeadFormPage'));
+const ServicePage = lazy(() => import('./pages/ServicePage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const CompetitionPage = lazy(() => import('./pages/CompetitionPage'));
+const NewsPage = lazy(() => import('./pages/SimplePages').then((m) => ({ default: m.NewsPage })));
+const NewsDetailPage = lazy(() => import('./pages/NewsDetailPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -50,9 +36,6 @@ function ScrollToTop() {
       }
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-    if (ROUTE_TITLES[pathname]) {
-      document.title = ROUTE_TITLES[pathname];
     }
   }, [pathname, hash]);
   return null;
@@ -77,17 +60,17 @@ function CmsRedirects() {
 
 function RouteFallback() {
   return (
-    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#07120C]">
-      <div className="h-1 w-full bg-emerald-100 dark:bg-emerald-950 overflow-hidden">
-        <div className="h-full w-1/3 bg-[#16A34A] animate-pulse rounded-full" />
+    <div className="min-h-screen bg-[#F4F7F5] dark:bg-[#07120C]">
+      <div className="h-1 w-full bg-[#E8F5EC] dark:bg-emerald-950 overflow-hidden">
+        <div className="h-full w-1/3 bg-[#15803D] animate-pulse rounded-full" />
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6 animate-pulse">
-        <div className="h-10 w-2/3 rounded-2xl bg-slate-200/70 dark:bg-emerald-950/60" />
-        <div className="h-6 w-1/2 rounded-xl bg-slate-200/50 dark:bg-emerald-950/40" />
+        <div className="h-10 w-2/3 rounded-2xl bg-slate-200/80 dark:bg-emerald-950/60" />
+        <div className="h-6 w-1/2 rounded-xl bg-slate-200/60 dark:bg-emerald-950/40" />
         <div className="grid md:grid-cols-3 gap-6 pt-4">
-          <div className="h-52 rounded-2xl bg-slate-200/50 dark:bg-emerald-950/40" />
-          <div className="h-52 rounded-2xl bg-slate-200/50 dark:bg-emerald-950/40" />
-          <div className="h-52 rounded-2xl bg-slate-200/50 dark:bg-emerald-950/40" />
+          <div className="h-52 rounded-2xl bg-white/80 dark:bg-emerald-950/40 border border-slate-200/60 dark:border-emerald-500/15" />
+          <div className="h-52 rounded-2xl bg-white/80 dark:bg-emerald-950/40 border border-slate-200/60 dark:border-emerald-500/15" />
+          <div className="h-52 rounded-2xl bg-white/80 dark:bg-emerald-950/40 border border-slate-200/60 dark:border-emerald-500/15" />
         </div>
       </div>
     </div>
@@ -113,7 +96,7 @@ function AnimatedRoutes({ lang }) {
           <Route path="/bao-gia" element={<LeadFormPage lang={lang} mode="quote" />} />
           <Route path="/lien-he" element={<LeadFormPage lang={lang} mode="quote" />} />
           <Route path="/dung-thu" element={<LeadFormPage lang={lang} mode="trial" />} />
-          <Route path="*" element={<HomePage lang={lang} />} />
+          <Route path="*" element={<NotFoundPage lang={lang} />} />
         </Routes>
       </Suspense>
     </main>
@@ -141,25 +124,20 @@ export default function App() {
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      loadSimplePages();
-      loadNewsDetail();
-    }, 500);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <CmsRedirects />
-      <div className="min-h-screen flex flex-col bg-white dark:bg-[#07120C] text-slate-900 dark:text-slate-100 transition-colors duration-200">
-        <Navbar lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme} />
-        <main className="flex-1">
-          <AnimatedRoutes lang={lang} />
-        </main>
-        <Footer lang={lang} />
-      </div>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ScrollToTop />
+        <SeoManager lang={lang} />
+        <CmsRedirects />
+        <div className="min-h-screen flex flex-col bg-white dark:bg-[#07120C] text-[#0F172A] dark:text-slate-100 transition-colors duration-200">
+          <Navbar lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme} />
+          <div className="flex-1">
+            <AnimatedRoutes lang={lang} />
+          </div>
+          <Footer lang={lang} />
+        </div>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

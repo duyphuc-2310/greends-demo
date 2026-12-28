@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
 import { useCms, getMergedProducts, cmsPostsToNews } from '../data/cmsStore';
-import wpNews from '../data/wpNews.json';
 import { formatNewsTitle, cleanPostExcerpt } from '../utils/formatText';
 
 const POPULAR_TAGS = [
@@ -86,6 +85,15 @@ export default function GlobalSearchOverlay({ open, onClose, lang }) {
   const inputRef = useRef(null);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [staticNewsData, setStaticNewsData] = useState(null);
+
+  // Lazy-load WordPress news index only when Search Overlay is opened (keeps Navbar chunk slim)
+  useEffect(() => {
+    if (!open || staticNewsData) return;
+    import('../data/wpNews.json')
+      .then((mod) => setStaticNewsData(mod.default || mod))
+      .catch(() => {});
+  }, [open, staticNewsData]);
 
   // Lock body scroll & autofocus when opened
   useEffect(() => {
@@ -119,9 +127,9 @@ export default function GlobalSearchOverlay({ open, onClose, lang }) {
   const mergedProducts = useMemo(() => getMergedProducts(PRODUCTS, cms), [cms]);
   const allNews = useMemo(() => {
     const cmsNews = cmsPostsToNews(cms, lang);
-    const staticNews = (lang === 'vi' ? wpNews.vi : wpNews.en) || [];
+    const staticNews = staticNewsData ? (lang === 'vi' ? staticNewsData.vi : staticNewsData.en) || [] : [];
     return [...cmsNews, ...staticNews];
-  }, [cms, lang]);
+  }, [cms, lang, staticNewsData]);
 
   const results = useMemo(() => {
     const qNorm = normalizeText(debouncedQuery);

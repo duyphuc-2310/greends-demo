@@ -27,8 +27,6 @@ import { PRODUCT_GROUPS, PRODUCTS } from '../data/products';
 import { useCms, getMergedProducts, cmsPostsToNews } from '../data/cmsStore';
 import { UI_TEXT, COMPANY_INFO } from '../data/translations';
 import wpNews from '../data/wpNews.json';
-import wpProductImages from '../data/wpProductImages.json';
-import wpHeroSlides from '../data/wpHeroSlides.json';
 import { formatNewsTitle, cleanPostExcerpt } from '../utils/formatText';
 
 const GROUP_ICONS = {
@@ -339,6 +337,9 @@ export default function HomePage({ lang }) {
                   <img
                     src={slide.src}
                     alt={slide.titleVi}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
+                    decoding="async"
                     className={`w-full h-full ${isPhoto ? 'object-cover' : 'object-contain'}`}
                   />
                 </div>
@@ -369,6 +370,8 @@ export default function HomePage({ lang }) {
                 <img
                   src={item.src}
                   alt={item.alt}
+                  loading="lazy"
+                  decoding="async"
                   className={`${item.cls} w-auto object-contain`}
                 />
               </div>
@@ -467,6 +470,8 @@ export default function HomePage({ lang }) {
                   <img
                     src="/images/wp/banners/Chung-nhang-best-seller-2018.jpg"
                     alt="Chứng nhận Best Seller Châu Á 2018 - Graphisoft"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain"
                   />
                 </div>
@@ -525,6 +530,8 @@ export default function HomePage({ lang }) {
                     <img
                       src={c.src}
                       alt={c.alt}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 sm:h-20 max-w-[200px] w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300"
                     />
                   </div>
@@ -538,6 +545,8 @@ export default function HomePage({ lang }) {
                     <img
                       src={c.src}
                       alt={c.alt}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 sm:h-20 max-w-[200px] w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300"
                     />
                   </div>
@@ -741,6 +750,8 @@ export default function HomePage({ lang }) {
                         <img
                           src={post.image}
                           alt={post.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </div>

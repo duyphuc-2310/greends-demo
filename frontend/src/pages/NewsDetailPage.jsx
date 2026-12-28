@@ -4,26 +4,7 @@ import { ArrowLeft, Calendar, Tag } from 'lucide-react';
 import wpNewsIndex from '../data/wpNewsIndex.json';
 import { useCms, cmsPostsToNews } from '../data/cmsStore';
 import { formatNewsTitle } from '../utils/formatText';
-
-function sanitizeArticleHtml(rawHtml) {
-  if (!rawHtml) return '';
-  return String(rawHtml).replace(/<img\b[^>]*>/gi, (tag) => {
-    // 1. Replace WordPress / Facebook emoji <img> tags with native inline Unicode emoji
-    const isEmoji =
-      /\bclass\s*=\s*["'][^"']*\b(emoji|wp-smiley)\b[^"']*["']/i.test(tag) ||
-      /s\.w\.org\/images\/core\/emoji|images\/emoji\.php|twemoji/i.test(tag);
-    if (isEmoji) {
-      const altMatch = tag.match(/\balt\s*=\s*["']([^"']*)["']/i);
-      const glyph = altMatch ? altMatch[1].trim() : '';
-      return glyph ? `<span class="inline align-text-bottom text-[1.05em] leading-none mx-0.5">${glyph}</span>` : '';
-    }
-    // 2. Strip dead local/staging WordPress image URLs so broken icons don't render
-    if (/src\s*=\s*["']https?:\/\/(localhost|greends\.chiliweb\.org|doimau\.webthongminh\.info)\b/i.test(tag)) {
-      return '';
-    }
-    return tag;
-  });
-}
+import { sanitizeCmsHtml } from '../utils/sanitizeHtml';
 
 export default function NewsDetailPage({ lang }) {
   const { slug } = useParams();
@@ -43,12 +24,13 @@ export default function NewsDetailPage({ lang }) {
       setLoading(false);
       return undefined;
     }
+    const controller = new AbortController();
     setLoading(true);
     const targetLang = meta?.lang || lang;
     const primaryFile = targetLang === 'en' ? '/data/posts_en.json' : '/data/posts_vi.json';
     const fallbackFile = targetLang === 'en' ? '/data/posts_vi.json' : '/data/posts_en.json';
 
-    fetch(primaryFile)
+    fetch(primaryFile, { signal: controller.signal })
       .then((r) => r.json())
       .then((data) => {
         if (cancelled) return;
@@ -56,7 +38,7 @@ export default function NewsDetailPage({ lang }) {
           setArticle(data[slug]);
           setLoading(false);
         } else {
-          return fetch(fallbackFile)
+          return fetch(fallbackFile, { signal: controller.signal })
             .then((r) => r.json())
             .then((fb) => {
               if (!cancelled) {
@@ -72,6 +54,7 @@ export default function NewsDetailPage({ lang }) {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, lang, meta?.lang, cmsPost?.id, cmsPost?.title]);
@@ -118,16 +101,42 @@ export default function NewsDetailPage({ lang }) {
     if (descEl && plainExcerpt) descEl.setAttribute('content', plainExcerpt);
     if (ogImageEl && ogThumb) ogImageEl.setAttribute('content', ogThumb);
 
+    // Inject Article JSON-LD structured data
+    let ldEl = document.getElementById('greends-article-schema');
+    if (!ldEl) {
+      ldEl = document.createElement('script');
+      ldEl.id = 'greends-article-schema';
+      ldEl.type = 'application/ld+json';
+      document.head.appendChild(ldEl);
+    }
+    ldEl.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: cleanTitle,
+      description: plainExcerpt,
+      image: ogThumb ? [ogThumb] : undefined,
+      datePublished: article.date || undefined,
+      author: { '@type': 'Organization', name: 'GreenDS — Green Dragon Solution' },
+      publisher: {
+        '@type': 'Organization',
+        name: 'GreenDS — Green Dragon Solution',
+        logo: { '@type': 'ImageObject', url: `${window.location.origin}/images/wp/greends-logo-main.png` },
+      },
+      mainEntityOfPage: window.location.href,
+    });
+
     return () => {
       document.title = prevTitle;
       if (ogTitleEl) ogTitleEl.setAttribute('content', prevOgTitle);
       if (ogDescEl) ogDescEl.setAttribute('content', prevOgDesc);
       if (descEl) descEl.setAttribute('content', prevDesc);
       if (ogImageEl) ogImageEl.setAttribute('content', prevOgImage);
+      const existingLd = document.getElementById('greends-article-schema');
+      if (existingLd) existingLd.remove();
     };
   }, [article, meta?.image]);
 
-  const cleanHtml = useMemo(() => sanitizeArticleHtml(article?.html), [article?.html]);
+  const cleanHtml = useMemo(() => sanitizeCmsHtml(article?.html), [article?.html]);
 
   useEffect(() => {
     const container = contentRef.current;

@@ -1043,6 +1043,8 @@ export default function ServicePage({ lang }) {
                 <img
                   src={service.coreImage}
                   alt={isVi ? service.coreImageAltVi : service.coreImageAltEn}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </div>
@@ -1240,6 +1242,8 @@ export default function ServicePage({ lang }) {
                 <img
                   src={service.expertImage}
                   alt={isVi ? service.expertImageAltVi : service.expertImageAltEn}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </div>
@@ -1291,6 +1295,8 @@ export default function ServicePage({ lang }) {
                   <img
                     src={service.quoteAvatar}
                     alt={isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-top"
                   />
                 </div>

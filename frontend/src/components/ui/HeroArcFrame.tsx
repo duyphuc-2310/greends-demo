@@ -61,6 +61,9 @@ export default function HeroArcFrame({
         <img
           src={src}
           alt={alt}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           className={`w-full h-full object-cover ${objectPosition}`}
         />
       </div>

@@ -360,6 +360,8 @@ export default function AboutPage({ lang }) {
                 <img
                   src="/images/wp/services/train-vgu-1.jpg"
                   alt={isVi ? 'Hoạt động đào tạo và chuyển giao BIM của GreenDS' : 'GreenDS BIM training & workshop'}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </div>
@@ -453,6 +455,8 @@ export default function AboutPage({ lang }) {
                     <img
                       src={logo.src}
                       alt={logo.alt}
+                      loading="lazy"
+                      decoding="async"
                       className="h-9 sm:h-10 w-auto max-w-[135px] object-contain"
                     />
                   </div>
@@ -476,6 +480,8 @@ export default function AboutPage({ lang }) {
                     <img
                       src={vendor.src}
                       alt={vendor.alt}
+                      loading="lazy"
+                      decoding="async"
                       className={`${vendor.imgCls} w-auto object-contain`}
                     />
                   </Link>
@@ -526,6 +532,8 @@ export default function AboutPage({ lang }) {
                   <img
                     src={GRAPHISOFT_AWARD.src}
                     alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                   <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[#0F172A]/85 text-white text-xs font-medium px-3 py-1.5 opacity-90 group-hover:opacity-100 transition">
@@ -743,6 +751,8 @@ export default function AboutPage({ lang }) {
                     <img
                       src={member.photo}
                       alt={isVi ? member.nameVi : member.nameEn}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </div>
@@ -801,6 +811,8 @@ export default function AboutPage({ lang }) {
               <img
                 src="/images/team/greends-team-booth.jpg"
                 alt={isVi ? 'Không gian tư vấn và trình diễn giải pháp BIM thực tế của GreenDS' : 'GreenDS live BIM workspace and demonstration environment'}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
               />
             </div>
