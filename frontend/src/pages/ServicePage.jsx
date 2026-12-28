@@ -20,6 +20,8 @@ import {
   Workflow,
   Wrench,
 } from 'lucide-react';
+import HeroArcFrame from '../components/ui/HeroArcFrame';
+import RevealOnScroll from '../components/ui/RevealOnScroll';
 
 const SERVICE_TABS = [
   { slug: 'tong-quan', path: '/dich-vu', labelVi: 'Tổng quan Dịch vụ', labelEn: 'All Services' },
@@ -917,8 +919,16 @@ export default function ServicePage({ lang }) {
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A]">
-      {/* 1. HERO SECTION — Dark Emerald Gradient */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
+      {/* 1. HERO SECTION — Dark Emerald Gradient with HeroArcFrame & overflow-x-clip */}
+      <section className="relative overflow-x-clip overflow-y-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-teal-400/15 blur-3xl"
+        />
         {/* Subtle geometric blueprint grid */}
         <svg
           aria-hidden="true"
@@ -998,10 +1008,10 @@ export default function ServicePage({ lang }) {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   to={`/bao-gia?type=${service.leadType}`}
-                  className="logo-surface logo-text-dark inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
+                  className="group logo-surface logo-text-dark inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
                 >
-                  {isVi ? service.heroCtaPrimaryVi : service.heroCtaPrimaryEn}
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{isVi ? service.heroCtaPrimaryVi : service.heroCtaPrimaryEn}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <a
                   href="#chuong-trinh"
@@ -1012,24 +1022,13 @@ export default function ServicePage({ lang }) {
               </div>
             </div>
 
-            {/* Right 5 cols — Artistic Framed Real Photo */}
-            <div className="lg:col-span-5">
-              <div className="relative">
-                <div className="relative overflow-hidden rounded-tl-[64px] sm:rounded-tl-[84px] rounded-br-[64px] sm:rounded-br-[84px] rounded-tr-2xl rounded-bl-2xl border border-white/25 ring-8 ring-white/[0.06] shadow-2xl aspect-[4/3] bg-[#0B2D1D]">
-                  <img
-                    src={service.heroImage}
-                    alt={isVi ? service.heroImageAltVi : service.heroImageAltEn}
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-3.5 py-1 text-xs font-medium text-white">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      {isVi ? service.heroCaptionVi : service.heroCaptionEn}
-                    </span>
-                  </div>
-                </div>
-              </div>
+            {/* Right 5 cols — ARKANCE-Inspired Circular HeroArcFrame (No Text Overlay) */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end py-4">
+              <HeroArcFrame
+                src={service.heroImage}
+                alt={isVi ? service.heroImageAltVi : service.heroImageAltEn}
+                objectPosition="object-[50%_20%]"
+              />
             </div>
           </div>
         </div>
@@ -1039,15 +1038,17 @@ export default function ServicePage({ lang }) {
       <section className="bg-white py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[4/3]">
-              <img
-                src={service.coreImage}
-                alt={isVi ? service.coreImageAltVi : service.coreImageAltEn}
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <RevealOnScroll>
+              <div className="group overflow-hidden rounded-2xl lg:rounded-3xl ring-1 ring-slate-900/5 bg-[#F8FAF9] shadow-xl shadow-emerald-950/5 aspect-[4/3]">
+                <img
+                  src={service.coreImage}
+                  alt={isVi ? service.coreImageAltVi : service.coreImageAltEn}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </div>
+            </RevealOnScroll>
 
-            <div>
+            <RevealOnScroll delay={100}>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-3">
                 {isVi ? service.coreEyebrowVi : service.coreEyebrowEn}
               </p>
@@ -1074,7 +1075,7 @@ export default function ServicePage({ lang }) {
                   </div>
                 ))}
               </div>
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -1094,36 +1095,35 @@ export default function ServicePage({ lang }) {
             </h2>
           </div>
 
-          {/* Top: 3 Flexible Deployment Cards */}
+          {/* Top: 3 Flexible Deployment Cards — Staggered Reveal */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {service.formats.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={idx}
-                  className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-7 flex flex-col justify-between hover:border-[#D1E3D8] hover:shadow-md transition-all"
-                >
-                  <div>
-                    <div className="w-11 h-11 rounded-xl bg-[#E8F5EC] text-[#15803D] flex items-center justify-center mb-5">
-                      <Icon className="w-5 h-5" strokeWidth={1.75} />
+                <RevealOnScroll key={idx} delay={idx * 90} className="h-full">
+                  <div className="h-full bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-7 flex flex-col justify-between hover:border-[#D1E3D8] hover:shadow-lg hover:shadow-emerald-950/5 transition-all">
+                    <div>
+                      <div className="w-11 h-11 rounded-xl bg-[#E8F5EC] text-[#15803D] flex items-center justify-center mb-5">
+                        <Icon className="w-5 h-5" strokeWidth={1.75} />
+                      </div>
+                      <h3 className="font-heading text-lg font-bold text-[#0F172A] leading-snug mb-2.5">
+                        {isVi ? item.titleVi : item.titleEn}
+                      </h3>
+                      <p className="text-sm text-[#475569] leading-[1.65]">
+                        {isVi ? item.descVi : item.descEn}
+                      </p>
                     </div>
-                    <h3 className="font-heading text-lg font-bold text-[#0F172A] leading-snug mb-2.5">
-                      {isVi ? item.titleVi : item.titleEn}
-                    </h3>
-                    <p className="text-sm text-[#475569] leading-[1.65]">
-                      {isVi ? item.descVi : item.descEn}
-                    </p>
+                    {item.to && (
+                      <Link
+                        to={item.to}
+                        className="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] transition"
+                      >
+                        <span>{isVi ? 'Xem chi tiết dịch vụ' : 'Explore service'}</span>
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    )}
                   </div>
-                  {item.to && (
-                    <Link
-                      to={item.to}
-                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] transition"
-                    >
-                      {isVi ? 'Xem chi tiết dịch vụ' : 'Explore service'}
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  )}
-                </div>
+                </RevealOnScroll>
               );
             })}
           </div>
@@ -1170,41 +1170,39 @@ export default function ServicePage({ lang }) {
         </div>
       </section>
 
-      {/* 4. BANNER CTA GIỮA TRANG — Dark Emerald Card inside Container */}
+      {/* 4. BANNER CTA GIỮA TRANG — Mesh Glow Dark Emerald Card */}
       <section className="bg-white pt-14 pb-6 lg:pt-16 lg:pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E3B26] to-[#14532D] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 text-white shadow-lg">
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <pattern id="svc-mid-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-                  <path d="M 36 0 L 0 0 0 36" fill="none" stroke="white" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#svc-mid-grid)" />
-            </svg>
+          <RevealOnScroll>
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 text-white shadow-xl shadow-emerald-950/15">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl"
+              />
 
-            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="max-w-2xl">
-                <h2 className="font-heading text-2xl sm:text-[28px] font-bold text-white leading-tight">
-                  {isVi ? service.midCtaTitleVi : service.midCtaTitleEn}
-                </h2>
-                <p className="mt-2 text-sm sm:text-base text-[#D1E7DA]">
-                  {isVi ? service.midCtaDescVi : service.midCtaDescEn}
-                </p>
+              <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="max-w-2xl">
+                  <h2 className="font-heading text-2xl sm:text-[28px] font-bold text-white leading-tight">
+                    {isVi ? service.midCtaTitleVi : service.midCtaTitleEn}
+                  </h2>
+                  <p className="mt-2 text-sm sm:text-base text-[#D1E7DA]">
+                    {isVi ? service.midCtaDescVi : service.midCtaDescEn}
+                  </p>
+                </div>
+                <Link
+                  to={`/bao-gia?type=${service.leadType}`}
+                  className="group logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-md shrink-0 transition"
+                >
+                  <span>{isVi ? service.midCtaBtnVi : service.midCtaBtnEn}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
-              <Link
-                to={`/bao-gia?type=${service.leadType}`}
-                className="logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-md shrink-0 transition"
-              >
-                {isVi ? service.midCtaBtnVi : service.midCtaBtnEn}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
@@ -1212,7 +1210,7 @@ export default function ServicePage({ lang }) {
       <section className="bg-white py-14 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-            <div>
+            <RevealOnScroll>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D] mb-3">
                 {isVi ? service.expertEyebrowVi : service.expertEyebrowEn}
               </p>
@@ -1232,134 +1230,138 @@ export default function ServicePage({ lang }) {
                 ))}
               </ul>
 
-              <p className="mt-6 pl-4 border-l-2 border-[#15803D] text-[15px] sm:text-base font-semibold text-[#0F172A] leading-relaxed">
+              <p className="mt-6 pl-4 border-l-4 border-[#15803D] text-[15px] sm:text-base font-semibold text-[#0F172A] leading-relaxed">
                 {isVi ? service.expertClosingVi : service.expertClosingEn}
               </p>
-            </div>
+            </RevealOnScroll>
 
-            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[4/3]">
-              <img
-                src={service.expertImage}
-                alt={isVi ? service.expertImageAltVi : service.expertImageAltEn}
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
+            <RevealOnScroll delay={100}>
+              <div className="group overflow-hidden rounded-2xl lg:rounded-3xl ring-1 ring-slate-900/5 bg-[#F8FAF9] shadow-xl shadow-emerald-950/5 aspect-[16/10]">
+                <img
+                  src={service.expertImage}
+                  alt={isVi ? service.expertImageAltVi : service.expertImageAltEn}
+                  className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
 
-      {/* 6. SECTION 5 GIÁ TRỊ NHẬN ĐƯỢC — Soft #F4F7F5, 5 Columns Open (No Card Boxes) */}
+      {/* 6. SECTION 5 GIÁ TRỊ NHẬN ĐƯỢC — Soft #F4F7F5, 5 Columns Open (Staggered Reveal) */}
       <section className="bg-[#F4F7F5] py-16 lg:py-20 border-y border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mx-auto text-center mb-12">
+          <RevealOnScroll className="max-w-2xl mx-auto text-center mb-12">
             <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
               {isVi ? service.benefitsTitleVi : service.benefitsTitleEn}
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#475569]">
               {isVi ? service.benefitsSubVi : service.benefitsSubEn}
             </p>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-9">
             {service.benefits.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div key={idx} className="flex flex-col items-start">
-                  <Icon className="w-10 h-10 text-[#15803D]" strokeWidth={1.5} />
-                  <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug">
-                    {isVi ? item.titleVi : item.titleEn}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#475569] leading-[1.6]">
-                    {isVi ? item.descVi : item.descEn}
-                  </p>
-                </div>
+                <RevealOnScroll key={idx} delay={idx * 80}>
+                  <div className="flex flex-col items-start">
+                    <Icon className="w-10 h-10 text-[#15803D]" strokeWidth={1.5} />
+                    <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug">
+                      {isVi ? item.titleVi : item.titleEn}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#475569] leading-[1.6]">
+                      {isVi ? item.descVi : item.descEn}
+                    </p>
+                  </div>
+                </RevealOnScroll>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 7. SECTION TRÍCH DẪN ĐỊNH HƯỚNG — White Centered */}
+      {/* 7. SECTION TRÍCH DẪN ĐỊNH HƯỚNG — White Centered with Left Accent */}
       <section className="bg-white py-16 lg:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
-            <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-[#D1E3D8] shadow-sm bg-[#F8FAF9]">
-                <img
-                  src={service.quoteAvatar}
-                  alt={isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
-                  className="h-full w-full object-cover object-top"
-                />
+          <RevealOnScroll>
+            <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8 border-l-4 border-[#15803D] pl-6 sm:pl-8">
+              <div className="relative shrink-0">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-[#D1E3D8] shadow-sm bg-[#F8FAF9]">
+                  <img
+                    src={service.quoteAvatar}
+                    alt={isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-[#15803D] flex items-center justify-center">
+                  <Quote className="w-3.5 h-3.5" />
+                </div>
               </div>
-              <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-[#15803D] flex items-center justify-center">
-                <Quote className="w-3.5 h-3.5" />
-              </div>
-            </div>
 
-            <div className="text-center sm:text-left">
-              <blockquote className="font-heading text-xl lg:text-2xl font-normal leading-relaxed text-[#0F172A]">
-                {isVi ? service.quoteBeforeVi : service.quoteBeforeEn}
-                <span className="font-bold text-[#15803D]">
-                  {isVi ? service.quoteHighlightVi : service.quoteHighlightEn}
-                </span>
-                {isVi ? service.quoteAfterVi : service.quoteAfterEn}
-              </blockquote>
-              <div className="mt-4">
-                <div className="text-sm font-bold text-[#0F172A]">
-                  {isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
-                </div>
-                <div className="text-xs text-[#64748B] mt-0.5">
-                  {isVi ? service.quoteRoleVi : service.quoteRoleEn}
+              <div className="text-center sm:text-left">
+                <blockquote className="font-heading text-xl lg:text-2xl font-light leading-relaxed text-[#0F172A]">
+                  {isVi ? service.quoteBeforeVi : service.quoteBeforeEn}
+                  <span className="font-bold text-[#15803D]">
+                    {isVi ? service.quoteHighlightVi : service.quoteHighlightEn}
+                  </span>
+                  {isVi ? service.quoteAfterVi : service.quoteAfterEn}
+                </blockquote>
+                <div className="mt-4">
+                  <div className="text-sm font-bold text-[#0F172A]">
+                    {isVi ? service.quoteAuthorVi : service.quoteAuthorEn}
+                  </div>
+                  <div className="text-xs text-[#64748B] mt-0.5">
+                    {isVi ? service.quoteRoleVi : service.quoteRoleEn}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
-      {/* 8. SECTION CTA BÁO GIÁ CUỐI TRANG — Dark Emerald Card above Footer */}
+      {/* 8. SECTION CTA BÁO GIÁ CUỐI TRANG — Mesh Glow Dark Emerald Card above Footer */}
       <section className="bg-white pt-2 pb-16 lg:pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E3B26] to-[#14532D] px-7 py-10 sm:px-12 sm:py-12 text-white shadow-xl">
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <pattern id="svc-bottom-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-                  <path d="M 44 0 L 0 0 0 44" fill="none" stroke="white" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#svc-bottom-grid)" />
-            </svg>
+          <RevealOnScroll>
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] px-7 py-10 sm:px-12 sm:py-12 text-white shadow-xl shadow-emerald-950/15">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-teal-400/15 blur-3xl"
+              />
 
-            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="max-w-2xl">
-                <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-[1.2] tracking-[-0.02em]">
-                  <span className="block font-light text-[#D1E7DA]">
-                    {isVi ? service.bottomLine1Vi : service.bottomLine1En}
-                  </span>
-                  <span className="block mt-0.5">
-                    {isVi ? service.bottomLine2Vi : service.bottomLine2En}
-                  </span>
-                </h2>
-                <p className="mt-3 text-sm sm:text-base text-[#D1E7DA]">
-                  {isVi ? service.bottomDescVi : service.bottomDescEn}
-                </p>
-              </div>
+              <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                <div className="max-w-2xl">
+                  <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-[1.2] tracking-[-0.02em]">
+                    <span className="block font-light text-[#D1E7DA]">
+                      {isVi ? service.bottomLine1Vi : service.bottomLine1En}
+                    </span>
+                    <span className="block mt-0.5">
+                      {isVi ? service.bottomLine2Vi : service.bottomLine2En}
+                    </span>
+                  </h2>
+                  <p className="mt-3 text-sm sm:text-base text-[#D1E7DA]">
+                    {isVi ? service.bottomDescVi : service.bottomDescEn}
+                  </p>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  to={`/bao-gia?type=${service.leadType}`}
-                  className="logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
-                >
-                  {isVi ? service.bottomBtnVi : service.bottomBtnEn}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <Link
+                    to={`/bao-gia?type=${service.leadType}`}
+                    className="group logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
+                  >
+                    <span>{isVi ? service.bottomBtnVi : service.bottomBtnEn}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
     </div>

@@ -118,13 +118,36 @@
   }
 }
 
+@keyframes arc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-arc-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arc-spin 48s linear infinite;
+}
+
+.animate-arc-spin-reverse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: arc-spin 60s linear infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-page-enter,
-  .reveal-base {
-    animation: none;
-    transition: none;
-    opacity: 1;
-    transform: none;
+  .reveal-base,
+  .animate-arc-spin-slow,
+  .animate-arc-spin-reverse {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

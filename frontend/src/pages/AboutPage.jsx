@@ -16,6 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
+import HeroArcFrame from '../components/ui/HeroArcFrame';
+import RevealOnScroll from '../components/ui/RevealOnScroll';
 
 const CLIENT_LOGOS = [
   { src: '/images/wp/banners/14-1.svg', alt: 'FPT Software' },
@@ -330,8 +332,16 @@ export default function AboutPage({ lang }) {
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A]">
-      {/* 1. HERO SECTION — Dark Emerald Gradient (Single Signature Team Photo, Zero Text Overlay) */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
+      {/* 1. HERO SECTION — Dark Emerald Gradient (HeroArcFrame, overflow-x-clip, Zero Text Overlay) */}
+      <section className="relative overflow-x-clip overflow-y-hidden bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-teal-400/15 blur-3xl"
+        />
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]"
@@ -384,10 +394,10 @@ export default function AboutPage({ lang }) {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   to="/dich-vu"
-                  className="logo-surface logo-text-dark inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
+                  className="group logo-surface logo-text-dark inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg transition"
                 >
-                  {isVi ? 'Khám phá dịch vụ' : 'Explore Services'}
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{isVi ? 'Khám phá dịch vụ' : 'Explore Services'}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
                   to="/lien-he"
@@ -398,17 +408,13 @@ export default function AboutPage({ lang }) {
               </div>
             </div>
 
-            {/* Right 5 cols — Clean Rounded-3xl Frame, 1 Signature Photo, No Text Overlay */}
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[490px] p-1.5 rounded-3xl border-2 border-white/75 bg-white/[0.04] shadow-2xl">
-                <div className="overflow-hidden rounded-[20px] aspect-[3/2] bg-[#0B2D1D]">
-                  <img
-                    src="/images/team/greends-team-ignite-full.jpg"
-                    alt={isVi ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE Graphisoft Vietnam' : 'GreenDS team at IGNITE Graphisoft Vietnam'}
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-              </div>
+            {/* Right 5 cols — ARKANCE-Inspired Circular HeroArcFrame with Dual Rotating SVG Arcs */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end py-4">
+              <HeroArcFrame
+                src="/images/team/greends-team-ignite-full.jpg"
+                alt={isVi ? 'Tập thể đội ngũ GreenDS tại sự kiện IGNITE Graphisoft Vietnam' : 'GreenDS team at IGNITE Graphisoft Vietnam'}
+                objectPosition="object-[50%_20%]"
+              />
             </div>
           </div>
         </div>
@@ -417,43 +423,57 @@ export default function AboutPage({ lang }) {
       {/* 2. TUYÊN NGÔN SỨ MỆNH & CÂU CHUYỆN GREENDS — White */}
       <section className="bg-white py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          <div className="max-w-5xl border-l-4 border-[#15803D] pl-5 sm:pl-7">
-            <p className="font-heading text-2xl sm:text-3xl lg:text-[38px] font-light leading-[1.3] tracking-[-0.02em] text-[#0F172A]">
-              {isVi ? (
-                <>
-                  Chúng tôi tin rằng chuyển đổi số bền vững bắt đầu từ{' '}
-                  <span className="font-bold text-[#15803D]">công nghệ chuẩn mực</span> và{' '}
-                  <span className="font-bold text-[#15803D]">đội ngũ làm chủ quy trình BIM</span>{' '}
-                  — kiến tạo giá trị thiết thực cho từng công trình Việt.
-                </>
-              ) : (
-                <>
-                  We believe lasting digital transformation unites{' '}
-                  <span className="font-bold text-[#15803D]">authentic BIM technology</span> with{' '}
-                  <span className="font-bold text-[#15803D]">empowered engineering teams</span>{' '}
-                  — building smarter projects across Vietnam.
-                </>
-              )}
-            </p>
-          </div>
+          <RevealOnScroll>
+            <div className="max-w-5xl border-l-4 border-[#15803D] pl-5 sm:pl-7">
+              <p className="font-heading text-2xl sm:text-3xl lg:text-[38px] font-light leading-[1.3] tracking-[-0.02em] text-[#0F172A]">
+                {isVi ? (
+                  <>
+                    Chúng tôi tin rằng chuyển đổi số bền vững bắt đầu từ{' '}
+                    <span className="font-bold text-[#15803D]">công nghệ chuẩn mực</span> và{' '}
+                    <span className="font-bold text-[#15803D]">đội ngũ làm chủ quy trình BIM</span>{' '}
+                    — kiến tạo giá trị thiết thực cho từng công trình Việt.
+                  </>
+                ) : (
+                  <>
+                    We believe lasting digital transformation unites{' '}
+                    <span className="font-bold text-[#15803D]">authentic BIM technology</span> with{' '}
+                    <span className="font-bold text-[#15803D]">empowered engineering teams</span>{' '}
+                    — building smarter projects across Vietnam.
+                  </>
+                )}
+              </p>
+            </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAF9] shadow-sm aspect-[16/10]">
-              <img
-                src="/images/wp/services/train-vgu-1.jpg"
-                alt={isVi ? 'Hoạt động đào tạo và chuyển giao BIM của GreenDS' : 'GreenDS BIM training & workshop'}
-                className="h-full w-full object-cover object-center"
-              />
-            </div>
+            <RevealOnScroll>
+              <div className="group overflow-hidden rounded-2xl lg:rounded-3xl ring-1 ring-slate-900/5 bg-[#F8FAF9] shadow-xl shadow-emerald-950/5 aspect-[16/10]">
+                <img
+                  src="/images/wp/services/train-vgu-1.jpg"
+                  alt={isVi ? 'Hoạt động đào tạo và chuyển giao BIM của GreenDS' : 'GreenDS BIM training & workshop'}
+                  className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </div>
+            </RevealOnScroll>
 
-            <div className="space-y-4">
+            <RevealOnScroll delay={100} className="space-y-4">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#15803D]">
                 {isVi ? 'CÂU CHUYỆN CỦA GREENDS' : 'WHO WE ARE'}
               </p>
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
-                {isVi
-                  ? 'Đối tác chuyển đổi số BIM/CAD toàn diện cho doanh nghiệp AEC Việt Nam'
-                  : 'Comprehensive BIM & CAD transformation partner for Vietnam’s AEC industry'}
+              <h2 className="font-heading text-2xl sm:text-3xl text-[#0F172A] leading-[1.2] tracking-[-0.02em]">
+                {isVi ? (
+                  <>
+                    <span className="font-light">Đối tác chuyển đổi số </span>
+                    <span className="font-bold text-[#15803D]">BIM/CAD toàn diện</span>
+                    <span className="font-light"> cho doanh nghiệp AEC Việt Nam</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-light">Comprehensive </span>
+                    <span className="font-bold text-[#15803D]">BIM &amp; CAD partner</span>
+                    <span className="font-light"> for Vietnam’s AEC industry</span>
+                  </>
+                )}
               </h2>
               <p className="text-[15px] sm:text-base text-[#475569] leading-[1.65]">
                 {isVi
@@ -465,7 +485,7 @@ export default function AboutPage({ lang }) {
                   ? 'Với văn phòng tại TP. Hồ Chí Minh và Đà Nẵng, chúng tôi kết hợp trọn bộ phân phối bản quyền, tư vấn triển khai OpenBIM, đào tạo chuẩn hãng và gia công bản vẽ tiêu chuẩn Nhật/Âu — giúp các văn phòng kiến trúc, tư vấn kết cấu và tổng thầu tăng tốc hiệu quả dự án.'
                   : 'With offices in Ho Chi Minh City and Da Nang, we combine official software licensing, OpenBIM consulting, vendor-aligned training, and Japan/EU-grade shop drawing services to help architecture firms, engineering consultancies, and contractors deliver faster.'}
               </p>
-            </div>
+            </RevealOnScroll>
           </div>
         </div>
       </section>
@@ -510,16 +530,16 @@ export default function AboutPage({ lang }) {
               </Link>
             </div>
 
-            {/* Client logos marquee */}
-            <div className="relative overflow-hidden logo-surface bg-white border border-[#E2E8F0] rounded-2xl py-5">
+            {/* Client logos marquee with fine vertical dividers & pause-on-hover */}
+            <div className="relative overflow-hidden logo-surface bg-white border border-[#E2E8F0] rounded-2xl py-5 shadow-xs">
               <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-white to-transparent z-10" />
               <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-white to-transparent z-10" />
-              <div className="animate-marquee items-center gap-10 sm:gap-14">
+              <div className="animate-marquee hover:[animation-play-state:paused] items-center">
                 {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((logo, idx) => (
                   <div
                     key={`${logo.alt}-${idx}`}
                     title={logo.alt}
-                    className="h-12 px-3 flex items-center justify-center shrink-0 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
+                    className="h-12 px-7 sm:px-9 border-r border-slate-200/80 flex items-center justify-center shrink-0 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
                   >
                     <img
                       src={logo.src}
@@ -584,49 +604,48 @@ export default function AboutPage({ lang }) {
             </p>
           </div>
 
-          {/* 3-Column Certificates Grid (strict object-contain, Lightbox zoom) */}
+          {/* 3-Column Certificates Grid (strict object-contain, Lightbox zoom, staggered reveal) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {CERTIFICATES.map((cert) => (
-              <div
-                key={cert.id}
-                className="group bg-[#F8FAF9] rounded-2xl border border-[#E2E8F0] p-5 flex flex-col justify-between gap-4 hover:border-[#D1E3D8] hover:shadow-md transition-all"
-              >
-                <div className="space-y-4">
-                  {/* Strict object-contain certificate frame on crisp white */}
+            {CERTIFICATES.map((cert, idx) => (
+              <RevealOnScroll key={cert.id} delay={idx * 90} className="h-full">
+                <div className="group h-full bg-[#F8FAF9] rounded-2xl border border-[#E2E8F0] p-5 flex flex-col justify-between gap-4 hover:border-[#D1E3D8] hover:shadow-lg hover:shadow-emerald-950/5 transition-all">
+                  <div className="space-y-4">
+                    {/* Strict object-contain certificate frame on crisp white */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCert(cert)}
+                      className="w-full logo-surface bg-white border border-slate-200 rounded-xl p-3 aspect-[4/3] overflow-hidden flex items-center justify-center cursor-pointer relative group-hover:border-[#15803D]/50 transition"
+                    >
+                      <CertificateVisual cert={cert} isVi={isVi} />
+                      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#0F172A]/80 text-white text-[11px] font-medium px-2.5 py-1 opacity-0 group-hover:opacity-100 transition">
+                        <Expand className="w-3 h-3" />
+                        <span>{isVi ? 'Phóng to' : 'Zoom'}</span>
+                      </span>
+                    </button>
+
+                    <div>
+                      <span className="inline-block rounded-full bg-[#E8F5EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#166534] mb-2">
+                        {isVi ? cert.badgeVi : cert.badgeEn}
+                      </span>
+                      <h3 className="font-heading text-base font-bold text-[#0F172A] leading-snug">
+                        {isVi ? cert.titleVi : cert.titleEn}
+                      </h3>
+                      <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-[1.6]">
+                        {isVi ? cert.subtitleVi : cert.subtitleEn}
+                      </p>
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => setSelectedCert(cert)}
-                    className="w-full logo-surface bg-white border border-slate-200 rounded-xl p-3 aspect-[4/3] overflow-hidden flex items-center justify-center cursor-pointer relative group-hover:border-[#15803D]/50 transition"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#15803D] hover:text-[#166534] cursor-pointer transition pt-1"
                   >
-                    <CertificateVisual cert={cert} isVi={isVi} />
-                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#0F172A]/80 text-white text-[11px] font-medium px-2.5 py-1 opacity-0 group-hover:opacity-100 transition">
-                      <Expand className="w-3 h-3" />
-                      <span>{isVi ? 'Phóng to' : 'Zoom'}</span>
-                    </span>
+                    <Expand className="w-3.5 h-3.5" />
+                    <span>{isVi ? 'Xem rõ chứng nhận' : 'View certificate'}</span>
                   </button>
-
-                  <div>
-                    <span className="inline-block rounded-full bg-[#E8F5EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#166534] mb-2">
-                      {isVi ? cert.badgeVi : cert.badgeEn}
-                    </span>
-                    <h3 className="font-heading text-base font-bold text-[#0F172A] leading-snug">
-                      {isVi ? cert.titleVi : cert.titleEn}
-                    </h3>
-                    <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-[1.6]">
-                      {isVi ? cert.subtitleVi : cert.subtitleEn}
-                    </p>
-                  </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedCert(cert)}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#15803D] hover:text-[#166534] cursor-pointer transition pt-1"
-                >
-                  <Expand className="w-3.5 h-3.5" />
-                  <span>{isVi ? 'Xem rõ chứng nhận' : 'View certificate'}</span>
-                </button>
-              </div>
+              </RevealOnScroll>
             ))}
           </div>
         </div>
@@ -675,43 +694,49 @@ export default function AboutPage({ lang }) {
             </div>
           </div>
 
-          {/* Mid-page CTA Banner */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E3B26] to-[#14532D] p-7 sm:p-9 lg:p-10 text-white shadow-lg">
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <pattern id="about-mid-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-                  <path d="M 36 0 L 0 0 0 36" fill="none" stroke="white" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#about-mid-grid)" />
-            </svg>
+          {/* Mid-page Mesh Glow CTA Banner */}
+          <RevealOnScroll>
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] p-7 sm:p-9 lg:p-10 text-white shadow-xl shadow-emerald-950/15">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl"
+              />
 
-            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="max-w-2xl">
-                <h3 className="font-heading text-xl sm:text-2xl lg:text-[28px] font-bold text-white leading-snug">
-                  {isVi
-                    ? 'Khám phá hệ sinh thái dịch vụ BIM & Đào tạo của GreenDS'
-                    : 'Explore GreenDS’s BIM Consulting & Training Ecosystem'}
-                </h3>
-                <p className="mt-1.5 text-sm sm:text-base text-[#D1E7DA]">
-                  {isVi
-                    ? 'Tư vấn triển khai OpenBIM, đào tạo doanh nghiệp chuẩn Graphisoft Learn và gia công bản vẽ.'
-                    : 'OpenBIM consulting, Graphisoft Learn corporate training, and international shop drawing.'}
-                </p>
+              <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="max-w-2xl">
+                  <h3 className="font-heading text-xl sm:text-2xl lg:text-[28px] text-white leading-snug">
+                    {isVi ? (
+                      <>
+                        <span className="font-light text-[#D1E7DA]">Khám phá hệ sinh thái </span>
+                        <span className="font-bold text-white">dịch vụ BIM &amp; Đào tạo của GreenDS</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-light text-[#D1E7DA]">Explore GreenDS’s </span>
+                        <span className="font-bold text-white">BIM Consulting &amp; Training Ecosystem</span>
+                      </>
+                    )}
+                  </h3>
+                  <p className="mt-1.5 text-sm sm:text-base text-[#D1E7DA]">
+                    {isVi
+                      ? 'Tư vấn triển khai OpenBIM, đào tạo doanh nghiệp chuẩn Graphisoft Learn và gia công bản vẽ.'
+                      : 'OpenBIM consulting, Graphisoft Learn corporate training, and international shop drawing.'}
+                  </p>
+                </div>
+                <Link
+                  to="/dich-vu"
+                  className="group logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-md shrink-0 transition"
+                >
+                  <span>{isVi ? 'Xem dịch vụ GreenDS' : 'Explore Services'}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
-              <Link
-                to="/dich-vu"
-                className="logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-md shrink-0 transition"
-              >
-                {isVi ? 'Xem dịch vụ GreenDS' : 'Explore Services'}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
             </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
@@ -735,13 +760,15 @@ export default function AboutPage({ lang }) {
             {pillars.map((pillar, idx) => {
               const Icon = pillar.icon;
               return (
-                <div key={idx} className="flex flex-col items-start">
-                  <Icon className="w-10 h-10 text-[#15803D]" strokeWidth={1.5} />
-                  <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#475569] leading-[1.6]">{pillar.desc}</p>
-                </div>
+                <RevealOnScroll key={idx} delay={idx * 80}>
+                  <div className="flex flex-col items-start">
+                    <Icon className="w-10 h-10 text-[#15803D]" strokeWidth={1.5} />
+                    <h3 className="mt-4 font-heading text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#475569] leading-[1.6]">{pillar.desc}</p>
+                  </div>
+                </RevealOnScroll>
               );
             })}
           </div>
@@ -765,32 +792,31 @@ export default function AboutPage({ lang }) {
             </p>
           </div>
 
-          {/* 4-Column Landscape 16:10 Team Cards — Zero Duplicate Images, object-[50%_20%] */}
+          {/* 4-Column Landscape 16:10 Team Cards — Staggered Reveal, Slow Hover Zoom */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {TEAM_PROFILES.map((member) => (
-              <div
-                key={member.id}
-                className="group bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden flex flex-col hover:border-[#D1E3D8] hover:shadow-md transition-all"
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-[#EDF5F0]">
-                  <img
-                    src={member.photo}
-                    alt={isVi ? member.nameVi : member.nameEn}
-                    className="h-full w-full object-cover object-[50%_20%] group-hover:scale-105 transition-transform duration-500 ease-out"
-                  />
+            {TEAM_PROFILES.map((member, idx) => (
+              <RevealOnScroll key={member.id} delay={idx * 90} className="h-full">
+                <div className="group h-full bg-white rounded-2xl border border-[#E2E8F0] ring-1 ring-slate-900/5 overflow-hidden flex flex-col hover:border-[#D1E3D8] hover:shadow-xl hover:shadow-emerald-950/5 transition-all">
+                  <div className="aspect-[16/10] overflow-hidden bg-[#EDF5F0]">
+                    <img
+                      src={member.photo}
+                      alt={isVi ? member.nameVi : member.nameEn}
+                      className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col">
+                    <h3 className="font-heading text-base font-bold text-[#0F172A]">
+                      {isVi ? member.nameVi : member.nameEn}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] font-semibold text-[#15803D] mt-0.5">
+                      {isVi ? member.roleVi : member.roleEn}
+                    </p>
+                    <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-[1.6]">
+                      {isVi ? member.specialtyVi : member.specialtyEn}
+                    </p>
+                  </div>
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <h3 className="font-heading text-base font-bold text-[#0F172A]">
-                    {isVi ? member.nameVi : member.nameEn}
-                  </h3>
-                  <p className="text-xs sm:text-[13px] font-semibold text-[#15803D] mt-0.5">
-                    {isVi ? member.roleVi : member.roleEn}
-                  </p>
-                  <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-[1.6]">
-                    {isVi ? member.specialtyVi : member.specialtyEn}
-                  </p>
-                </div>
-              </div>
+              </RevealOnScroll>
             ))}
           </div>
         </div>
@@ -827,63 +853,63 @@ export default function AboutPage({ lang }) {
             </div>
           </div>
 
-          {/* Balanced 16:9 Photo (max-h-[480px], object-[50%_20%] — Zero Head Clipping) */}
-          <div className="max-w-5xl mx-auto overflow-hidden rounded-2xl border border-[#E2E8F0] shadow-sm aspect-[16/9] max-h-[480px] bg-[#0E3B26]">
-            <img
-              src="/images/team/greends-team-booth.jpg"
-              alt={isVi ? 'Không gian tư vấn và trình diễn giải pháp BIM thực tế của GreenDS' : 'GreenDS live BIM workspace and demonstration environment'}
-              className="h-full w-full object-cover object-[50%_20%]"
-            />
-          </div>
+          {/* Balanced 16:9 Photo (max-h-[480px], object-[50%_20%], Soft Elevated Shadow) */}
+          <RevealOnScroll>
+            <div className="group max-w-5xl mx-auto overflow-hidden rounded-2xl lg:rounded-3xl ring-1 ring-slate-900/5 shadow-xl shadow-emerald-950/5 aspect-[16/9] max-h-[480px] bg-[#0E3B26]">
+              <img
+                src="/images/team/greends-team-booth.jpg"
+                alt={isVi ? 'Không gian tư vấn và trình diễn giải pháp BIM thực tế của GreenDS' : 'GreenDS live BIM workspace and demonstration environment'}
+                className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+            </div>
+          </RevealOnScroll>
         </div>
       </section>
 
-      {/* 9. CTA BÁO GIÁ / HỢP TÁC CUỐI TRANG — Soft #F4F7F5 above Dark Footer */}
+      {/* 9. CTA BÁO GIÁ / HỢP TÁC CUỐI TRANG — Soft #F4F7F5 with Mesh Glow Card */}
       <section className="bg-[#F4F7F5] py-16 lg:py-20 border-t border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0E3B26] to-[#14532D] p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-white shadow-xl">
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <pattern id="about-bottom-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-                  <path d="M 44 0 L 0 0 0 44" fill="none" stroke="white" strokeWidth="1" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#about-bottom-grid)" />
-            </svg>
+          <RevealOnScroll>
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] p-7 sm:p-10 lg:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-white shadow-xl shadow-emerald-950/15">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-teal-400/15 blur-3xl"
+              />
 
-            <div className="relative max-w-2xl">
-              <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-[1.2] tracking-[-0.02em]">
-                {isVi ? (
-                  <>
-                    <span className="font-light text-[#D1E7DA]">Bắt đầu hành trình chuyển đổi số cùng </span>
-                    <span className="font-bold text-white">GreenDS</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="font-light text-[#D1E7DA]">Start your digital transformation with </span>
-                    <span className="font-bold text-white">GreenDS</span>
-                  </>
-                )}
-              </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-[#D1E7DA]">
-                {isVi
-                  ? 'Kết nối trực tiếp đội ngũ tư vấn tại TP. Hồ Chí Minh & Đà Nẵng để nhận lộ trình phù hợp nhất.'
-                  : 'Connect directly with our Ho Chi Minh City & Da Nang teams for a tailored consultation.'}
-              </p>
+              <div className="relative max-w-2xl">
+                <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold text-white leading-[1.2] tracking-[-0.02em]">
+                  {isVi ? (
+                    <>
+                      <span className="font-light text-[#D1E7DA]">Bắt đầu hành trình chuyển đổi số cùng </span>
+                      <span className="font-bold text-white">GreenDS</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-light text-[#D1E7DA]">Start your digital transformation with </span>
+                      <span className="font-bold text-white">GreenDS</span>
+                    </>
+                  )}
+                </h2>
+                <p className="mt-2.5 text-sm sm:text-base text-[#D1E7DA]">
+                  {isVi
+                    ? 'Kết nối trực tiếp đội ngũ tư vấn tại TP. Hồ Chí Minh & Đà Nẵng để nhận lộ trình phù hợp nhất.'
+                    : 'Connect directly with our Ho Chi Minh City & Da Nang teams for a tailored consultation.'}
+                </p>
+              </div>
+
+              <Link
+                to="/lien-he"
+                className="group relative logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg shrink-0 transition"
+              >
+                <span>{isVi ? 'Liên hệ với chúng tôi' : 'Contact Us'}</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
-
-            <Link
-              to="/lien-he"
-              className="relative logo-surface logo-text-dark inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#0E3B26] hover:bg-[#E8F5EC] shadow-lg shrink-0 transition"
-            >
-              {isVi ? 'Liên hệ với chúng tôi' : 'Contact Us'}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 

@@ -21,7 +21,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
-import ScrollReveal from '../components/ScrollReveal';
+import RevealOnScroll from '../components/ui/RevealOnScroll';
 import SoftwareCard from '../components/SoftwareCard';
 import { PRODUCT_GROUPS, PRODUCTS } from '../data/products';
 import { useCms, getMergedProducts, cmsPostsToNews } from '../data/cmsStore';
@@ -363,9 +363,9 @@ export default function HomePage({ lang }) {
         <div className="relative overflow-hidden logo-surface bg-white dark:bg-white/95 py-3 rounded-2xl max-w-7xl mx-auto">
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
-          <div className="animate-marquee items-center gap-10 sm:gap-12">
+          <div className="animate-marquee hover:[animation-play-state:paused] items-center">
             {[...VENDOR_LOGOS, ...VENDOR_LOGOS].map((item, i) => (
-              <div key={i} className="h-20 sm:h-24 px-3 flex items-center justify-center shrink-0 opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300">
+              <div key={i} className="h-20 sm:h-24 px-7 sm:px-9 border-r border-slate-200/80 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300">
                 <img
                   src={item.src}
                   alt={item.alt}
@@ -379,15 +379,15 @@ export default function HomePage({ lang }) {
 
       {/* 3. 4 ĐIỂM NỔI BẬT GREENDS (#F4F7F5 Soft Cool Slate Surface) */}
       <section className="py-16 lg:py-20 bg-[#F4F7F5] border-b border-slate-200/80">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D] mb-2">
                 {lang === 'vi' ? 'GIÁ TRỊ CỐT LÕI' : 'WHY GREENDS'}
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                <span className="text-[#0F172A]">{lang === 'vi' ? '4 Điểm Nổi bật ' : '4 Key '}</span>
-                <span className="text-[#64748B]">{lang === 'vi' ? 'tại GreenDS' : 'Advantages'}</span>
+              <h2 className="font-display text-3xl sm:text-4xl tracking-tight">
+                <span className="font-light text-[#0F172A]">{lang === 'vi' ? '4 Điểm Nổi bật ' : '4 Key '}</span>
+                <span className="font-bold text-[#15803D]">{lang === 'vi' ? 'tại GreenDS' : 'Advantages'}</span>
               </h2>
             </div>
             <p className="text-sm text-[#475569] max-w-md">
@@ -395,42 +395,44 @@ export default function HomePage({ lang }) {
                 ? 'Thành lập từ 2015 — đồng hành cùng doanh nghiệp Kiến trúc & Xây dựng với bản quyền chính hãng và hỗ trợ kỹ thuật chuyên sâu.'
                 : 'Founded in 2015 — empowering AEC firms with genuine software licenses and certified technical support.'}
             </p>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
             {(lang === 'vi' ? COMPANY_INFO.highlightsVi : COMPANY_INFO.highlightsEn).map((h, i) => {
               const Icon = HIGHLIGHT_ICONS[i] || BadgeCheck;
               return (
-                <div key={h.title} className="pt-6 border-t-2 border-slate-200 hover:border-[#15803D] transition-colors">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#E8F5EC] text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
-                      <Icon className="w-6 h-6" strokeWidth={1.75} />
+                <RevealOnScroll key={h.title} delay={i * 90}>
+                  <div className="pt-6 border-t-2 border-slate-200 hover:border-[#15803D] transition-colors">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-[#E8F5EC] text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
+                        <Icon className="w-6 h-6" strokeWidth={1.75} />
+                      </div>
+                      <span className="font-display text-2xl font-bold text-[#CBD5E1] dark:text-slate-600">0{i + 1}</span>
                     </div>
-                    <span className="font-display text-2xl font-bold text-[#CBD5E1] dark:text-slate-600">0{i + 1}</span>
+                    <h3 className="font-display text-lg font-bold text-[#0F172A] mb-2">
+                      {h.title}
+                    </h3>
+                    <p className="text-sm text-[#475569] leading-relaxed">
+                      {h.desc}
+                    </p>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#0F172A] mb-2">
-                    {h.title}
-                  </h3>
-                  <p className="text-sm text-[#475569] leading-relaxed">
-                    {h.desc}
-                  </p>
-                </div>
+                </RevealOnScroll>
               );
             })}
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* 4. DOANH NGHIỆP TIN DÙNG & GIẢI THƯỞNG (#FFFFFF Primary Surface + #F8FAF9 Cards) */}
       <section className="py-16 sm:py-20 bg-white">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Header Row */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight">
-              <span className="text-[#0F172A]">
+          <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] leading-[1.12] tracking-tight">
+              <span className="font-light text-[#0F172A]">
                 {lang === 'vi' ? 'Được tin dùng bởi ' : 'Trusted by '}
               </span>
-              <span className="text-[#64748B]">
+              <span className="font-bold text-[#15803D]">
                 {lang === 'vi' ? 'Các Doanh nghiệp Kiến trúc Hàng đầu' : "Vietnam's Leading AEC Firms"}
               </span>
             </h2>
@@ -439,66 +441,71 @@ export default function HomePage({ lang }) {
                 ? 'Đồng hành chuyển đổi số BIM từ năm 2015.'
                 : 'Empowering BIM transformation since 2015.'}
             </p>
-          </div>
+          </RevealOnScroll>
 
           {/* 2 Spacious Feature Cards (#F8FAF9 Subtle Card Surface) */}
           <div className="grid lg:grid-cols-12 gap-7 items-stretch">
             {/* Quote Card */}
-            <div className="lg:col-span-5 bg-[#F8FAF9] rounded-2xl border border-slate-200 p-8 sm:p-10 flex flex-col justify-between space-y-6">
-              <Quote className="w-10 h-10 text-[#15803D]/30" />
-              <p className="text-lg sm:text-xl font-medium text-[#0F172A] leading-relaxed">
-                {lang === 'vi'
-                  ? '“Suốt những năm qua GreenDS là địa chỉ uy tín được các tập đoàn lớn như FPT, AWAY GROUP, VACS, VMTs, TODA… tin tưởng lựa chọn trong chuyển đổi số BIM & Archicad.”'
-                  : '“GreenDS has been the trusted BIM & Archicad partner for leading enterprises including FPT, AWAY GROUP, VACS, VMTs, and TODA.”'}
-              </p>
-              <div className="pt-3 border-t border-slate-200 text-sm font-bold text-[#15803D]">
-                — {lang === 'vi' ? 'Hồ sơ Năng lực GreenDS (từ 2015)' : 'GreenDS Track Record (since 2015)'}
-              </div>
-            </div>
-
-            {/* Award & Certificate Card */}
-            <div className="lg:col-span-7 bg-[#F8FAF9] rounded-2xl border border-slate-200 p-8 sm:p-10 grid sm:grid-cols-12 gap-7 items-center">
-              <div className="sm:col-span-5">
-                <img
-                  src="/images/wp/banners/Chung-nhang-best-seller-2018.jpg"
-                  alt="Chứng nhận Best Seller Châu Á 2018 - Graphisoft"
-                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-200 shadow-sm"
-                />
-              </div>
-              <div className="sm:col-span-7 space-y-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-xs sm:text-sm font-bold text-[#166534]">
-                  🏆 GRAPHISOFT Asia Best Seller 2018
-                </span>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug">
+            <RevealOnScroll className="lg:col-span-5">
+              <div className="h-full bg-[#F8FAF9] rounded-2xl lg:rounded-3xl border border-slate-200 ring-1 ring-slate-900/5 shadow-lg shadow-emerald-950/5 p-8 sm:p-10 flex flex-col justify-between space-y-6">
+                <Quote className="w-10 h-10 text-[#15803D]/30" />
+                <p className="text-lg sm:text-xl font-medium text-[#0F172A] leading-relaxed border-l-4 border-[#15803D] pl-5">
                   {lang === 'vi'
-                    ? 'Vinh danh Best Seller khu vực Châu Á'
-                    : 'Honored as Asia Best Seller'}
-                </h3>
-                <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                  {lang === 'vi'
-                    ? 'Năm 2018, GreenDS tự hào được hãng GRAPHISOFT trao tặng danh hiệu Best Seller khu vực Châu Á — khẳng định uy tín và năng lực kỹ thuật hàng đầu.'
-                    : 'In 2018, GreenDS was honored by GRAPHISOFT as Best Seller in Asia — affirming our technical excellence.'}
+                    ? '“Suốt những năm qua GreenDS là địa chỉ uy tín được các tập đoàn lớn như FPT, AWAY GROUP, VACS, VMTs, TODA… tin tưởng lựa chọn trong chuyển đổi số BIM & Archicad.”'
+                    : '“GreenDS has been the trusted BIM & Archicad partner for leading enterprises including FPT, AWAY GROUP, VACS, VMTs, and TODA.”'}
                 </p>
-                <div className="text-sm font-semibold text-[#15803D]">
-                  {lang === 'vi' ? '✓ Official Partner cao nhất tại Việt Nam' : '✓ Highest-tier Official Partner in Vietnam'}
+                <div className="pt-3 border-t border-slate-200 text-sm font-bold text-[#15803D]">
+                  — {lang === 'vi' ? 'Hồ sơ Năng lực GreenDS (từ 2015)' : 'GreenDS Track Record (since 2015)'}
                 </div>
               </div>
-            </div>
+            </RevealOnScroll>
+
+            {/* Award & Certificate Card */}
+            <RevealOnScroll delay={100} className="lg:col-span-7">
+              <div className="h-full bg-[#F8FAF9] rounded-2xl lg:rounded-3xl border border-slate-200 ring-1 ring-slate-900/5 shadow-lg shadow-emerald-950/5 p-8 sm:p-10 grid sm:grid-cols-12 gap-7 items-center">
+                <div className="sm:col-span-5 logo-surface bg-white border border-slate-200 rounded-xl p-2 aspect-[4/3] flex items-center justify-center shadow-sm">
+                  <img
+                    src="/images/wp/banners/Chung-nhang-best-seller-2018.jpg"
+                    alt="Chứng nhận Best Seller Châu Á 2018 - Graphisoft"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="sm:col-span-7 space-y-4">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-xs sm:text-sm font-bold text-[#166534]">
+                    🏆 GRAPHISOFT Asia Best Seller 2018
+                  </span>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug">
+                    {lang === 'vi'
+                      ? 'Vinh danh Best Seller khu vực Châu Á'
+                      : 'Honored as Asia Best Seller'}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                    {lang === 'vi'
+                      ? 'Năm 2018, GreenDS tự hào được hãng GRAPHISOFT trao tặng danh hiệu Best Seller khu vực Châu Á — khẳng định uy tín và năng lực kỹ thuật hàng đầu.'
+                      : 'In 2018, GreenDS was honored by GRAPHISOFT as Best Seller in Asia — affirming our technical excellence.'}
+                  </p>
+                  <div className="text-sm font-semibold text-[#15803D]">
+                    {lang === 'vi' ? '✓ Official Partner cao nhất tại Việt Nam' : '✓ Highest-tier Official Partner in Vietnam'}
+                  </div>
+                </div>
+              </div>
+            </RevealOnScroll>
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* 4B. LOGO KHÁCH HÀNG + VIDEO GIỚI THIỆU HTV9 (#F4F7F5 Unified Trust Section) */}
       <section className="py-16 sm:py-20 bg-[#F4F7F5] border-y border-slate-200/80">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           {/* Enterprise Clients Marquee */}
-          <div>
+          <RevealOnScroll>
             <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D]">
                 {lang === 'vi' ? 'DOANH NGHIỆP TIN TƯỞNG LỰA CHỌN GREENDS' : 'TRUSTED BY LEADING ENTERPRISES'}
               </div>
-              <h3 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A]">
-                {lang === 'vi' ? 'Khách hàng & Đối tác Doanh nghiệp' : 'Enterprise Clients'}
+              <h3 className="font-display text-3xl sm:text-4xl text-[#0F172A]">
+                <span className="font-light">{lang === 'vi' ? 'Khách hàng & ' : 'Enterprise '}</span>
+                <span className="font-bold text-[#15803D]">{lang === 'vi' ? 'Đối tác Doanh nghiệp' : 'Clients'}</span>
               </h3>
               <p className="text-sm sm:text-base text-[#475569]">
                 {lang === 'vi'
@@ -507,40 +514,40 @@ export default function HomePage({ lang }) {
               </p>
             </div>
 
-            <div className="relative overflow-hidden logo-surface bg-white dark:bg-white/95 border border-slate-200/80 py-6 rounded-2xl space-y-7 shadow-2xs">
-              <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
-              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
+            <div className="relative overflow-hidden logo-surface bg-white dark:bg-white/95 border border-slate-200/80 py-6 rounded-2xl space-y-6 shadow-xs">
+              <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
+              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
 
               {/* Row A -> Left */}
-              <div className="animate-marquee items-center gap-12 sm:gap-14">
+              <div className="animate-marquee hover:[animation-play-state:paused] items-center">
                 {[...CLIENT_LOGOS.slice(0, 9), ...CLIENT_LOGOS.slice(0, 9)].map((c, i) => (
-                  <div key={i} className="h-24 px-3 flex items-center justify-center shrink-0">
+                  <div key={i} className="h-20 px-8 sm:px-10 border-r border-slate-200/80 flex items-center justify-center shrink-0">
                     <img
                       src={c.src}
                       alt={c.alt}
-                      className="h-20 sm:h-24 max-w-[220px] w-auto object-contain opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300"
+                      className="h-16 sm:h-20 max-w-[200px] w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300"
                     />
                   </div>
                 ))}
               </div>
 
               {/* Row B -> Right */}
-              <div className="animate-marquee-reverse items-center gap-12 sm:gap-14">
+              <div className="animate-marquee-reverse hover:[animation-play-state:paused] items-center">
                 {[...CLIENT_LOGOS.slice(9), ...CLIENT_LOGOS.slice(9)].map((c, i) => (
-                  <div key={i} className="h-24 px-3 flex items-center justify-center shrink-0">
+                  <div key={i} className="h-20 px-8 sm:px-10 border-r border-slate-200/80 flex items-center justify-center shrink-0">
                     <img
                       src={c.src}
                       alt={c.alt}
-                      className="h-20 sm:h-24 max-w-[220px] w-auto object-contain opacity-95 hover:opacity-100 hover:scale-105 transition-all duration-300"
+                      className="h-16 sm:h-20 max-w-[200px] w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300"
                     />
                   </div>
                 ))}
               </div>
             </div>
-          </div>
+          </RevealOnScroll>
 
           {/* 2-Column Editorial HTV9 Video Feature */}
-          <div className="pt-12 border-t border-slate-200 grid lg:grid-cols-12 gap-8 items-center">
+          <RevealOnScroll className="pt-12 border-t border-slate-200 grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D]">
                 {lang === 'vi' ? 'PHÓNG SỰ TRUYỀN HÌNH HTV9 HD' : 'HTV9 TELEVISION FEATURE'}
@@ -563,15 +570,16 @@ export default function HomePage({ lang }) {
               <div className="pt-1">
                 <Link
                   to="/ve-greends"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#166534] transition-colors"
+                  className="group inline-flex items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#166534] transition-colors"
                 >
-                  {lang === 'vi' ? 'Tìm hiểu thêm về GreenDS' : 'Learn more about GreenDS'} <ArrowRight className="w-4 h-4" />
+                  <span>{lang === 'vi' ? 'Tìm hiểu thêm về GreenDS' : 'Learn more about GreenDS'}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-7 max-w-4xl w-full">
-              <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-slate-900">
+              <div className="aspect-video w-full rounded-2xl lg:rounded-3xl overflow-hidden shadow-xl shadow-emerald-950/10 ring-1 ring-slate-900/5 bg-slate-900">
                 <iframe
                   src="https://www.youtube.com/embed/G-A79KKpSss"
                   title="Phóng sự HTV9 GreenDS Archicad BIM"
@@ -581,71 +589,75 @@ export default function HomePage({ lang }) {
                 />
               </div>
             </div>
-          </div>
-        </ScrollReveal>
+          </RevealOnScroll>
+        </div>
       </section>
 
       {/* 5. FLAGSHIP SOFTWARE CATALOG GRID (Airy Light Gradient #EDF5F0 -> #F8FAF9) */}
       <section className="py-16 lg:py-20 bg-gradient-to-b from-[#EDF5F0] to-[#F8FAF9] border-t border-emerald-900/5">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div>
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D] mb-2">
                 {lang === 'vi' ? 'DANH MỤC GIẢI PHÁP' : 'SOFTWARE PORTFOLIO'}
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                <span className="text-[#0F172A]">{lang === 'vi' ? 'Phần mềm ' : 'Flagship '}</span>
-                <span className="text-[#15803D]">{lang === 'vi' ? 'Bản quyền Chính hãng' : 'Licensed Software'}</span>
+              <h2 className="font-display text-3xl sm:text-4xl tracking-tight">
+                <span className="font-light text-[#0F172A]">{lang === 'vi' ? 'Phần mềm ' : 'Flagship '}</span>
+                <span className="font-bold text-[#15803D]">{lang === 'vi' ? 'Bản quyền Chính hãng' : 'Licensed Software'}</span>
               </h2>
             </div>
             <Link
               to="/san-pham"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-[#0F172A] border border-[#CBD5E1] hover:border-[#15803D] hover:text-[#15803D] text-sm font-semibold transition-colors shadow-2xs"
+              className="group inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-[#0F172A] border border-[#CBD5E1] hover:border-[#15803D] hover:text-[#15803D] text-sm font-semibold transition-colors shadow-2xs"
             >
-              <span>{t.solutionsViewAll}</span>
+              <span>{t.solutionsViewAll.replace(/\s*→\s*$/, '')}</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {flagshipProducts.map((p) => (
-              <SoftwareCard key={p.slug} product={p} lang={lang} />
+            {flagshipProducts.map((p, idx) => (
+              <RevealOnScroll key={p.slug} delay={idx * 80} className="h-full">
+                <SoftwareCard product={p} lang={lang} />
+              </RevealOnScroll>
             ))}
           </div>
 
           {/* 4 Solution Suites Row (Crisp White Cards + #E8F5EC Icon Box) */}
           <div className="mt-10 pt-8 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {PRODUCT_GROUPS.map((grp) => {
+            {PRODUCT_GROUPS.map((grp, idx) => {
               const Icon = GROUP_ICONS[grp.icon];
               const count = PRODUCTS.filter((p) => p.group === grp.id).length;
               return (
-                <Link
-                  key={grp.id}
-                  to={`/san-pham?group=${grp.id}`}
-                  className="group flex items-start gap-3 p-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#D1E3D8] hover:shadow-sm transition-all"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#15803D] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" strokeWidth={1.75} />
-                  </div>
-                  <div>
-                    <div className="font-display font-bold text-[#0F172A] text-sm group-hover:text-[#15803D] transition-colors">
-                      {lang === 'vi' ? grp.nameVi : grp.nameEn}
+                <RevealOnScroll key={grp.id} delay={idx * 80}>
+                  <Link
+                    to={`/san-pham?group=${grp.id}`}
+                    className="group flex items-start gap-3 p-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#D1E3D8] hover:shadow-md hover:shadow-emerald-950/5 transition-all"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#15803D] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5" strokeWidth={1.75} />
                     </div>
-                    <div className="text-xs text-[#64748B] mt-0.5">{count} {lang === 'vi' ? 'sản phẩm' : 'products'}</div>
-                  </div>
-                </Link>
+                    <div>
+                      <div className="font-display font-bold text-[#0F172A] text-sm group-hover:text-[#15803D] transition-colors">
+                        {lang === 'vi' ? grp.nameVi : grp.nameEn}
+                      </div>
+                      <div className="text-xs text-[#64748B] mt-0.5">{count} {lang === 'vi' ? 'sản phẩm' : 'products'}</div>
+                    </div>
+                  </Link>
+                </RevealOnScroll>
               );
             })}
           </div>
-        </ScrollReveal>
+        </div>
       </section>
 
       {/* 6. BEFORE / AFTER SLIDER (#FFFFFF Primary Surface so 3D Renders Pop) */}
       <section className="py-16 bg-white border-t border-slate-200/80">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <RevealOnScroll className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-7">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              <span className="text-[#0F172A]">{lang === 'vi' ? 'So sánh Trực quan ' : 'Interactive '}</span>
-              <span className="text-[#64748B]">Before / After</span>
+            <h2 className="font-display text-3xl sm:text-4xl tracking-tight">
+              <span className="font-light text-[#0F172A]">{lang === 'vi' ? 'So sánh Trực quan ' : 'Interactive '}</span>
+              <span className="font-bold text-[#15803D]">Before / After</span>
             </h2>
             <p className="text-[#475569] text-sm sm:text-base mt-1.5">{t.compareDesc}</p>
           </div>
@@ -656,89 +668,104 @@ export default function HomePage({ lang }) {
             beforeLabel={lang === 'vi' ? 'BEFORE · Mô hình BIM / CAD' : 'BEFORE · BIM / CAD Model'}
             afterLabel={lang === 'vi' ? 'AFTER · Render Thực tế 3D' : 'AFTER · Photorealistic 3D Render'}
           />
-        </ScrollReveal>
+        </RevealOnScroll>
       </section>
 
-      {/* 7. IGNITE GRAPHISOFT EVENT BANNER (Dark Gradient Accent Card on #FFFFFF Surface) */}
+      {/* 7. IGNITE GRAPHISOFT EVENT BANNER (Mesh Glow Dark Card on #FFFFFF Surface) */}
       <section className="pb-16 pt-2 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-gradient-to-br from-[#0B2E1E] to-[#14532D] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#D1E7DA] mb-1.5">
-                EVENTS &amp; COMMUNITY
+          <RevealOnScroll>
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl shadow-emerald-950/15">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl"
+              />
+
+              <div className="relative">
+                <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#D1E7DA] mb-1.5">
+                  EVENTS &amp; COMMUNITY
+                </div>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">{t.igniteTitle}</h3>
+                <p className="text-[#D1E7DA] text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">{t.igniteDesc}</p>
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">{t.igniteTitle}</h3>
-              <p className="text-[#D1E7DA] text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">{t.igniteDesc}</p>
+              <div className="relative flex flex-wrap gap-3 shrink-0">
+                <Link
+                  to="/cuoc-thi-bim"
+                  className="px-5 py-2.5 rounded-full bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors"
+                >
+                  {lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'BIM Competition'}
+                </Link>
+                <a
+                  href={COMPANY_INFO.igniteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group logo-surface logo-text-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0E3B26] font-bold text-sm hover:bg-[#E8F5EC] transition-colors"
+                >
+                  <span>{t.igniteCta.replace(/\s*↗\s*$/, '')}</span>
+                  <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </a>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
-              <Link
-                to="/cuoc-thi-bim"
-                className="px-5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors"
-              >
-                {lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'BIM Competition'}
-              </Link>
-              <a
-                href={COMPANY_INFO.igniteUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="logo-surface logo-text-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#0E3B26] font-bold text-sm hover:bg-[#E8F5EC] transition-colors"
-              >
-                {t.igniteCta} <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
+          </RevealOnScroll>
         </div>
       </section>
 
       {/* 8. TIN TỨC & SỰ KIỆN (#F4F7F5 Soft Surface + #FFFFFF Cards) */}
       <section className="py-16 bg-[#F4F7F5] border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-8">
-            <h2 className="font-display text-3xl font-bold tracking-tight">
-              <span className="text-[#0F172A]">{lang === 'vi' ? 'Tin tức ' : 'Latest '}</span>
-              <span className="text-[#64748B]">{lang === 'vi' ? '& Sự kiện' : '& Events'}</span>
+          <RevealOnScroll className="flex items-end justify-between mb-8">
+            <h2 className="font-display text-3xl tracking-tight">
+              <span className="font-light text-[#0F172A]">{lang === 'vi' ? 'Tin tức ' : 'Latest '}</span>
+              <span className="font-bold text-[#15803D]">{lang === 'vi' ? '& Sự kiện' : '& Events'}</span>
             </h2>
-            <Link to="/tin-tuc" className="text-sm font-semibold text-[#15803D] hover:text-[#166534] transition-colors">
-              {t.newsAll}
+            <Link to="/tin-tuc" className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] transition-colors">
+              <span>{t.newsAll.replace(/\s*→\s*$/, '')}</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
-          </div>
+          </RevealOnScroll>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {newsList.map((post) => (
-              <Link
-                key={post.id}
-                to={`/tin-tuc/${post.slug}`}
-                className="group bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] hover:border-emerald-500/40 hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
-                  {post.image && (
-                    <div className="h-44 w-full overflow-hidden bg-slate-100">
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
+            {newsList.map((post, idx) => (
+              <RevealOnScroll key={post.id} delay={idx * 90} className="h-full">
+                <Link
+                  to={`/tin-tuc/${post.slug}`}
+                  className="group h-full bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] ring-1 ring-slate-900/5 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-950/5 transition-all flex flex-col justify-between"
+                >
+                  <div>
+                    {post.image && (
+                      <div className="h-44 w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      </div>
+                    )}
+                    <div className="p-5 pb-4">
+                      <div className="flex items-center justify-between text-xs text-[#64748B] mb-2.5">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5EC] text-[#166534] font-semibold">
+                          {post.categories[0] || 'GreenDS'}
+                        </span>
+                        <span className="flex items-center gap-1 font-mono">
+                          <Calendar className="w-3.5 h-3.5" /> {String(post.date || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1')}
+                        </span>
+                      </div>
+                      <h3 className="font-display font-bold text-[#0F172A] text-base leading-snug mb-2 line-clamp-2 group-hover:text-[#15803D] transition-colors">
+                        {cleanHomeTitle(post.title)}
+                      </h3>
+                      <p className="text-sm text-[#475569] line-clamp-2">{cleanPostExcerpt(post.excerpt)}</p>
                     </div>
-                  )}
-                  <div className="p-5 pb-4">
-                    <div className="flex items-center justify-between text-xs text-[#64748B] mb-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5EC] text-[#166534] font-semibold">
-                        {post.categories[0] || 'GreenDS'}
-                      </span>
-                      <span className="flex items-center gap-1 font-mono">
-                        <Calendar className="w-3.5 h-3.5" /> {String(post.date || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1')}
-                      </span>
-                    </div>
-                    <h3 className="font-display font-bold text-[#0F172A] text-base leading-snug mb-2 line-clamp-2 group-hover:text-[#15803D] transition-colors">
-                      {cleanHomeTitle(post.title)}
-                    </h3>
-                    <p className="text-sm text-[#475569] line-clamp-2">{cleanPostExcerpt(post.excerpt)}</p>
                   </div>
-                </div>
-                <div className="px-5 pb-4 text-xs font-semibold text-[#15803D]">
-                  {lang === 'vi' ? 'Đọc tiếp →' : 'Read more →'}
-                </div>
-              </Link>
+                  <div className="px-5 pb-4 inline-flex items-center gap-1 text-xs font-semibold text-[#15803D]">
+                    <span>{lang === 'vi' ? 'Đọc tiếp' : 'Read more'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              </RevealOnScroll>
             ))}
           </div>
         </div>
@@ -746,10 +773,10 @@ export default function HomePage({ lang }) {
 
       {/* 9. FAQ (#FFFFFF Primary Surface + #F4F9F6 Active Card) */}
       <section id="faq" className="py-16 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display text-3xl font-bold text-center mb-8 tracking-tight">
-            <span className="text-[#0F172A]">{lang === 'vi' ? 'Câu hỏi ' : 'Frequently Asked '}</span>
-            <span className="text-[#64748B]">{lang === 'vi' ? 'Thường gặp' : 'Questions'}</span>
+        <RevealOnScroll className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="font-display text-3xl text-center mb-8 tracking-tight">
+            <span className="font-light text-[#0F172A]">{lang === 'vi' ? 'Câu hỏi ' : 'Frequently Asked '}</span>
+            <span className="font-bold text-[#15803D]">{lang === 'vi' ? 'Thường gặp' : 'Questions'}</span>
           </h2>
           <div className="space-y-3">
             {t.faqs.map((item, idx) => {
@@ -777,22 +804,44 @@ export default function HomePage({ lang }) {
               );
             })}
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
 
-      {/* 10. FINAL CTA (Dark Green Gradient #0E3B26 -> #14532D, clearly separated from #0D1512 Footer) */}
-      <section className="py-14 sm:py-16 bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <h2 className="font-display text-3xl font-bold text-white text-balance">{t.ctaBannerTitle}</h2>
-          <p className="text-[#D1E7DA] text-sm sm:text-base max-w-2xl mx-auto text-balance">{t.ctaBannerDesc}</p>
-          <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Link to="/bao-gia" className="cta-contact-btn logo-surface logo-text-dark px-8 py-4 rounded-2xl bg-white text-[#0E3B26] font-display font-extrabold text-base tracking-wide shadow-lg hover:bg-[#E8F5EC]">
-              {t.btnQuote}
-            </Link>
-            <a href={`tel:${COMPANY_INFO.hotlineRaw}`} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition-colors">
-              <Phone className="w-4 h-4" /> {COMPANY_INFO.hotline}
-            </a>
-          </div>
+      {/* 10. FINAL CTA (Mesh Glow Dark Green Card above #0D1512 Footer) */}
+      <section className="py-14 sm:py-16 bg-[#F4F7F5] border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <RevealOnScroll>
+            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] px-6 py-12 sm:px-12 sm:py-14 text-white text-center space-y-4 shadow-xl shadow-emerald-950/15">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-20 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-24 -left-20 w-80 h-80 rounded-full bg-teal-400/15 blur-3xl"
+              />
+
+              <div className="relative max-w-3xl mx-auto space-y-4">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white text-balance">{t.ctaBannerTitle}</h2>
+                <p className="text-[#D1E7DA] text-sm sm:text-base max-w-2xl mx-auto text-balance">{t.ctaBannerDesc}</p>
+                <div className="flex flex-wrap justify-center gap-4 pt-2">
+                  <Link
+                    to="/lien-he"
+                    className="group logo-surface logo-text-dark inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#0E3B26] font-display font-bold text-sm sm:text-base shadow-lg hover:bg-[#E8F5EC] transition"
+                  >
+                    <span>{t.btnQuote}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                  <a
+                    href={`tel:${COMPANY_INFO.hotlineRaw}`}
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full border border-white/35 bg-white/10 text-white font-semibold text-sm hover:bg-white/20 transition-colors"
+                  >
+                    <Phone className="w-4 h-4" /> {COMPANY_INFO.hotline}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </RevealOnScroll>
         </div>
       </section>
     </div>
