@@ -123,14 +123,19 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
   const bannerCta = promoCms ? (lang === 'vi' ? promoCms.ctaVi : promoCms.ctaEn) : t.promoCta;
   const bannerLink = promoCms?.link || '/bao-gia?product=archicad';
 
+  const isProductsActive = pathname.startsWith('/san-pham');
+  const isServicesActive = pathname.startsWith('/dich-vu');
+  const isNewsActive = pathname.startsWith('/tin-tuc');
+  const isAboutActive = pathname === '/ve-greends' || pathname === '/cuoc-thi-bim' || pathname === '/archicad-bim-competition';
+
   return (
     <>
     <header className="fixed top-0 inset-x-0 z-50">
       {/* Top Promo Bar */}
       {bannerEnabled && (
-        <div className="bg-[#14532D] text-white text-xs sm:text-sm py-2 px-4 relative">
+        <div className="bg-gradient-to-r from-[#0E3B26] to-[#14532D] text-white text-xs sm:text-sm py-2 px-4 relative">
           <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 pr-6 text-center">
-            <span className="bg-white/20 px-2 py-0.5 rounded text-[11px] font-bold tracking-wide shrink-0">
+            <span className="bg-white/15 px-2 py-0.5 rounded text-[11px] font-bold tracking-wide shrink-0">
               {bannerBadge}
             </span>
             <Link to={bannerLink} className="hover:underline font-medium truncate">
@@ -147,12 +152,12 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
         </div>
       )}
 
-      {/* Full-width Backdrop Navbar on scroll (prevents peeking content at edges) */}
+      {/* Clean White Header Surface with Crisp Slate Border */}
       <div
         className={`transition-all duration-300 relative ${
           scrolled
-            ? 'w-full bg-[#FAF9F6]/90 dark:bg-[#07140e]/90 backdrop-blur-xl border-b border-slate-200/70 dark:border-emerald-500/20 shadow-md shadow-slate-900/10'
-            : 'bg-[#FAF9F6]/80 dark:bg-[#07140e]/80 backdrop-blur-xl border-b border-slate-200/60 dark:border-emerald-500/15'
+            ? 'w-full bg-white/95 dark:bg-[#07140e]/95 backdrop-blur-xl border-b border-slate-200 dark:border-emerald-500/20 shadow-sm shadow-slate-900/5'
+            : 'bg-white dark:bg-[#07140e] border-b border-slate-200 dark:border-emerald-500/15'
         }`}
         onMouseLeave={() => {
           setMegaOpen(false);
@@ -173,10 +178,10 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
             />
           </Link>
 
-          {/* Desktop Navigation (4 clean items) */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700">
+          {/* Desktop Navigation (4 clean items with clear #15803D active indicator) */}
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700 dark:text-slate-200">
             <div
-              className="py-5"
+              className="relative py-5"
               onMouseEnter={() => {
                 if (Date.now() < suppressHoverUntilRef.current) return;
                 setMegaOpen(true);
@@ -187,11 +192,12 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               <Link
                 to="/san-pham"
                 className={`flex items-center gap-1 transition-colors ${
-                  megaOpen ? 'text-[#16A34A]' : 'hover:text-[#16A34A]'
+                  megaOpen || isProductsActive ? 'text-[#15803D] dark:text-emerald-400' : 'hover:text-[#15803D] dark:hover:text-emerald-400'
                 }`}
               >
                 {t.navProducts} <ChevronDown className="w-4 h-4" />
               </Link>
+              {isProductsActive && <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
             </div>
 
             <div
@@ -206,10 +212,13 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               <button
                 type="button"
                 onClick={() => setServiceOpen((v) => !v)}
-                className="flex items-center gap-1 hover:text-[#16A34A] transition-colors cursor-pointer"
+                className={`flex items-center gap-1 transition-colors cursor-pointer ${
+                  serviceOpen || isServicesActive ? 'text-[#15803D] dark:text-emerald-400' : 'hover:text-[#15803D] dark:hover:text-emerald-400'
+                }`}
               >
                 {t.navServices} <ChevronDown className="w-4 h-4" />
               </button>
+              {isServicesActive && <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
               {serviceOpen && (
                 <div className="absolute top-full left-0 w-80 bg-white dark:bg-[#0A1F14] border border-green-100 dark:border-emerald-500/25 rounded-2xl shadow-xl p-2 z-50">
                   <Link
@@ -247,9 +256,12 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
                 setServiceOpen(false);
                 setAboutOpen(false);
               }}
-              className="hover:text-[#16A34A] transition-colors py-5"
+              className={`relative transition-colors py-5 ${
+                isNewsActive ? 'text-[#15803D] dark:text-emerald-400' : 'hover:text-[#15803D] dark:hover:text-emerald-400'
+              }`}
             >
               {t.navNews}
+              {isNewsActive && <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
             </Link>
 
             <div
@@ -264,10 +276,13 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
               <button
                 type="button"
                 onClick={() => setAboutOpen((v) => !v)}
-                className="flex items-center gap-1 hover:text-[#16A34A] transition-colors cursor-pointer"
+                className={`flex items-center gap-1 transition-colors cursor-pointer ${
+                  aboutOpen || isAboutActive ? 'text-[#15803D] dark:text-emerald-400' : 'hover:text-[#15803D] dark:hover:text-emerald-400'
+                }`}
               >
                 {t.navAbout} <ChevronDown className="w-4 h-4" />
               </button>
+              {isAboutActive && <span className="absolute bottom-0 inset-x-0 h-0.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />}
               {aboutOpen && (
                 <div className="absolute top-full left-0 w-72 bg-white dark:bg-[#0A1F14] border border-green-100 dark:border-emerald-500/25 rounded-2xl shadow-xl p-2 z-50">
                   <Link to="/ve-greends" onClick={closeAllMenus} className="block rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-100 transition hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-[#14532D] dark:hover:text-emerald-300">
@@ -311,7 +326,7 @@ export default function Navbar({ lang, setLang, theme = 'light', toggleTheme }) 
             </button>
             <Link
               to="/bao-gia"
-              className="cta-contact-btn group inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2 rounded-2xl bg-gradient-to-r from-[#14532D] via-[#15803D] to-[#16A34A] text-white font-display text-base font-extrabold tracking-wide shadow-md shadow-emerald-700/25 hover:shadow-lg hover:shadow-emerald-500/40"
+              className="cta-contact-btn group inline-flex items-center gap-2.5 pl-5 pr-2.5 py-2 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-display text-sm sm:text-base font-bold tracking-wide shadow-sm shadow-emerald-950/15"
             >
               <span>{t.btnQuote}</span>
               <span className="w-7 h-7 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center group-hover:bg-white group-hover:text-[#14532D] transition-colors">

@@ -43,7 +43,7 @@ export default function SoftwareCard({ product, lang }) {
   const summary = lang === 'vi' ? product.summaryVi : product.summaryEn || product.summaryVi;
 
   return (
-    <div className="group surface-card-light bg-white rounded-2xl p-7 sm:p-8 shadow-lg shadow-black/15 hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 flex flex-col justify-between min-h-[296px]">
+    <div className="group surface-card-light bg-white rounded-2xl p-7 sm:p-8 border border-slate-200/80 shadow-xs hover:-translate-y-0.5 hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-950/5 transition-all duration-300 flex flex-col justify-between min-h-[286px]">
       <div className="space-y-5">
         {/* Top-left unframed official software logo / brand mark */}
         <div className="h-12 flex items-center justify-start overflow-hidden">
@@ -69,7 +69,7 @@ export default function SoftwareCard({ product, lang }) {
               <span className="text-[8px] font-bold tracking-wider opacity-90 mt-0.5">{appMark.sub}</span>
             </div>
           ) : (
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#14532D] to-[#16A34A] text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0E3B26] to-[#15803D] text-white font-display font-extrabold text-base flex items-center justify-center shadow-sm shrink-0">
               {String(product.name || 'S').slice(0, 2).toUpperCase()}
             </div>
           )}
@@ -78,13 +78,13 @@ export default function SoftwareCard({ product, lang }) {
         {/* Two-tone Vendor + Product Heading */}
         <h3 className="font-display text-xl sm:text-[22px] leading-snug tracking-tight">
           {vendorLabel && (
-            <span className="card-vendor font-normal text-slate-400 mr-1.5">{vendorLabel}</span>
+            <span className="card-vendor font-normal text-[#64748B] mr-1.5">{vendorLabel}</span>
           )}
-          <span className="card-title font-bold text-[#14532D]">{product.name}</span>
+          <span className="card-title font-bold text-[#0F172A]">{product.name}</span>
         </h3>
 
         {/* Clean Airy Description */}
-        <p className="card-desc text-sm sm:text-[15px] text-slate-600 leading-[1.68] line-clamp-4">
+        <p className="card-desc text-sm sm:text-[15px] text-[#475569] leading-[1.68] line-clamp-4">
           {summary}
         </p>
       </div>
@@ -93,7 +93,7 @@ export default function SoftwareCard({ product, lang }) {
       <div className="pt-7 flex justify-end">
         <Link
           to={`/san-pham/${product.slug}`}
-          className="group/btn inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#16A34A] text-[#16A34A] hover:bg-[#16A34A] hover:text-white text-sm font-semibold transition-all duration-200"
+          className="group/btn inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[#15803D] text-[#15803D] dark:text-emerald-400 dark:border-emerald-500/60 hover:bg-[#15803D] hover:text-white dark:hover:bg-[#15803D] dark:hover:text-white text-sm font-semibold transition-all duration-200"
         >
           <span>{lang === 'vi' ? 'Tìm hiểu thêm' : 'More information'}</span>
           <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5" />

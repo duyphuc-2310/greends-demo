@@ -6,6 +6,22 @@
     --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
     --font-heading: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* 60-30-10 Emerald & Cool Slate Design Tokens */
+    --bg-primary: #FFFFFF;
+    --bg-soft: #F4F7F5;
+    --bg-tint: #EDF5F0;
+    --bg-card-subtle: #F8FAF9;
+    --text-heading: #0F172A;
+    --text-body: #475569;
+    --text-muted: #64748B;
+    --border-subtle: #E2E8F0;
+    --border-green-soft: #D1E3D8;
+    --brand-primary: #15803D;
+    --brand-hover: #166534;
+    --brand-badge-bg: #E8F5EC;
+    --surface-dark-green: linear-gradient(135deg, #0E3B26 0%, #14532D 100%);
+    --surface-footer: #0D1512;
   }
 
   html {
@@ -16,6 +32,8 @@
   }
 
   body {
+    background-color: var(--bg-primary);
+    color: var(--text-heading);
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
@@ -112,11 +130,15 @@
 
 /* Global Dark Mode Surfaces & Contrast Helpers */
 html.dark .bg-\[\#FAF9F6\],
-html.dark .bg-\[\#FAF9F6\]\/78 {
+html.dark .bg-\[\#FAF9F6\]\/78,
+html.dark .bg-\[\#F4F7F5\],
+html.dark .bg-\[\#F8FAF9\],
+html.dark .bg-\[\#EDF5F0\],
+html.dark .bg-\[\#F4F9F6\] {
   background-color: #0a1710;
 }
 
-html.dark .bg-white:not(.logo-surface) {
+html.dark .bg-white:not(.logo-surface):not(.surface-card-light) {
   background-color: #0f2117;
 }
 
@@ -130,6 +152,9 @@ html.dark .bg-white\/98:not(.logo-surface) {
 
 html.dark [class*="from-green-50"],
 html.dark [class*="from-\[\#FAF9F6\]"],
+html.dark [class*="from-\[\#EDF5F0\]"],
+html.dark [class*="from-\[\#F4F7F5\]"],
+html.dark [class*="from-\[\#F8FAF9\]"],
 html.dark [class*="from-slate-50"],
 html.dark [class*="from-emerald-50"] {
   --tw-gradient-from: #0a1710;
@@ -137,25 +162,30 @@ html.dark [class*="from-emerald-50"] {
   --tw-gradient-to: #0a1710;
 }
 
+html.dark .bg-\[\#E8F5EC\] {
+  background-color: rgba(21, 128, 61, 0.22);
+}
+
 html.dark .logo-surface {
   background-color: #ffffff;
 }
 
 html.dark .surface-card-light {
-  background-color: #ffffff;
-  color: #0f172a;
+  background-color: #0f2117;
+  color: #f1f5f9;
+  border-color: rgba(52, 211, 153, 0.2);
 }
 
 html.dark .surface-card-light .card-title {
-  color: #14532d;
+  color: #f8fafc;
 }
 
 html.dark .surface-card-light .card-vendor {
-  color: #64748b;
+  color: #94a3b8;
 }
 
 html.dark .surface-card-light .card-desc {
-  color: #334155;
+  color: #cbd5e1;
 }
 
 html.dark .bg-slate-50,

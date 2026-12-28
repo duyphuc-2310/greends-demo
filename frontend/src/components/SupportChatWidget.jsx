@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Home,
   MessageSquare,
@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Loader2,
   Headphones,
+  FileText,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
 import { PRODUCTS } from '../data/products';
@@ -130,7 +131,9 @@ export default function SupportChatWidget({ lang = 'vi' }) {
   const saved = useMemo(() => loadSavedState(), []);
 
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState('home'); // 'home' | 'chat'
+  const launcherRef = useRef(null);
   const [openFaqIdx, setOpenFaqIdx] = useState(null);
   const [messages, setMessages] = useState(() => saved?.messages || []);
   const [requestType, setRequestType] = useState(() => saved?.requestType || 'quote');
@@ -166,6 +169,20 @@ export default function SupportChatWidget({ lang = 'vi' }) {
       // ignore storage quota errors
     }
   }, [messages, requestType, submittedLeadId]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (launcherRef.current && !launcherRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
 
   useEffect(() => {
     if (open && tab === 'chat') {
@@ -721,32 +738,108 @@ export default function SupportChatWidget({ lang = 'vi' }) {
         </div>
       )}
 
-      {/* Bottom-Right Floating Launcher Cluster: Compact Zalo OA + GreenDS Support Bubble */}
-      <div className="fixed right-3.5 bottom-3.5 sm:right-5 sm:bottom-5 z-50 flex items-center gap-2">
-        <a
-          href={COMPANY_INFO.zaloUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[#0068FF] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xl shadow-blue-600/30 hover:scale-105 transition-all"
-        >
-          <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-          <span className="sm:hidden">Zalo</span>
-          <span className="hidden sm:inline">
-            {lang === 'vi' ? 'Chat Zalo OA' : 'Zalo OA'}
-          </span>
-        </a>
+      {/* Single Compact Bottom-Right Floating Launcher (#15803D) with Quick Menu */}
+      <div
+        ref={launcherRef}
+        onMouseEnter={() => {
+          if (!open) setMenuOpen(true);
+        }}
+        onMouseLeave={() => setMenuOpen(false)}
+        className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2.5"
+      >
+        {/* Expandable Compact Contact Menu */}
+        {menuOpen && !open && (
+          <div className="w-60 rounded-2xl bg-white dark:bg-[#0F2117] border border-slate-200 dark:border-emerald-500/25 shadow-xl shadow-slate-900/10 p-2 space-y-1 widget-pop">
+            <a
+              href={COMPANY_INFO.zaloUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15 transition-colors"
+            >
+              <span className="w-8 h-8 rounded-full bg-[#0068FF]/10 text-[#0068FF] flex items-center justify-center shrink-0">
+                <MessageCircle className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#0F172A] dark:text-white leading-tight">Zalo OA</div>
+                <div className="text-[11px] text-[#64748B] truncate">{lang === 'vi' ? 'Nhắn tin trực tiếp' : 'Direct Zalo chat'}</div>
+              </div>
+            </a>
 
+            <a
+              href={`tel:${COMPANY_INFO.hotlineRaw}`}
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15 transition-colors"
+            >
+              <span className="w-8 h-8 rounded-full bg-[#E8F5EC] text-[#15803D] flex items-center justify-center shrink-0">
+                <Phone className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#0F172A] dark:text-white leading-tight">Hotline</div>
+                <div className="text-[11px] text-[#64748B] font-mono">{COMPANY_INFO.hotline}</div>
+              </div>
+            </a>
+
+            <Link
+              to="/bao-gia"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15 transition-colors"
+            >
+              <span className="w-8 h-8 rounded-full bg-[#E8F5EC] text-[#15803D] flex items-center justify-center shrink-0">
+                <FileText className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#0F172A] dark:text-white leading-tight">
+                  {lang === 'vi' ? 'Gửi yêu cầu báo giá' : 'Request quotation'}
+                </div>
+                <div className="text-[11px] text-[#64748B] truncate">{lang === 'vi' ? 'Phản hồi trong 2h' : 'Reply within 2h'}</div>
+              </div>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setOpen(true);
+              }}
+              className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#F4F7F5] dark:hover:bg-emerald-500/15 transition-colors cursor-pointer"
+            >
+              <span className="w-8 h-8 rounded-full bg-[#E8F5EC] text-[#15803D] flex items-center justify-center shrink-0">
+                <MessageSquare className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#0F172A] dark:text-white leading-tight">
+                  {lang === 'vi' ? 'Trợ lý tư vấn GreenDS' : 'GreenDS Support Chat'}
+                </div>
+                <div className="text-[11px] text-[#64748B] truncate">{lang === 'vi' ? 'Hỏi đáp & gửi CRM' : 'Quick Q&A & CRM'}</div>
+              </div>
+            </button>
+          </div>
+        )}
+
+        {/* Single Compact Circular Brand Button */}
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? (lang === 'vi' ? 'Đóng khung hỗ trợ' : 'Close support chat') : (lang === 'vi' ? 'Mở hỗ trợ trực tuyến GreenDS' : 'Open GreenDS support chat')}
-          title={lang === 'vi' ? 'Hỗ trợ trực tuyến GreenDS' : 'GreenDS Online Support'}
-          className="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-[#14532D] to-[#16A34A] hover:brightness-110 text-white shadow-xl shadow-emerald-900/35 flex items-center justify-center hover:scale-105 transition-all cursor-pointer"
+          onClick={() => {
+            if (open) {
+              setOpen(false);
+            } else {
+              setMenuOpen((v) => !v);
+            }
+          }}
+          aria-label={
+            open
+              ? lang === 'vi'
+                ? 'Đóng khung hỗ trợ'
+                : 'Close support chat'
+              : lang === 'vi'
+              ? 'Liên hệ nhanh GreenDS'
+              : 'Quick contact GreenDS'
+          }
+          title={lang === 'vi' ? 'Hỗ trợ nhanh GreenDS' : 'GreenDS Quick Support'}
+          className="relative w-13 h-13 rounded-full bg-[#15803D] hover:bg-[#166534] text-white shadow-lg shadow-emerald-950/25 flex items-center justify-center hover:scale-105 transition-all cursor-pointer"
         >
-          {open ? <X className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
-          {!open && (
-            <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#4ADE80] border-2 border-white dark:border-[#07140E] animate-pulse" />
-          )}
+          {open || menuOpen ? <X className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
         </button>
       </div>
     </>

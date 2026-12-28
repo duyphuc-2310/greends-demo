@@ -266,12 +266,12 @@ export function NewsPage({ lang }) {
 
   return (
     <div className="bg-white dark:bg-[#06130D] min-h-[75vh] pb-16">
-      {/* 1. SUBTLE WAVE HERO BANNER */}
-      <section className="relative overflow-hidden border-b border-slate-200/70 dark:border-emerald-500/20 bg-gradient-to-r from-[#FAF9F6] via-[#ECFDF5]/60 to-[#FAF9F6] dark:from-[#071A10] dark:via-[#0B2316] dark:to-[#071A10] py-12 sm:py-16">
+      {/* 1. COMPACT COOL-SLATE HERO BANNER */}
+      <section className="relative overflow-hidden border-b border-slate-200 dark:border-emerald-500/20 bg-gradient-to-r from-[#F4F7F5] via-[#EDF5F0]/70 to-[#F8FAF9] dark:from-[#071A10] dark:via-[#0B2316] dark:to-[#071A10] py-8 lg:py-10">
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 220"
-          className="pointer-events-none absolute right-0 top-0 h-full w-auto opacity-30 text-[#16A34A]"
+          className="pointer-events-none absolute right-0 top-0 h-full w-auto opacity-15 text-[#15803D]"
           fill="none"
         >
           <path
@@ -287,17 +287,17 @@ export function NewsPage({ lang }) {
           />
         </svg>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3">
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-              <Link to="/" className="hover:text-[#16A34A]">{lang === 'vi' ? 'Trang chủ' : 'Home'}</Link>
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-[#64748B] dark:text-slate-400">
+              <Link to="/" className="hover:text-[#15803D]">{lang === 'vi' ? 'Trang chủ' : 'Home'}</Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="font-semibold text-slate-800 dark:text-slate-200">{lang === 'vi' ? 'Tin tức & Tech Blog' : 'News & Tech Blog'}</span>
+              <span className="font-semibold text-[#0F172A] dark:text-slate-200">{lang === 'vi' ? 'Tin tức & Tech Blog' : 'News & Tech Blog'}</span>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#0F172A] dark:text-white tracking-tight">
               {lang === 'vi' ? 'Tech Blog & Sự kiện' : 'Tech Blog & Events'}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl">
+            <p className="text-sm sm:text-base text-[#475569] dark:text-slate-300 max-w-2xl">
               {lang === 'vi'
                 ? `Cập nhật thông tin mới nhất về sản phẩm BIM, công nghệ thiết kế, sự kiện và ưu đãi từ GreenDS (${langPosts.length} bài viết).`
                 : `Latest updates on BIM software, technology insights, events, and offers from GreenDS (${langPosts.length} articles).`}
@@ -307,7 +307,7 @@ export function NewsPage({ lang }) {
             href={COMPANY_INFO.igniteUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white text-xs sm:text-sm font-bold shrink-0 transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-[#0D2116] border border-[#15803D] text-[#15803D] dark:text-emerald-400 hover:bg-[#E8F5EC] dark:hover:bg-emerald-500/15 text-xs sm:text-sm font-semibold shrink-0 transition-colors"
           >
             <span>IGNITE Graphisoft Portal</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -316,9 +316,9 @@ export function NewsPage({ lang }) {
       </section>
 
       {/* 2. FULL-WIDTH HORIZONTAL TOOLBAR + FEATURED POST + 3-COLUMN GRID */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 space-y-7">
         {/* Horizontal Filter, Search & Sort Toolbar */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-emerald-500/20">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-emerald-500/20">
           {/* Category Pills */}
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -326,10 +326,10 @@ export function NewsPage({ lang }) {
                 setSelectedCat('all');
                 setPage(1);
               }}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                 selectedCat === 'all'
-                  ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-200 hover:border-[#16A34A]'
+                  ? 'bg-[#15803D] border-[#15803D] text-white shadow-xs'
+                  : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-[#475569] dark:text-slate-200 hover:border-[#15803D] hover:text-[#15803D]'
               }`}
             >
               {lang === 'vi' ? 'Tất cả' : 'All'}
@@ -341,10 +341,10 @@ export function NewsPage({ lang }) {
                   setSelectedCat(cat);
                   setPage(1);
                 }}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                   selectedCat === cat
-                    ? 'bg-[#16A34A] border-[#16A34A] text-white shadow-xs'
-                    : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-slate-700 dark:text-slate-200 hover:border-[#16A34A]'
+                    ? 'bg-[#15803D] border-[#15803D] text-white shadow-xs'
+                    : 'bg-white dark:bg-[#0D2116] border-slate-200 dark:border-emerald-500/25 text-[#475569] dark:text-slate-200 hover:border-[#15803D] hover:text-[#15803D]'
                 }`}
               >
                 {cat}
@@ -400,7 +400,7 @@ export function NewsPage({ lang }) {
           </span>
         </div>
 
-        {/* FEATURED POST CARD (Horizontal 2-Column: Image Left 55%, Content Right 45%) */}
+        {/* FEATURED POST CARD (Horizontal 2-Column: Fixed 16:9 Image Left 55%, Content Right 45%) */}
         {featuredPost && (() => {
           const featBadge =
             selectedCat !== 'all'
@@ -409,11 +409,11 @@ export function NewsPage({ lang }) {
           return (
             <Link
               to={`/tin-tuc/${featuredPost.slug}`}
-              className="group block bg-white dark:bg-[#0B2015] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-emerald-500/25 hover:border-[#16A34A] shadow-sm hover:shadow-xl transition-all"
+              className="group block bg-white dark:bg-[#0B2015] rounded-2xl overflow-hidden border border-[#E2E8F0] dark:border-emerald-500/25 hover:border-emerald-500/40 shadow-xs hover:shadow-lg transition-all"
             >
-              <div className="flex flex-col lg:flex-row">
-                {/* Left 55%: Clean Unobstructed Image */}
-                <div className="lg:w-[55%] aspect-[16/10] lg:aspect-auto lg:min-h-[340px] relative overflow-hidden bg-slate-100 dark:bg-emerald-950/60 shrink-0">
+              <div className="flex flex-col lg:flex-row lg:items-center">
+                {/* Left 55%: Fixed 16:9 Aspect Ratio so poster titles never crop */}
+                <div className="lg:w-[55%] aspect-[16/9] relative overflow-hidden bg-[#F4F7F5] dark:bg-emerald-950/60 shrink-0">
                   <img
                     src={featuredPost.image || '/images/wp/news_7667.jpg'}
                     alt={cleanPostTitle(featuredPost.title)}
@@ -423,32 +423,32 @@ export function NewsPage({ lang }) {
                 </div>
 
                 {/* Right 45%: Meta, Title, Excerpt & CTA */}
-                <div className="lg:w-[45%] p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-5">
-                  <div className="space-y-3.5">
+                <div className="lg:w-[45%] p-6 sm:p-8 flex flex-col justify-between gap-5">
+                  <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#14532D] text-white text-[11px] font-bold">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#15803D] text-white text-[11px] font-bold">
                         {lang === 'vi' ? 'Nổi bật' : 'Featured'}
                       </span>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#E8F5EC] dark:bg-emerald-500/15 text-[#166534] dark:text-emerald-300 text-xs font-medium">
                         {featBadge}
                       </span>
                     </div>
 
-                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight group-hover:text-[#14532D] dark:group-hover:text-[#4ADE80] transition-colors">
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0F172A] dark:text-white leading-tight group-hover:text-[#15803D] dark:group-hover:text-emerald-400 transition-colors">
                       {cleanPostTitle(featuredPost.title)}
                     </h2>
 
-                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">
+                    <p className="text-sm sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed line-clamp-3">
                       {cleanPostExcerpt(featuredPost.excerpt)}
                     </p>
                   </div>
 
                   <div className="pt-4 border-t border-slate-100 dark:border-emerald-500/15 flex items-center justify-between text-xs sm:text-sm">
-                    <span className="inline-flex items-center gap-1.5 text-slate-500 dark:text-slate-400 font-mono">
+                    <span className="inline-flex items-center gap-1.5 text-[#64748B] dark:text-slate-400 font-mono">
                       <Calendar className="w-4 h-4" />
                       {formatDateVN(featuredPost.date)}
                     </span>
-                    <span className="font-bold text-[#16A34A] dark:text-[#4ADE80] inline-flex items-center gap-1.5 group-hover:translate-x-0.5 transition-transform">
+                    <span className="font-semibold text-[#15803D] dark:text-emerald-400 inline-flex items-center gap-1.5 group-hover:translate-x-0.5 transition-transform">
                       {lang === 'vi' ? 'Đọc bài viết' : 'Read article'} <ArrowRight className="w-4 h-4" />
                     </span>
                   </div>

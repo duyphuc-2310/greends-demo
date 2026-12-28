@@ -171,8 +171,8 @@ export default function ProductsListPage({ lang }) {
 
   return (
     <div className="bg-white min-h-[75vh] pb-20">
-      {/* 1. CLEAN BREADCRUMB + GRAPHISOFT-STYLE HEADER */}
-      <section className="bg-[#FAF9F6] border-b border-slate-200/70 pt-6 pb-10">
+      {/* 1. CLEAN BREADCRUMB + COOL SLATE HEADER */}
+      <section className="bg-[#F4F7F5] border-b border-slate-200 pt-6 pb-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <div className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500">
             <Link to="/" className="hover:text-[#16A34A]">{lang === 'vi' ? 'Trang chủ' : 'Home'}</Link>
@@ -354,27 +354,28 @@ export default function ProductsListPage({ lang }) {
         </div>
       </section>
 
-      {/* 4. ALL PRODUCTS CATALOG (Deep Emerald Surface + Minimalist White Cards) */}
-      <section id="products" className="scroll-mt-32 py-14 sm:py-16 bg-gradient-to-br from-[#062116] via-[#0A2E1F] to-[#071D14] text-white">
+      {/* 4. ALL PRODUCTS CATALOG (Airy Light Gradient #EDF5F0 -> #F8FAF9 + Crisp White Cards) */}
+      <section id="products" className="scroll-mt-32 py-14 sm:py-16 bg-gradient-to-b from-[#EDF5F0] to-[#F8FAF9] border-t border-emerald-900/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-1.5">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D] mb-1.5">
                 {lang === 'vi' ? 'BẢN QUYỀN CHÍNH HÃNG' : 'LICENSED PORTFOLIO'}
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                {lang === 'vi' ? 'Danh mục Phần mềm Chính hãng' : 'Official Software Catalog'}
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                <span className="text-[#0F172A]">{lang === 'vi' ? 'Danh mục Phần mềm ' : 'Official '}</span>
+                <span className="text-[#15803D]">{lang === 'vi' ? 'Chính hãng' : 'Software Catalog'}</span>
               </h2>
             </div>
 
             <div className="relative w-full lg:w-72">
-              <Search className="w-4 h-4 text-emerald-300/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={lang === 'vi' ? 'Tìm phần mềm (Archicad, ZWCAD...)' : 'Search software...'}
-                className="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-emerald-200/60 text-sm focus:outline-none focus:border-emerald-400 backdrop-blur-sm"
+                className="w-full pl-9 pr-4 py-2.5 rounded-full bg-white border border-[#CBD5E1] text-[#0F172A] placeholder:text-[#64748B] text-sm focus:outline-none focus:border-[#15803D]"
               />
             </div>
           </div>
@@ -385,8 +386,8 @@ export default function ProductsListPage({ lang }) {
               onClick={() => setSearchParams({})}
               className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                 activeGroup === 'all' && !activeVendor
-                  ? 'logo-surface logo-text-dark bg-white text-[#14532D] shadow-sm'
-                  : 'bg-white/10 text-emerald-100 hover:bg-white/20 border border-white/15'
+                  ? 'bg-[#15803D] text-white shadow-xs'
+                  : 'bg-white text-[#475569] border border-[#E2E8F0] hover:border-[#15803D] hover:text-[#15803D]'
               }`}
             >
               {lang === 'vi' ? `Tất cả (${PRODUCTS.length})` : `All (${PRODUCTS.length})`}
@@ -397,8 +398,8 @@ export default function ProductsListPage({ lang }) {
                 onClick={() => setSearchParams({ group: g.id })}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                   activeGroup === g.id && !activeVendor
-                    ? 'logo-surface logo-text-dark bg-white text-[#14532D] shadow-sm'
-                    : 'bg-white/10 text-emerald-100 hover:bg-white/20 border border-white/15'
+                    ? 'bg-[#15803D] text-white shadow-xs'
+                    : 'bg-white text-[#475569] border border-[#E2E8F0] hover:border-[#15803D] hover:text-[#15803D]'
                 }`}
               >
                 {lang === 'vi' ? g.nameVi : g.nameEn}
@@ -407,7 +408,7 @@ export default function ProductsListPage({ lang }) {
             {activeVendor && (
               <button
                 onClick={() => setSearchParams({})}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 text-xs font-bold cursor-pointer hover:bg-emerald-400/30 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#E8F5EC] text-[#166534] border border-[#D1E3D8] text-xs font-bold cursor-pointer hover:bg-[#D1E3D8] transition-colors"
               >
                 <span>{lang === 'vi' ? `Hãng: ${activeVendor}` : `Vendor: ${activeVendor}`}</span>
                 <span>✕</span>
@@ -423,7 +424,7 @@ export default function ProductsListPage({ lang }) {
               ))}
             </div>
           ) : (
-            <div className="py-12 text-center rounded-2xl bg-white/5 border border-white/10 text-emerald-100/80 text-sm">
+            <div className="py-12 text-center rounded-2xl bg-white border border-slate-200 text-[#64748B] text-sm">
               {lang === 'vi'
                 ? 'Không tìm thấy phần mềm phù hợp với từ khóa của bạn.'
                 : 'No matching software found for your search.'}

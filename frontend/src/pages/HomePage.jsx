@@ -229,12 +229,12 @@ export default function HomePage({ lang }) {
     .filter(Boolean);
 
   return (
-    <div className="bg-[#FAF9F6] overflow-x-hidden">
-      {/* 1. SPLIT-VIEW ROUNDED HERO BANNER SLIDER (Compact Left · Large Unobstructed Banner Right) */}
-      <section className="pt-4 pb-8 px-3 sm:px-6 lg:px-8">
-        <div className="max-w-[1440px] mx-auto rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 bg-white grid grid-cols-1 lg:grid-cols-12 lg:h-[510px]">
-          {/* Left Column: Compact Frosted Content Panel (4 cols) */}
-          <div className="lg:col-span-4 bg-gradient-to-br from-[#FAF9F6] via-[#FAF9F6]/92 to-[#ECFDF5]/65 dark:from-[#0E2418] dark:via-[#0B1D13] dark:to-[#112C1D] backdrop-blur-xl p-5 sm:p-6 lg:p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200/70 dark:border-emerald-500/20">
+    <div className="bg-white overflow-x-hidden">
+      {/* 1. SPLIT-VIEW ROUNDED HERO BANNER SLIDER (Clean Cool White Surface) */}
+      <section className="pt-5 pb-8 px-3 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-[1440px] mx-auto rounded-3xl overflow-hidden shadow-lg shadow-slate-900/5 border border-slate-200 bg-white grid grid-cols-1 lg:grid-cols-12 lg:h-[510px]">
+          {/* Left Column: Compact Cool Frosted Content Panel (4 cols) */}
+          <div className="lg:col-span-4 bg-gradient-to-br from-[#F8FAF9] via-[#FFFFFF] to-[#EDF5F0]/75 dark:from-[#0E2418] dark:via-[#0B1D13] dark:to-[#112C1D] backdrop-blur-xl p-5 sm:p-6 lg:p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-emerald-500/20">
             <div className="space-y-3">
               {/* Top Row: Unboxed Product Logo + Feature Badge */}
               <div className="flex items-center justify-between gap-2">
@@ -245,43 +245,43 @@ export default function HomePage({ lang }) {
                     className="h-full w-auto max-w-[190px] object-contain object-left"
                   />
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-emerald-950/80 backdrop-blur-sm border border-slate-200/80 dark:border-emerald-500/30 text-[10px] font-bold text-slate-700 dark:text-emerald-200 shadow-2xs shrink-0">
+                <span className="px-2.5 py-1 rounded-full bg-[#E8F5EC] dark:bg-emerald-950/80 border border-[#D1E3D8] dark:border-emerald-500/30 text-[10px] font-bold text-[#166534] dark:text-emerald-200 shrink-0">
                   {HERO_SLIDES[heroSlide].badge}
                 </span>
               </div>
 
               {/* Bold Headline */}
-              <h1 className="font-display text-xl sm:text-2xl lg:text-[25px] font-extrabold text-slate-900 leading-[1.18] tracking-tight pt-1 text-balance">
+              <h1 className="font-display text-xl sm:text-2xl lg:text-[25px] font-extrabold text-[#0F172A] leading-[1.18] tracking-tight pt-1 text-balance">
                 {lang === 'vi' ? HERO_SLIDES[heroSlide].titleVi : HERO_SLIDES[heroSlide].titleEn}
               </h1>
 
               {/* Description */}
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                 {lang === 'vi' ? HERO_SLIDES[heroSlide].descVi : HERO_SLIDES[heroSlide].descEn}
               </p>
 
-              {/* 2 Pill CTAs (Solid GreenDS + Outlined) */}
+              {/* 2 Pill CTAs (Solid Emerald #15803D + Outlined) */}
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {HERO_SLIDES[heroSlide].trialUrl ? (
                   <a
                     href={HERO_SLIDES[heroSlide].trialUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-4 py-2 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white text-xs font-bold tracking-wide transition-colors shadow-sm"
+                    className="px-4 py-2 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold tracking-wide transition-colors shadow-sm"
                   >
                     {lang === 'vi' ? 'DÙNG THỬ MIỄN PHÍ' : 'TRY FOR FREE'}
                   </a>
                 ) : (
                   <Link
                     to="/bao-gia"
-                    className="px-4 py-2 rounded-full bg-[#14532D] hover:bg-[#16A34A] text-white text-xs font-bold tracking-wide transition-colors shadow-sm"
+                    className="px-4 py-2 rounded-full bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold tracking-wide transition-colors shadow-sm"
                   >
                     {lang === 'vi' ? 'LIÊN HỆ' : 'CONTACT US'}
                   </Link>
                 )}
                 <Link
                   to={HERO_SLIDES[heroSlide].primaryTo}
-                  className="px-4 py-2 rounded-full bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 border border-slate-300 dark:border-emerald-400/30 hover:border-[#14532D] text-slate-800 dark:text-white hover:text-[#14532D] text-xs font-bold tracking-wide transition-colors"
+                  className="px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-[#F8FAF9] dark:hover:bg-white/20 border border-slate-300 dark:border-emerald-400/30 hover:border-[#15803D] text-[#0F172A] dark:text-white hover:text-[#15803D] text-xs font-bold tracking-wide transition-colors"
                 >
                   {lang === 'vi' ? HERO_SLIDES[heroSlide].primaryLabelVi : HERO_SLIDES[heroSlide].primaryLabelEn}
                 </Link>
@@ -297,11 +297,11 @@ export default function HomePage({ lang }) {
                     onClick={() => setHeroSlide(idx)}
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-1.5 rounded-full cursor-pointer transition-all ${
-                      heroSlide === idx ? 'bg-[#14532D] dark:bg-[#4ADE80] w-5' : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 w-1.5'
+                      heroSlide === idx ? 'bg-[#15803D] dark:bg-emerald-400 w-5' : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 w-1.5'
                     }`}
                   />
                 ))}
-                <span className="ml-1.5 text-[11px] font-semibold text-slate-500">
+                <span className="ml-1.5 text-[11px] font-semibold text-[#64748B]">
                   {heroSlide + 1}/{HERO_SLIDES.length}
                 </span>
               </div>
@@ -309,14 +309,14 @@ export default function HomePage({ lang }) {
                 <button
                   onClick={() => setHeroSlide((s) => (s - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
                   aria-label="Slide trước"
-                  className="w-7 h-7 rounded-full border border-slate-300 bg-white/80 hover:border-[#14532D] text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-full border border-slate-300 bg-white hover:border-[#15803D] text-slate-700 hover:text-[#15803D] flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setHeroSlide((s) => (s + 1) % HERO_SLIDES.length)}
                   aria-label="Slide sau"
-                  className="w-7 h-7 rounded-full border border-slate-300 bg-white/80 hover:border-[#14532D] text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-full border border-slate-300 bg-white hover:border-[#15803D] text-slate-700 hover:text-[#15803D] flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -353,10 +353,10 @@ export default function HomePage({ lang }) {
         </div>
       </section>
 
-      {/* 2. SOFTWARE VENDOR PARTNERS MARQUEE (Đối tác Bản quyền Chính hãng) */}
-      <section className="py-7 border-y border-slate-200/80 bg-white">
+      {/* 2. SOFTWARE VENDOR PARTNERS MARQUEE (#FFFFFF Surface) */}
+      <section className="py-7 border-y border-slate-200 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-4 text-center">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#14532D]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#15803D]">
             {lang === 'vi' ? 'ĐỐI TÁC BẢN QUYỀN PHẦN MỀM CHÍNH HÃNG' : 'AUTHORIZED SOFTWARE VENDOR PARTNERS'}
           </span>
         </div>
@@ -377,20 +377,20 @@ export default function HomePage({ lang }) {
         </div>
       </section>
 
-      {/* 3. 4 ĐIỂM NỔI BẬT GREENDS (Open Editorial Layout — No Box Borders) */}
-      <section className="py-16 lg:py-20">
+      {/* 3. 4 ĐIỂM NỔI BẬT GREENDS (#F4F7F5 Soft Cool Slate Surface) */}
+      <section className="py-16 lg:py-20 bg-[#F4F7F5] border-b border-slate-200/80">
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A] mb-2">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D] mb-2">
                 {lang === 'vi' ? 'GIÁ TRỊ CỐT LÕI' : 'WHY GREENDS'}
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                <span className="text-slate-900">{lang === 'vi' ? '4 Điểm Nổi bật ' : '4 Key '}</span>
-                <span className="text-slate-400">{lang === 'vi' ? 'tại GreenDS' : 'Advantages'}</span>
+                <span className="text-[#0F172A]">{lang === 'vi' ? '4 Điểm Nổi bật ' : '4 Key '}</span>
+                <span className="text-[#64748B]">{lang === 'vi' ? 'tại GreenDS' : 'Advantages'}</span>
               </h2>
             </div>
-            <p className="text-sm text-slate-600 max-w-md">
+            <p className="text-sm text-[#475569] max-w-md">
               {lang === 'vi'
                 ? 'Thành lập từ 2015 — đồng hành cùng doanh nghiệp Kiến trúc & Xây dựng với bản quyền chính hãng và hỗ trợ kỹ thuật chuyên sâu.'
                 : 'Founded in 2015 — empowering AEC firms with genuine software licenses and certified technical support.'}
@@ -401,17 +401,17 @@ export default function HomePage({ lang }) {
             {(lang === 'vi' ? COMPANY_INFO.highlightsVi : COMPANY_INFO.highlightsEn).map((h, i) => {
               const Icon = HIGHLIGHT_ICONS[i] || BadgeCheck;
               return (
-                <div key={h.title} className="pt-6 border-t-2 border-slate-200 hover:border-[#16A34A] transition-colors">
+                <div key={h.title} className="pt-6 border-t-2 border-slate-200 hover:border-[#15803D] transition-colors">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-[#E8F5EC] text-[#15803D] dark:text-emerald-400 flex items-center justify-center">
                       <Icon className="w-6 h-6" strokeWidth={1.75} />
                     </div>
-                    <span className="font-display text-2xl font-bold text-slate-300 dark:text-slate-600">0{i + 1}</span>
+                    <span className="font-display text-2xl font-bold text-[#CBD5E1] dark:text-slate-600">0{i + 1}</span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-slate-900 mb-2">
+                  <h3 className="font-display text-lg font-bold text-[#0F172A] mb-2">
                     {h.title}
                   </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-[#475569] leading-relaxed">
                     {h.desc}
                   </p>
                 </div>
@@ -421,88 +421,93 @@ export default function HomePage({ lang }) {
         </ScrollReveal>
       </section>
 
-      {/* 4. TWO-TONE EDITORIAL SECTION — GIẢI THƯỞNG & NIỀM TIN */}
-      <section className="py-18 sm:py-20 border-t border-slate-200/70">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      {/* 4. DOANH NGHIỆP TIN DÙNG & GIẢI THƯỞNG (#FFFFFF Primary Surface + #F8FAF9 Cards) */}
+      <section className="py-16 sm:py-20 bg-white">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Header Row */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.12] tracking-tight">
-              <span className="text-slate-900">
+              <span className="text-[#0F172A]">
                 {lang === 'vi' ? 'Được tin dùng bởi ' : 'Trusted by '}
               </span>
-              <span className="text-slate-400">
+              <span className="text-[#64748B]">
                 {lang === 'vi' ? 'Các Doanh nghiệp Kiến trúc Hàng đầu' : "Vietnam's Leading AEC Firms"}
               </span>
             </h2>
-            <p className="text-base sm:text-lg text-slate-600 shrink-0">
+            <p className="text-base sm:text-lg text-[#475569] shrink-0">
               {lang === 'vi'
                 ? 'Đồng hành chuyển đổi số BIM từ năm 2015.'
                 : 'Empowering BIM transformation since 2015.'}
             </p>
           </div>
 
-          {/* 2 Spacious Feature Cards (Full 12-Col Width) */}
+          {/* 2 Spacious Feature Cards (#F8FAF9 Subtle Card Surface) */}
           <div className="grid lg:grid-cols-12 gap-7 items-stretch">
             {/* Quote Card */}
-            <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10 flex flex-col justify-between space-y-6">
-              <Quote className="w-10 h-10 text-[#16A34A]/35" />
-              <p className="text-lg sm:text-xl font-medium text-slate-800 leading-relaxed">
+            <div className="lg:col-span-5 bg-[#F8FAF9] rounded-2xl border border-slate-200 p-8 sm:p-10 flex flex-col justify-between space-y-6">
+              <Quote className="w-10 h-10 text-[#15803D]/30" />
+              <p className="text-lg sm:text-xl font-medium text-[#0F172A] leading-relaxed">
                 {lang === 'vi'
                   ? '“Suốt những năm qua GreenDS là địa chỉ uy tín được các tập đoàn lớn như FPT, AWAY GROUP, VACS, VMTs, TODA… tin tưởng lựa chọn trong chuyển đổi số BIM & Archicad.”'
                   : '“GreenDS has been the trusted BIM & Archicad partner for leading enterprises including FPT, AWAY GROUP, VACS, VMTs, and TODA.”'}
               </p>
-              <div className="pt-3 border-t border-slate-100 text-sm font-bold text-[#14532D]">
+              <div className="pt-3 border-t border-slate-200 text-sm font-bold text-[#15803D]">
                 — {lang === 'vi' ? 'Hồ sơ Năng lực GreenDS (từ 2015)' : 'GreenDS Track Record (since 2015)'}
               </div>
             </div>
 
             {/* Award & Certificate Card */}
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-8 sm:p-10 grid sm:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 bg-[#F8FAF9] rounded-2xl border border-slate-200 p-8 sm:p-10 grid sm:grid-cols-12 gap-7 items-center">
               <div className="sm:col-span-5">
                 <img
                   src="/images/wp/banners/Chung-nhang-best-seller-2018.jpg"
                   alt="Chứng nhận Best Seller Châu Á 2018 - Graphisoft"
-                  className="w-full aspect-[4/3] object-cover rounded-2xl border border-slate-200 shadow-md"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-200 shadow-sm"
                 />
               </div>
               <div className="sm:col-span-7 space-y-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-[#14532D]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E8F5EC] border border-[#D1E3D8] text-xs sm:text-sm font-bold text-[#166534]">
                   🏆 GRAPHISOFT Asia Best Seller 2018
                 </span>
-                <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 leading-snug">
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] leading-snug">
                   {lang === 'vi'
                     ? 'Vinh danh Best Seller khu vực Châu Á'
                     : 'Honored as Asia Best Seller'}
                 </h3>
-                <p className="text-base text-slate-700 leading-relaxed">
+                <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
                   {lang === 'vi'
                     ? 'Năm 2018, GreenDS tự hào được hãng GRAPHISOFT trao tặng danh hiệu Best Seller khu vực Châu Á — khẳng định uy tín và năng lực kỹ thuật hàng đầu.'
                     : 'In 2018, GreenDS was honored by GRAPHISOFT as Best Seller in Asia — affirming our technical excellence.'}
                 </p>
-                <div className="text-sm font-semibold text-[#16A34A]">
+                <div className="text-sm font-semibold text-[#15803D]">
                   {lang === 'vi' ? '✓ Official Partner cao nhất tại Việt Nam' : '✓ Highest-tier Official Partner in Vietnam'}
                 </div>
               </div>
             </div>
           </div>
+        </ScrollReveal>
+      </section>
 
-          {/* Row 2: 2-Row Opposing Marquee Enterprise Clients */}
-          <div className="pt-12 border-t border-slate-200/80">
+      {/* 4B. LOGO KHÁCH HÀNG + VIDEO GIỚI THIỆU HTV9 (#F4F7F5 Unified Trust Section) */}
+      <section className="py-16 sm:py-20 bg-[#F4F7F5] border-y border-slate-200/80">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          {/* Enterprise Clients Marquee */}
+          <div>
             <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A]">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D]">
                 {lang === 'vi' ? 'DOANH NGHIỆP TIN TƯỞNG LỰA CHỌN GREENDS' : 'TRUSTED BY LEADING ENTERPRISES'}
               </div>
-              <h3 className="font-display text-3xl sm:text-4xl font-bold text-slate-900">
+              <h3 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A]">
                 {lang === 'vi' ? 'Khách hàng & Đối tác Doanh nghiệp' : 'Enterprise Clients'}
               </h3>
-              <p className="text-sm sm:text-base text-slate-600">
+              <p className="text-sm sm:text-base text-[#475569]">
                 {lang === 'vi'
                   ? 'Từ phần mềm bản quyền chính hãng đến hỗ trợ kỹ thuật chuyên sâu, GreenDS đồng hành cùng doanh nghiệp trong quá trình triển khai và sử dụng.'
                   : 'From genuine software licensing to dedicated technical support, GreenDS partners with firms across every stage of deployment.'}
               </p>
             </div>
 
-            <div className="relative overflow-hidden logo-surface bg-white dark:bg-white/95 py-6 rounded-2xl space-y-7">
+            <div className="relative overflow-hidden logo-surface bg-white dark:bg-white/95 border border-slate-200/80 py-6 rounded-2xl space-y-7 shadow-2xs">
               <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
               <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
 
@@ -534,31 +539,31 @@ export default function HomePage({ lang }) {
             </div>
           </div>
 
-          {/* Row 3: 2-Column Editorial HTV9 Video Feature (Compact & Balanced) */}
-          <div className="pt-12 border-t border-slate-200/80 grid lg:grid-cols-12 gap-8 items-center">
+          {/* 2-Column Editorial HTV9 Video Feature */}
+          <div className="pt-12 border-t border-slate-200 grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#16A34A]">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D]">
                 {lang === 'vi' ? 'PHÓNG SỰ TRUYỀN HÌNH HTV9 HD' : 'HTV9 TELEVISION FEATURE'}
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight text-balance">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] leading-tight text-balance">
                 {lang === 'vi'
                   ? 'Ứng dụng BIM thực tiễn cùng GreenDS & Archicad'
                   : 'Practical BIM Implementation with GreenDS & Archicad'}
               </h3>
-              <ul className="space-y-2 text-sm text-slate-600 leading-relaxed">
+              <ul className="space-y-2 text-sm text-[#475569] leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
                   <span>{lang === 'vi' ? 'Chuyển giao công nghệ BIM & OpenBIM thực chiến cho doanh nghiệp Việt.' : 'Hands-on BIM & OpenBIM technology transfer for Vietnamese AEC firms.'}</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
                   <span>{lang === 'vi' ? 'Đào tạo nhân lực Kiến trúc & Kết cấu chuẩn Graphisoft.' : 'Graphisoft-certified training for architects and engineers.'}</span>
                 </li>
               </ul>
               <div className="pt-1">
                 <Link
                   to="/ve-greends"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#14532D] hover:text-[#16A34A] transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#166534] transition-colors"
                 >
                   {lang === 'vi' ? 'Tìm hiểu thêm về GreenDS' : 'Learn more about GreenDS'} <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -566,7 +571,7 @@ export default function HomePage({ lang }) {
             </div>
 
             <div className="lg:col-span-7 max-w-4xl w-full">
-              <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-xl border border-slate-200 bg-slate-900">
+              <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-slate-900">
                 <iframe
                   src="https://www.youtube.com/embed/G-A79KKpSss"
                   title="Phóng sự HTV9 GreenDS Archicad BIM"
@@ -580,22 +585,22 @@ export default function HomePage({ lang }) {
         </ScrollReveal>
       </section>
 
-      {/* 5. FLAGSHIP SOFTWARE CATALOG GRID (Deep Emerald Surface + Floating White Cards) */}
-      <section className="py-16 lg:py-20 bg-gradient-to-br from-[#062116] via-[#0A2E1F] to-[#071D14] text-white">
+      {/* 5. FLAGSHIP SOFTWARE CATALOG GRID (Airy Light Gradient #EDF5F0 -> #F8FAF9) */}
+      <section className="py-16 lg:py-20 bg-gradient-to-b from-[#EDF5F0] to-[#F8FAF9] border-t border-emerald-900/5">
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-2">
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#15803D] mb-2">
                 {lang === 'vi' ? 'DANH MỤC GIẢI PHÁP' : 'SOFTWARE PORTFOLIO'}
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                <span className="text-white">{lang === 'vi' ? 'Phần mềm ' : 'Flagship '}</span>
-                <span className="text-emerald-300/90">{lang === 'vi' ? 'Bản quyền Chính hãng' : 'Licensed Software'}</span>
+                <span className="text-[#0F172A]">{lang === 'vi' ? 'Phần mềm ' : 'Flagship '}</span>
+                <span className="text-[#15803D]">{lang === 'vi' ? 'Bản quyền Chính hãng' : 'Licensed Software'}</span>
               </h2>
             </div>
             <Link
               to="/san-pham"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold backdrop-blur-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-[#0F172A] border border-[#CBD5E1] hover:border-[#15803D] hover:text-[#15803D] text-sm font-semibold transition-colors shadow-2xs"
             >
               <span>{t.solutionsViewAll}</span>
             </Link>
@@ -607,8 +612,8 @@ export default function HomePage({ lang }) {
             ))}
           </div>
 
-          {/* 4 Solution Suites Row */}
-          <div className="mt-12 pt-8 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 4 Solution Suites Row (Crisp White Cards + #E8F5EC Icon Box) */}
+          <div className="mt-10 pt-8 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {PRODUCT_GROUPS.map((grp) => {
               const Icon = GROUP_ICONS[grp.icon];
               const count = PRODUCTS.filter((p) => p.group === grp.id).length;
@@ -616,16 +621,16 @@ export default function HomePage({ lang }) {
                 <Link
                   key={grp.id}
                   to={`/san-pham?group=${grp.id}`}
-                  className="group flex items-start gap-3 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
+                  className="group flex items-start gap-3 p-4 rounded-xl bg-white border border-[#E2E8F0] hover:border-[#D1E3D8] hover:shadow-sm transition-all"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                    <Icon className="w-4 h-4" />
+                  <div className="w-10 h-10 rounded-xl bg-[#E8F5EC] text-[#15803D] flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" strokeWidth={1.75} />
                   </div>
                   <div>
-                    <div className="font-display font-bold text-white text-sm group-hover:text-emerald-300 transition-colors">
+                    <div className="font-display font-bold text-[#0F172A] text-sm group-hover:text-[#15803D] transition-colors">
                       {lang === 'vi' ? grp.nameVi : grp.nameEn}
                     </div>
-                    <div className="text-xs text-emerald-200/70">{count} {lang === 'vi' ? 'sản phẩm' : 'products'}</div>
+                    <div className="text-xs text-[#64748B] mt-0.5">{count} {lang === 'vi' ? 'sản phẩm' : 'products'}</div>
                   </div>
                 </Link>
               );
@@ -634,15 +639,15 @@ export default function HomePage({ lang }) {
         </ScrollReveal>
       </section>
 
-      {/* 6. BEFORE / AFTER SLIDER */}
-      <section className="py-16">
+      {/* 6. BEFORE / AFTER SLIDER (#FFFFFF Primary Surface so 3D Renders Pop) */}
+      <section className="py-16 bg-white border-t border-slate-200/80">
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-7">
             <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              <span className="text-slate-900">{lang === 'vi' ? 'So sánh Trực quan ' : 'Interactive '}</span>
-              <span className="text-slate-400">Before / After</span>
+              <span className="text-[#0F172A]">{lang === 'vi' ? 'So sánh Trực quan ' : 'Interactive '}</span>
+              <span className="text-[#64748B]">Before / After</span>
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-1.5">{t.compareDesc}</p>
+            <p className="text-[#475569] text-sm sm:text-base mt-1.5">{t.compareDesc}</p>
           </div>
 
           <BeforeAfterSlider
@@ -654,22 +659,21 @@ export default function HomePage({ lang }) {
         </ScrollReveal>
       </section>
 
-      {/* 7. SERVICES & NEWS */}
-      <section className="py-16 bg-white border-t border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          {/* IGNITE + Competition Banner */}
-          <div className="rounded-2xl bg-[#14532D] p-7 sm:p-9 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      {/* 7. IGNITE GRAPHISOFT EVENT BANNER (Dark Gradient Accent Card on #FFFFFF Surface) */}
+      <section className="pb-16 pt-2 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="rounded-2xl bg-gradient-to-br from-[#0B2E1E] to-[#14532D] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-green-300 mb-1">
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#D1E7DA] mb-1.5">
                 EVENTS &amp; COMMUNITY
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold">{t.igniteTitle}</h3>
-              <p className="text-green-100 text-sm mt-1.5 max-w-2xl">{t.igniteDesc}</p>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">{t.igniteTitle}</h3>
+              <p className="text-[#D1E7DA] text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">{t.igniteDesc}</p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 to="/cuoc-thi-bim"
-                className="px-5 py-2.5 rounded-xl bg-white/15 border border-white/25 text-white font-semibold text-sm hover:bg-white/25"
+                className="px-5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors"
               >
                 {lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'BIM Competition'}
               </Link>
@@ -677,83 +681,98 @@ export default function HomePage({ lang }) {
                 href={COMPANY_INFO.igniteUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#14532D] font-bold text-sm hover:bg-green-50"
+                className="logo-surface logo-text-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#0E3B26] font-bold text-sm hover:bg-[#E8F5EC] transition-colors"
               >
                 {t.igniteCta} <ExternalLink className="w-4 h-4" />
               </a>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* News */}
-          <div>
-            <div className="flex items-end justify-between mb-8">
-              <h2 className="font-display text-3xl font-bold tracking-tight">
-                <span className="text-slate-900">{lang === 'vi' ? 'Tin tức ' : 'Latest '}</span>
-                <span className="text-slate-400">{lang === 'vi' ? '& Sự kiện' : '& Events'}</span>
-              </h2>
-              <Link to="/tin-tuc" className="text-sm font-semibold text-[#14532D] hover:text-[#16A34A]">
-                {t.newsAll}
-              </Link>
-            </div>
+      {/* 8. TIN TỨC & SỰ KIỆN (#F4F7F5 Soft Surface + #FFFFFF Cards) */}
+      <section className="py-16 bg-[#F4F7F5] border-y border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-8">
+            <h2 className="font-display text-3xl font-bold tracking-tight">
+              <span className="text-[#0F172A]">{lang === 'vi' ? 'Tin tức ' : 'Latest '}</span>
+              <span className="text-[#64748B]">{lang === 'vi' ? '& Sự kiện' : '& Events'}</span>
+            </h2>
+            <Link to="/tin-tuc" className="text-sm font-semibold text-[#15803D] hover:text-[#166534] transition-colors">
+              {t.newsAll}
+            </Link>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {newsList.map((post) => (
-                <Link
-                  key={post.id}
-                  to={`/tin-tuc/${post.slug}`}
-                  className="group bg-[#FAF9F6] rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#16A34A] transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    {post.image && (
-                      <div className="h-44 w-full overflow-hidden bg-slate-100">
-                        <img
-                          src={post.image}
-                          alt={post.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                    )}
-                    <div className="p-5 pb-4">
-                      <div className="flex items-center justify-between text-xs text-slate-500 mb-2.5">
-                        <span className="font-semibold text-[#16A34A]">{post.categories[0] || 'GreenDS'}</span>
-                        <span className="flex items-center gap-1 font-mono"><Calendar className="w-3.5 h-3.5" /> {String(post.date || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1')}</span>
-                      </div>
-                      <h3 className="font-display font-bold text-slate-900 text-base leading-snug mb-2 line-clamp-2">
-                        {cleanHomeTitle(post.title)}
-                      </h3>
-                      <p className="text-sm text-slate-600 line-clamp-2">{cleanPostExcerpt(post.excerpt)}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {newsList.map((post) => (
+              <Link
+                key={post.id}
+                to={`/tin-tuc/${post.slug}`}
+                className="group bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] hover:border-emerald-500/40 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  {post.image && (
+                    <div className="h-44 w-full overflow-hidden bg-slate-100">
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
+                  )}
+                  <div className="p-5 pb-4">
+                    <div className="flex items-center justify-between text-xs text-[#64748B] mb-2.5">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5EC] text-[#166534] font-semibold">
+                        {post.categories[0] || 'GreenDS'}
+                      </span>
+                      <span className="flex items-center gap-1 font-mono">
+                        <Calendar className="w-3.5 h-3.5" /> {String(post.date || '').replace(/^(\d{4})-(\d{2})-(\d{2}).*/, '$3/$2/$1')}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-bold text-[#0F172A] text-base leading-snug mb-2 line-clamp-2 group-hover:text-[#15803D] transition-colors">
+                      {cleanHomeTitle(post.title)}
+                    </h3>
+                    <p className="text-sm text-[#475569] line-clamp-2">{cleanPostExcerpt(post.excerpt)}</p>
                   </div>
-                  <div className="px-5 pb-4 text-xs font-semibold text-[#14532D]">
-                    {lang === 'vi' ? 'Đọc tiếp →' : 'Read more →'}
-                  </div>
-                </Link>
-              ))}
-            </div>
+                </div>
+                <div className="px-5 pb-4 text-xs font-semibold text-[#15803D]">
+                  {lang === 'vi' ? 'Đọc tiếp →' : 'Read more →'}
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 8. FAQ */}
-      <section id="faq" className="py-16">
+      {/* 9. FAQ (#FFFFFF Primary Surface + #F4F9F6 Active Card) */}
+      <section id="faq" className="py-16 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl font-bold text-center mb-8 tracking-tight">
-            <span className="text-slate-900">{lang === 'vi' ? 'Câu hỏi ' : 'Frequently Asked '}</span>
-            <span className="text-slate-400">{lang === 'vi' ? 'Thường gặp' : 'Questions'}</span>
+            <span className="text-[#0F172A]">{lang === 'vi' ? 'Câu hỏi ' : 'Frequently Asked '}</span>
+            <span className="text-[#64748B]">{lang === 'vi' ? 'Thường gặp' : 'Questions'}</span>
           </h2>
-          <div className="divide-y divide-slate-200 border-y border-slate-200 bg-white rounded-2xl px-6">
+          <div className="space-y-3">
             {t.faqs.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={idx}>
+                <div
+                  key={idx}
+                  className={`rounded-2xl border transition-colors ${
+                    isOpen
+                      ? 'bg-[#F4F9F6] border-[#D1E3D8] dark:border-emerald-500/35'
+                      : 'bg-white border-[#E2E8F0] hover:border-[#D1E3D8]'
+                  }`}
+                >
                   <button
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                    className="w-full py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-slate-900 text-sm sm:text-base hover:text-[#16A34A] cursor-pointer"
+                    className={`w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-display font-bold text-sm sm:text-base transition-colors cursor-pointer ${
+                      isOpen ? 'text-[#15803D] dark:text-emerald-400' : 'text-[#0F172A] hover:text-[#15803D]'
+                    }`}
                   >
                     <span>{item.q}</span>
-                    <ChevronDown className={`w-5 h-5 text-[#16A34A] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-[#15803D]' : 'text-[#64748B]'}`} />
                   </button>
-                  {isOpen && <div className="pb-5 text-sm text-slate-600 leading-relaxed">{item.a}</div>}
+                  {isOpen && <div className="px-6 pb-5 text-sm text-[#475569] leading-relaxed">{item.a}</div>}
                 </div>
               );
             })}
@@ -761,16 +780,16 @@ export default function HomePage({ lang }) {
         </div>
       </section>
 
-      {/* 9. FINAL CTA */}
-      <section className="py-14 bg-[#14532D] text-white">
+      {/* 10. FINAL CTA (Dark Green Gradient #0E3B26 -> #14532D, clearly separated from #0D1512 Footer) */}
+      <section className="py-14 sm:py-16 bg-gradient-to-br from-[#0E3B26] to-[#14532D] text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <h2 className="font-display text-3xl font-bold text-balance">{t.ctaBannerTitle}</h2>
-          <p className="text-green-100 text-sm sm:text-base max-w-2xl mx-auto text-balance">{t.ctaBannerDesc}</p>
+          <h2 className="font-display text-3xl font-bold text-white text-balance">{t.ctaBannerTitle}</h2>
+          <p className="text-[#D1E7DA] text-sm sm:text-base max-w-2xl mx-auto text-balance">{t.ctaBannerDesc}</p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
-            <Link to="/bao-gia" className="cta-contact-btn logo-surface logo-text-dark px-8 py-4 rounded-2xl bg-white text-[#14532D] font-display font-extrabold text-base tracking-wide shadow-lg hover:bg-green-50">
+            <Link to="/bao-gia" className="cta-contact-btn logo-surface logo-text-dark px-8 py-4 rounded-2xl bg-white text-[#0E3B26] font-display font-extrabold text-base tracking-wide shadow-lg hover:bg-[#E8F5EC]">
               {t.btnQuote}
             </Link>
-            <a href={`tel:${COMPANY_INFO.hotlineRaw}`} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-white/35 text-white font-semibold text-sm hover:bg-white/10">
+            <a href={`tel:${COMPANY_INFO.hotlineRaw}`} className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition-colors">
               <Phone className="w-4 h-4" /> {COMPANY_INFO.hotline}
             </a>
           </div>

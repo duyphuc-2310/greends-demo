@@ -1,4 +1,3 @@
-import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, ExternalLink, MessageCircle } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
@@ -23,20 +22,7 @@ const LinkedinIcon = ({ className }) => (
 );
 
 export default function Footer({ lang }) {
-  const [nearFooter, setNearFooter] = useState(false);
-  const footerRef = useRef(null);
   const offices = lang === 'vi' ? COMPANY_INFO.officesVi : COMPANY_INFO.officesEn;
-
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const obs = new IntersectionObserver(
-      ([entry]) => setNearFooter(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
 
   const socials = [
     { name: 'YouTube', href: COMPANY_INFO.youtubeUrl, icon: YoutubeIcon, hoverClass: 'hover:bg-red-600 hover:text-white' },
@@ -47,7 +33,7 @@ export default function Footer({ lang }) {
 
   return (
     <>
-      <footer ref={footerRef} className="bg-[#05100B] text-slate-300 border-t border-emerald-500/20">
+      <footer className="bg-[#0D1512] text-slate-300 border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
           {/* Brand */}
           <div className="md:col-span-4 space-y-4">
@@ -67,11 +53,11 @@ export default function Footer({ lang }) {
                 : `${COMPANY_INFO.nameEn} — Highest Official Partner of Graphisoft in Vietnam.`}
             </p>
             <div className="space-y-2 text-sm">
-              <a href={`tel:${COMPANY_INFO.hotlineRaw}`} className="flex items-center gap-2 text-white font-semibold hover:text-[#4ade80]">
-                <Phone className="w-4 h-4 text-[#4ade80]" /> {COMPANY_INFO.hotline}
+              <a href={`tel:${COMPANY_INFO.hotlineRaw}`} className="flex items-center gap-2 text-white font-semibold hover:text-emerald-300">
+                <Phone className="w-4 h-4 text-emerald-400" /> {COMPANY_INFO.hotline}
               </a>
               <a href={`mailto:${COMPANY_INFO.email}`} className="flex items-center gap-2 hover:text-white">
-                <Mail className="w-4 h-4 text-[#4ade80]" /> {COMPANY_INFO.email}
+                <Mail className="w-4 h-4 text-emerald-400" /> {COMPANY_INFO.email}
               </a>
             </div>
             {/* Social Links in Footer */}
@@ -101,18 +87,18 @@ export default function Footer({ lang }) {
               {lang === 'vi' ? 'Giải pháp & Dịch vụ' : 'Solutions & Services'}
             </h4>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/san-pham/archicad" className="hover:text-[#4ade80]">Archicad</Link></li>
-              <li><Link to="/san-pham/enscape" className="hover:text-[#4ade80]">Enscape &amp; Chaos V-Ray</Link></li>
-              <li><Link to="/san-pham/zwcad" className="hover:text-[#4ade80]">ZWCAD · GEO5 · Solibri</Link></li>
-              <li><Link to="/dich-vu/dao-tao" className="hover:text-[#4ade80]">{lang === 'vi' ? 'Đào tạo BIM / Archicad' : 'BIM Training'}</Link></li>
-              <li><Link to="/dich-vu/gia-cong-ban-ve" className="hover:text-[#4ade80]">{lang === 'vi' ? 'Gia công Shop Drawing' : 'Shop Drawing'}</Link></li>
-              <li><Link to="/dich-vu/tu-van-trien-khai" className="hover:text-[#4ade80]">{lang === 'vi' ? 'Tư vấn triển khai BIM' : 'BIM Consulting'}</Link></li>
+              <li><Link to="/san-pham/archicad" className="hover:text-emerald-300">Archicad</Link></li>
+              <li><Link to="/san-pham/enscape" className="hover:text-emerald-300">Enscape &amp; Chaos V-Ray</Link></li>
+              <li><Link to="/san-pham/zwcad" className="hover:text-emerald-300">ZWCAD · GEO5 · Solibri</Link></li>
+              <li><Link to="/dich-vu/dao-tao" className="hover:text-emerald-300">{lang === 'vi' ? 'Đào tạo BIM / Archicad' : 'BIM Training'}</Link></li>
+              <li><Link to="/dich-vu/gia-cong-ban-ve" className="hover:text-emerald-300">{lang === 'vi' ? 'Gia công Shop Drawing' : 'Shop Drawing'}</Link></li>
+              <li><Link to="/dich-vu/tu-van-trien-khai" className="hover:text-emerald-300">{lang === 'vi' ? 'Tư vấn triển khai BIM' : 'BIM Consulting'}</Link></li>
               <li>
                 <a
                   href={COMPANY_INFO.igniteUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#4ade80] font-semibold hover:underline"
+                  className="inline-flex items-center gap-1 text-emerald-300 font-semibold hover:underline"
                 >
                   IGNITE Graphisoft <ExternalLink className="w-3.5 h-3.5" />
                 </a>
@@ -128,7 +114,7 @@ export default function Footer({ lang }) {
             <div className="space-y-3 text-sm">
               {offices.map((of) => (
                 <div key={of.label} className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#4ade80] shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-white">{of.label}: </span>
                     <span className="text-slate-400">{of.address}</span>
@@ -139,36 +125,12 @@ export default function Footer({ lang }) {
           </div>
         </div>
 
-        <div className="border-t border-emerald-500/15 py-4 px-4 text-center text-xs text-slate-500">
+        <div className="border-t border-white/10 py-4 px-4 text-center text-xs text-slate-500">
           © 2026 {lang === 'vi' ? COMPANY_INFO.nameVi : COMPANY_INFO.nameEn} (greends.com.vn). All rights reserved.
         </div>
       </footer>
 
-      {/* Floating Right Vertical Social Dock (only on ultra-wide >= 1536px so it never overlaps cards/sidebars) */}
-      <div
-        className={`fixed right-3 top-1/2 -translate-y-1/2 z-40 hidden 2xl:flex flex-col gap-1.5 bg-white/85 dark:bg-[#07140e]/85 backdrop-blur-lg p-1.5 rounded-full shadow-lg border border-slate-200/80 dark:border-emerald-500/25 transition-opacity duration-300 ${
-          nearFooter ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        {socials.filter((s) => s.name !== 'Zalo').map((s) => {
-          const Icon = s.icon;
-          return (
-            <a
-              key={s.name}
-              href={s.href}
-              target="_blank"
-              rel="noreferrer"
-              title={s.name}
-              aria-label={s.name}
-              className={`w-9 h-9 rounded-full text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors ${s.hoverClass}`}
-            >
-              <Icon className="w-4 h-4" />
-            </a>
-          );
-        })}
-      </div>
-
-      {/* Bottom-Right GreenDS Smart Support Chat Widget + Zalo OA Launcher */}
+      {/* Bottom-Right Single Compact GreenDS Support Launcher */}
       <SupportChatWidget lang={lang} />
     </>
   );
