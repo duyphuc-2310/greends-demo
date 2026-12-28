@@ -11,10 +11,10 @@ const VENDOR_DIRECTORY = [
   { label: 'Chaos', to: '/san-pham?vendor=Chaos#products' },
   { label: 'Nemetschek', to: '/san-pham?vendor=Nemetschek#products' },
   { label: 'ZWSOFT', to: '/san-pham?vendor=ZWSOFT#products' },
-  { label: 'FINE (GEO5)', to: '/san-pham?vendor=Fine#products' },
-  { label: 'D5 Render', to: '/san-pham/d5-render' },
-  { label: 'Catenda', to: '/san-pham/catenda' },
-  { label: 'EPTAR', to: '/san-pham/eptar' },
+  { label: 'FINE', to: '/san-pham?vendor=FINE#products' },
+  { label: 'Catenda', to: '/san-pham?vendor=Catenda#products' },
+  { label: 'Dimension 5', to: '/san-pham?vendor=Dimension+5#products' },
+  { label: 'EPTAR', to: '/san-pham?vendor=EPTAR#products' },
 ];
 
 const PRODUCT_COLUMNS = [
