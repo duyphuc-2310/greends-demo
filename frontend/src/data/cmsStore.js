@@ -71,13 +71,32 @@ export function applyProductOverride(product, cms) {
     if (ov[key] !== undefined && ov[key] !== '') merged[key] = ov[key];
   });
   if (ov.hasBeforeAfter !== undefined) merged.hasBeforeAfter = !!ov.hasBeforeAfter;
-  ['platforms', 'licenseOptions', 'formats', 'benefitsVi', 'benefitsEn', 'featureTabsVi', 'featureTabsEn'].forEach((key) => {
+  if (ov.systemRequirements && typeof ov.systemRequirements === 'object') {
+    const hasAnySr = Object.values(ov.systemRequirements).some((v) => String(v || '').trim());
+    if (hasAnySr) merged.systemRequirements = ov.systemRequirements;
+  }
+  ['platforms', 'licenseOptions', 'formats', 'benefitsVi', 'benefitsEn', 'featureTabsVi', 'featureTabsEn', 'faqs'].forEach((key) => {
     if (Array.isArray(ov[key]) && ov[key].length > 0) merged[key] = ov[key];
   });
   if (Array.isArray(ov.gallery) && ov.gallery.length > 0) {
     merged.gallery = [...ov.gallery, ...(merged.gallery || [])];
   }
   return merged;
+}
+
+export function getPartnerLogos(cms, category, fallbackList = []) {
+  const raw = cms?.partnerLogos;
+  if (!Array.isArray(raw) || raw.length === 0) return fallbackList;
+  const filtered = raw
+    .filter((l) => l.category === category && l.is_active !== false && l.is_active !== 0 && l.logo_url)
+    .sort((a, b) => Number(a.display_order || 99) - Number(b.display_order || 99))
+    .map((l) => ({
+      id: l.id,
+      src: l.logo_url,
+      alt: l.name || 'Partner',
+      to: l.website_url || '',
+    }));
+  return filtered.length > 0 ? filtered : fallbackList;
 }
 
 export function isProductHidden(slug, cms) {

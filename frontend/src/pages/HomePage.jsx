@@ -24,7 +24,7 @@ import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import RevealOnScroll from '../components/ui/RevealOnScroll';
 import SoftwareCard from '../components/SoftwareCard';
 import { PRODUCT_GROUPS, PRODUCTS } from '../data/products';
-import { useCms, getMergedProducts, cmsPostsToNews } from '../data/cmsStore';
+import { useCms, getMergedProducts, cmsPostsToNews, getPartnerLogos } from '../data/cmsStore';
 import { UI_TEXT, COMPANY_INFO } from '../data/translations';
 import wpNews from '../data/wpNews.json';
 import { formatNewsTitle, cleanPostExcerpt } from '../utils/formatText';
@@ -226,6 +226,20 @@ export default function HomePage({ lang }) {
     .map((s) => mergedProducts.find((p) => p.slug === s))
     .filter(Boolean);
 
+  const vendorLogos = getPartnerLogos(cms, 'software_partner', VENDOR_LOGOS);
+  const clientLogos = getPartnerLogos(cms, 'enterprise_client', CLIENT_LOGOS);
+  const clientMid = Math.max(1, Math.ceil(clientLogos.length / 2));
+  const clientRowA = clientLogos.slice(0, clientMid);
+  const clientRowB = clientLogos.slice(clientMid).length > 0 ? clientLogos.slice(clientMid) : clientRowA;
+  const homePromo = cms?.homePromo;
+  const showHomePromo = homePromo ? homePromo.enabled !== false : true;
+  const promoTag = (lang === 'vi' ? homePromo?.tagVi : homePromo?.tagEn) || 'EVENTS & COMMUNITY';
+  const promoTitle = (lang === 'vi' ? homePromo?.titleVi : homePromo?.titleEn) || t.igniteTitle;
+  const promoDesc = (lang === 'vi' ? homePromo?.descVi : homePromo?.descEn) || t.igniteDesc;
+  const promoCta = (lang === 'vi' ? homePromo?.ctaVi : homePromo?.ctaEn) || t.igniteCta.replace(/\s*↗\s*$/, '');
+  const promoLink = homePromo?.link || COMPANY_INFO.igniteUrl;
+  const promoIsExternal = /^https?:\/\//i.test(promoLink);
+
   return (
     <div className="bg-white overflow-x-hidden">
       {/* 1. SPLIT-VIEW ROUNDED HERO BANNER SLIDER (Clean Cool White Surface) */}
@@ -365,17 +379,21 @@ export default function HomePage({ lang }) {
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-r from-white dark:from-white/95 to-transparent z-10" />
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-20 bg-gradient-to-l from-white dark:from-white/95 to-transparent z-10" />
           <div className="animate-marquee hover:[animation-play-state:paused] items-center">
-            {[...VENDOR_LOGOS, ...VENDOR_LOGOS].map((item, i) => (
-              <div key={i} className="h-20 sm:h-24 px-7 sm:px-9 border-r border-slate-200/80 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300">
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className={`${item.cls} w-auto object-contain`}
-                />
-              </div>
-            ))}
+            {[...vendorLogos, ...vendorLogos].map((item, i) => {
+              const isBannerSvg = /\/images\/wp\/banners\/.+\.svg$/i.test(item.src || '');
+              const imgCls = item.cls || (isBannerSvg ? 'h-16 sm:h-20 max-w-[200px]' : 'max-h-10 sm:max-h-12 max-w-[160px]');
+              return (
+                <div key={i} className="h-20 sm:h-24 px-7 sm:px-9 border-r border-slate-200/80 flex items-center justify-center shrink-0 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className={`${imgCls} w-auto object-contain`}
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -525,32 +543,38 @@ export default function HomePage({ lang }) {
 
               {/* Row A -> Left */}
               <div className="animate-marquee hover:[animation-play-state:paused] items-center">
-                {[...CLIENT_LOGOS.slice(0, 9), ...CLIENT_LOGOS.slice(0, 9)].map((c, i) => (
-                  <div key={i} className="h-20 px-8 sm:px-10 border-r border-slate-200/80 flex items-center justify-center shrink-0">
-                    <img
-                      src={c.src}
-                      alt={c.alt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-16 sm:h-20 max-w-[200px] w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300"
-                    />
-                  </div>
-                ))}
+                {[...clientRowA, ...clientRowA].map((c, i) => {
+                  const isBannerSvg = /\/images\/wp\/(banners|partners)\/.+\.svg$/i.test(c.src || '');
+                  return (
+                    <div key={i} className="h-20 px-8 sm:px-10 border-r border-slate-200/80 flex items-center justify-center shrink-0">
+                      <img
+                        src={c.src}
+                        alt={c.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className={`${isBannerSvg ? 'h-16 sm:h-20 max-w-[200px]' : 'max-h-12 sm:max-h-14 max-w-[165px]'} w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300`}
+                      />
+                    </div>
+                  );
+                })}
               </div>
 
               {/* Row B -> Right */}
               <div className="animate-marquee-reverse hover:[animation-play-state:paused] items-center">
-                {[...CLIENT_LOGOS.slice(9), ...CLIENT_LOGOS.slice(9)].map((c, i) => (
-                  <div key={i} className="h-20 px-8 sm:px-10 border-r border-slate-200/80 flex items-center justify-center shrink-0">
-                    <img
-                      src={c.src}
-                      alt={c.alt}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-16 sm:h-20 max-w-[200px] w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300"
-                    />
-                  </div>
-                ))}
+                {[...clientRowB, ...clientRowB].map((c, i) => {
+                  const isBannerSvg = /\/images\/wp\/(banners|partners)\/.+\.svg$/i.test(c.src || '');
+                  return (
+                    <div key={i} className="h-20 px-8 sm:px-10 border-r border-slate-200/80 flex items-center justify-center shrink-0">
+                      <img
+                        src={c.src}
+                        alt={c.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className={`${isBannerSvg ? 'h-16 sm:h-20 max-w-[200px]' : 'max-h-12 sm:max-h-14 max-w-[165px]'} w-auto object-contain opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-300`}
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </RevealOnScroll>
@@ -680,48 +704,73 @@ export default function HomePage({ lang }) {
         </RevealOnScroll>
       </section>
 
-      {/* 7. IGNITE GRAPHISOFT EVENT BANNER (Mesh Glow Dark Card on #FFFFFF Surface) */}
-      <section className="pb-16 pt-2 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealOnScroll>
-            <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl shadow-emerald-950/15">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl"
-              />
+      {/* 7. PINNED HOME PROMO / IGNITE BANNER (Dynamic from Admin CMS, Locked Layout) */}
+      {showHomePromo && (
+        <section className="pb-16 pt-2 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <RevealOnScroll>
+              <div className="relative overflow-hidden rounded-2xl lg:rounded-3xl bg-[#0E3B26] p-7 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl shadow-emerald-950/15">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-400/15 blur-3xl"
+                />
 
-              <div className="relative">
-                <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#D1E7DA] mb-1.5">
-                  EVENTS &amp; COMMUNITY
+                <div className="relative flex-1 min-w-0">
+                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#D1E7DA] mb-1.5">
+                    {promoTag}
+                  </div>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">{promoTitle}</h3>
+                  <p className="text-[#D1E7DA] text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">{promoDesc}</p>
                 </div>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">{t.igniteTitle}</h3>
-                <p className="text-[#D1E7DA] text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">{t.igniteDesc}</p>
+
+                {homePromo?.image && (
+                  <div className="relative w-full md:w-56 aspect-[16/10] rounded-xl overflow-hidden border border-white/20 shrink-0 shadow-lg">
+                    <img
+                      src={homePromo.image}
+                      alt={promoTitle}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+
+                <div className="relative flex flex-wrap gap-3 shrink-0">
+                  <Link
+                    to="/cuoc-thi-bim"
+                    className="px-5 py-2.5 rounded-full bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors"
+                  >
+                    {lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'BIM Competition'}
+                  </Link>
+                  {promoIsExternal ? (
+                    <a
+                      href={promoLink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group logo-surface logo-text-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0E3B26] font-bold text-sm hover:bg-[#E8F5EC] transition-colors"
+                    >
+                      <span>{promoCta}</span>
+                      <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </a>
+                  ) : (
+                    <Link
+                      to={promoLink}
+                      className="group logo-surface logo-text-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0E3B26] font-bold text-sm hover:bg-[#E8F5EC] transition-colors"
+                    >
+                      <span>{promoCta}</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  )}
+                </div>
               </div>
-              <div className="relative flex flex-wrap gap-3 shrink-0">
-                <Link
-                  to="/cuoc-thi-bim"
-                  className="px-5 py-2.5 rounded-full bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors"
-                >
-                  {lang === 'vi' ? 'Cuộc thi Archicad BIM' : 'BIM Competition'}
-                </Link>
-                <a
-                  href={COMPANY_INFO.igniteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group logo-surface logo-text-dark inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0E3B26] font-bold text-sm hover:bg-[#E8F5EC] transition-colors"
-                >
-                  <span>{t.igniteCta.replace(/\s*↗\s*$/, '')}</span>
-                  <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </div>
-            </div>
-          </RevealOnScroll>
-        </div>
-      </section>
+            </RevealOnScroll>
+          </div>
+        </section>
+      )}
 
       {/* 8. TIN TỨC & SỰ KIỆN (#F4F7F5 Soft Surface + #FFFFFF Cards) */}
       <section className="py-16 bg-[#F4F7F5] border-y border-slate-200/80">

@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { COMPANY_INFO } from '../data/translations';
+import { useCms, getPartnerLogos } from '../data/cmsStore';
 import HeroArcFrame from '../components/ui/HeroArcFrame';
 import RevealOnScroll from '../components/ui/RevealOnScroll';
 
@@ -116,7 +117,10 @@ const TEAM_PROFILES = [
 
 export default function AboutPage({ lang }) {
   const isVi = lang === 'vi';
+  const cms = useCms();
   const [certLightboxOpen, setCertLightboxOpen] = useState(false);
+  const clientLogos = getPartnerLogos(cms, 'enterprise_client', CLIENT_LOGOS);
+  const vendorPartners = getPartnerLogos(cms, 'software_partner', VENDOR_PARTNERS);
 
   useEffect(() => {
     if (!certLightboxOpen) return undefined;
@@ -447,7 +451,7 @@ export default function AboutPage({ lang }) {
               <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-r from-white to-transparent z-10" />
               <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-16 bg-gradient-to-l from-white to-transparent z-10" />
               <div className="animate-marquee hover:[animation-play-state:paused] items-center">
-                {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((logo, idx) => (
+                {[...clientLogos, ...clientLogos].map((logo, idx) => (
                   <div
                     key={`${logo.alt}-${idx}`}
                     title={logo.alt}
@@ -458,7 +462,7 @@ export default function AboutPage({ lang }) {
                       alt={logo.alt}
                       loading="lazy"
                       decoding="async"
-                      className="h-9 sm:h-10 w-auto max-w-[135px] object-contain"
+                      className="max-h-9 sm:max-h-10 w-auto max-w-[135px] object-contain"
                     />
                   </div>
                 ))}
@@ -470,23 +474,41 @@ export default function AboutPage({ lang }) {
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#64748B] mb-3">
                 {isVi ? 'Đối tác Phần mềm Chính thức' : 'Official Software Vendor Partners'}
               </p>
-              <div className="logo-surface bg-white border border-[#E2E8F0] rounded-2xl px-4 py-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 items-center">
-                {VENDOR_PARTNERS.map((vendor) => (
-                  <Link
-                    key={vendor.alt}
-                    to={vendor.to}
-                    title={vendor.alt}
-                    className="h-12 flex items-center justify-center px-4 overflow-hidden opacity-75 hover:opacity-100 transition-opacity duration-300"
-                  >
+              <div className="logo-surface bg-white border border-[#E2E8F0] rounded-2xl px-4 py-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 items-center">
+                {vendorPartners.map((vendor) => {
+                  const isBannerSvg = /\/images\/wp\/banners\/.+\.svg$/i.test(vendor.src || '');
+                  const imgCls = vendor.imgCls || (isBannerSvg ? 'h-[68px] sm:h-[76px]' : 'max-h-7 sm:max-h-8 max-w-[130px]');
+                  const inner = (
                     <img
                       src={vendor.src}
                       alt={vendor.alt}
                       loading="lazy"
                       decoding="async"
-                      className={`${vendor.imgCls} w-auto object-contain`}
+                      className={`${imgCls} w-auto object-contain`}
                     />
-                  </Link>
-                ))}
+                  );
+                  return vendor.to && !/^https?:\/\//i.test(vendor.to) ? (
+                    <Link
+                      key={vendor.id || vendor.alt}
+                      to={vendor.to}
+                      title={vendor.alt}
+                      className="h-12 flex items-center justify-center px-3 overflow-hidden opacity-80 hover:opacity-100 transition-opacity duration-300"
+                    >
+                      {inner}
+                    </Link>
+                  ) : (
+                    <a
+                      key={vendor.id || vendor.alt}
+                      href={vendor.to || '#'}
+                      target={vendor.to ? '_blank' : undefined}
+                      rel={vendor.to ? 'noreferrer' : undefined}
+                      title={vendor.alt}
+                      className="h-12 flex items-center justify-center px-3 overflow-hidden opacity-80 hover:opacity-100 transition-opacity duration-300"
+                    >
+                      {inner}
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>

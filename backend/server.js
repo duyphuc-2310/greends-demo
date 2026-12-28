@@ -6,7 +6,14 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import ExcelJS from 'exceljs';
-import { pingMysql, insertLeadMysql } from './db.js';
+import {
+  pingMysql,
+  insertLeadMysql,
+  syncPartnerLogoMysql,
+  deletePartnerLogoMysql,
+  syncProductOverrideMysql,
+  syncSitePromoMysql,
+} from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4000);
@@ -248,6 +255,40 @@ const ROLE_PASSWORDS = {
 // token -> { role, createdAt }
 const activeSessions = new Map();
 
+const DEFAULT_PARTNER_LOGOS = [
+  // Software Partners (category: 'software_partner')
+  { id: 'sp-archicad', name: 'Graphisoft Archicad', category: 'software_partner', logo_url: '/images/wp/banners/1.svg', website_url: '/san-pham/archicad', display_order: 1, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-bimcloud', name: 'Graphisoft BIMcloud', category: 'software_partner', logo_url: '/images/wp/banners/2.svg', website_url: '/san-pham/bimcloud', display_order: 2, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-bimx', name: 'Graphisoft BIMx', category: 'software_partner', logo_url: '/images/wp/banners/3.svg', website_url: '/san-pham/bimx', display_order: 3, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-catenda', name: 'Catenda (CDE)', category: 'software_partner', logo_url: '/images/wp/banners/4.svg', website_url: '/san-pham/catenda', display_order: 4, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-solibri', name: 'Solibri', category: 'software_partner', logo_url: '/images/wp/banners/9.svg', website_url: '/san-pham/solibri', display_order: 5, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-geo5', name: 'GEO5 (FINE)', category: 'software_partner', logo_url: '/images/wp/banners/10.svg', website_url: '/san-pham/geo5', display_order: 6, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-enscape', name: 'Chaos Enscape', category: 'software_partner', logo_url: '/images/wp/banners/12.svg', website_url: '/san-pham/enscape', display_order: 7, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-vray', name: 'Chaos V-Ray', category: 'software_partner', logo_url: '/images/wp/banners/13.svg', website_url: '/san-pham/v-ray', display_order: 8, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-zwcad', name: 'ZWCAD', category: 'software_partner', logo_url: '/images/wp/prod_zwcad.png', website_url: '/san-pham/zwcad', display_order: 9, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-allplan', name: 'Allplan', category: 'software_partner', logo_url: '/images/wp/prod_allplan.png', website_url: '/san-pham/allplan', display_order: 10, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'sp-eptar', name: 'EPTAR', category: 'software_partner', logo_url: '/images/wp/banners/7-1.svg', website_url: '/san-pham/eptar', display_order: 11, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  // Enterprise Clients (category: 'enterprise_client')
+  { id: 'ec-fpt', name: 'FPT Software', category: 'enterprise_client', logo_url: '/images/wp/banners/14-1.svg', website_url: '', display_order: 1, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-kume', name: 'Kume Design Asia', category: 'enterprise_client', logo_url: '/images/wp/banners/16-1.svg', website_url: '', display_order: 2, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-vacs', name: 'VACS', category: 'enterprise_client', logo_url: '/images/wp/banners/22.svg', website_url: '', display_order: 3, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-nsn', name: 'NSN', category: 'enterprise_client', logo_url: '/images/wp/banners/12-1.svg', website_url: '', display_order: 4, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-mitek', name: 'MiTek', category: 'enterprise_client', logo_url: '/images/wp/banners/18-1.svg', website_url: '', display_order: 5, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-sugiko', name: 'SUGIKO', category: 'enterprise_client', logo_url: '/images/wp/banners/23.svg', website_url: '', display_order: 6, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-evnpecc4', name: 'EVNPECC4', category: 'enterprise_client', logo_url: '/images/wp/banners/24.svg', website_url: '', display_order: 7, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-tecco2', name: 'TECCO 2', category: 'enterprise_client', logo_url: '/images/wp/banners/25.svg', website_url: '', display_order: 8, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-hoangtan', name: 'Hoàng Tấn', category: 'enterprise_client', logo_url: '/images/wp/banners/15.svg', website_url: '', display_order: 9, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-apc', name: 'APC', category: 'enterprise_client', logo_url: '/images/wp/banners/19.svg', website_url: '', display_order: 10, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-structerre', name: 'STRUCterre', category: 'enterprise_client', logo_url: '/images/wp/banners/20.svg', website_url: '', display_order: 11, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-bay', name: 'BAY Studio', category: 'enterprise_client', logo_url: '/images/wp/banners/21.svg', website_url: '', display_order: 12, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-sonthanh', name: 'Sơn Thành', category: 'enterprise_client', logo_url: '/images/wp/partners/Khach-hang-GreenDS.svg', website_url: '', display_order: 13, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-ahh', name: 'AHH', category: 'enterprise_client', logo_url: '/images/wp/partners/AHH_Khach-hang-GreenDS.svg', website_url: '', display_order: 14, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-laperle', name: 'LaPerle', category: 'enterprise_client', logo_url: '/images/wp/partners/LaPerle_Logo-1.svg', website_url: '', display_order: 15, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-planb', name: 'plan|B', category: 'enterprise_client', logo_url: '/images/wp/banners/10-1.svg', website_url: '', display_order: 16, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-aar', name: 'AAR', category: 'enterprise_client', logo_url: '/images/wp/banners/11-1.svg', website_url: '', display_order: 17, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+  { id: 'ec-bodc', name: 'BODC', category: 'enterprise_client', logo_url: '/images/wp/banners/9-1.svg', website_url: '', display_order: 18, is_active: true, created_at: '2026-01-01T00:00:00.000Z' },
+];
+
 const DEFAULT_CMS = {
   promoBanner: {
     enabled: true,
@@ -260,6 +301,20 @@ const DEFAULT_CMS = {
     link: '/bao-gia',
     autoDisableAfter: '',
   },
+  homePromo: {
+    enabled: true,
+    tagVi: 'SỰ KIỆN & CỘNG ĐỒNG',
+    tagEn: 'EVENTS & COMMUNITY',
+    titleVi: 'IGNITE — Sự kiện ra mắt Archicad & OpenBIM mới nhất',
+    titleEn: 'IGNITE — Discover What’s New in Archicad & OpenBIM',
+    descVi: 'Cập nhật tính năng AI-enabled BIM, trình diễn quy trình OpenBIM thực tế cùng chuyên gia Graphisoft & GreenDS tại Việt Nam.',
+    descEn: 'Explore AI-enabled BIM workflows and live OpenBIM showcases with Graphisoft & GreenDS experts in Vietnam.',
+    ctaVi: 'Khám phá IGNITE',
+    ctaEn: 'Explore IGNITE',
+    link: 'https://ignite.greends.com.vn',
+    image: '',
+  },
+  partnerLogos: DEFAULT_PARTNER_LOGOS,
   productOverrides: {},
   customProducts: [],
   customPosts: [],
@@ -362,6 +417,10 @@ function readCms() {
       ...DEFAULT_CMS,
       ...parsed,
       promoBanner: { ...DEFAULT_CMS.promoBanner, ...(parsed.promoBanner || {}) },
+      homePromo: { ...DEFAULT_CMS.homePromo, ...(parsed.homePromo || {}) },
+      partnerLogos: Array.isArray(parsed.partnerLogos) && parsed.partnerLogos.length > 0
+        ? parsed.partnerLogos
+        : DEFAULT_PARTNER_LOGOS,
       settings: { ...DEFAULT_CMS.settings, ...(parsed.settings || {}) },
       siteTranslations: {
         home: { ...DEFAULT_CMS.siteTranslations.home, ...(st.home || {}) },
@@ -486,7 +545,17 @@ function getSafePublicCms() {
     promoBanner.enabled = false;
   }
   const customPosts = (restCms.customPosts || []).filter((p) => (p.status || 'published') !== 'draft');
-  return { ...restCms, promoBanner, customPosts, settings: publicSettings };
+  const partnerLogos = (restCms.partnerLogos || [])
+    .filter((l) => l.is_active !== false && l.is_active !== 0)
+    .sort((a, b) => Number(a.display_order || 99) - Number(b.display_order || 99));
+  return {
+    ...restCms,
+    promoBanner,
+    homePromo: { ...DEFAULT_CMS.homePromo, ...(restCms.homePromo || {}) },
+    partnerLogos,
+    customPosts,
+    settings: publicSettings,
+  };
 }
 
 function isValidEmail(email) {
@@ -924,7 +993,7 @@ const server = http.createServer(async (req, res) => {
       res,
       200,
       { ok: true, cms: getSafePublicCms() },
-      { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' }
+      { 'Cache-Control': 'public, max-age=10, stale-while-revalidate=60' }
     );
   }
 
@@ -1516,7 +1585,131 @@ const server = http.createServer(async (req, res) => {
       detail: `Cập nhật Top Banner: ${String(cms.promoBanner.textVi || cms.promoBanner.textEn || '').slice(0, 60)}`,
     });
     writeCms(cms);
+    syncSitePromoMysql('top_banner', cms.promoBanner).catch(() => {});
     return sendJson(res, 200, { ok: true, promoBanner: cms.promoBanner });
+  }
+
+  if (req.method === 'PUT' && url.pathname === '/api/cms/home-promo') {
+    const body = await parseBody(req);
+    const cms = readCms();
+    cms.homePromo = {
+      ...DEFAULT_CMS.homePromo,
+      ...(cms.homePromo || {}),
+      enabled: body.enabled !== undefined ? Boolean(body.enabled) : Boolean(cms.homePromo?.enabled ?? true),
+      tagVi: body.tagVi !== undefined ? String(body.tagVi).trim() : (cms.homePromo?.tagVi || ''),
+      tagEn: body.tagEn !== undefined ? String(body.tagEn).trim() : (cms.homePromo?.tagEn || ''),
+      titleVi: body.titleVi !== undefined ? String(body.titleVi).trim() : (cms.homePromo?.titleVi || ''),
+      titleEn: body.titleEn !== undefined ? String(body.titleEn).trim() : (cms.homePromo?.titleEn || ''),
+      descVi: body.descVi !== undefined ? String(body.descVi).trim() : (cms.homePromo?.descVi || ''),
+      descEn: body.descEn !== undefined ? String(body.descEn).trim() : (cms.homePromo?.descEn || ''),
+      ctaVi: body.ctaVi !== undefined ? String(body.ctaVi).trim() : (cms.homePromo?.ctaVi || ''),
+      ctaEn: body.ctaEn !== undefined ? String(body.ctaEn).trim() : (cms.homePromo?.ctaEn || ''),
+      link: body.link !== undefined ? String(body.link).trim() : (cms.homePromo?.link || ''),
+      image: body.image !== undefined ? String(body.image).trim() : (cms.homePromo?.image || ''),
+    };
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'HOME_PROMO_UPDATE',
+      target: 'Home Pinned Promo',
+      detail: `${cms.homePromo.enabled ? 'Bật' : 'Tắt'} Promo Trang chủ: ${String(cms.homePromo.titleVi || '').slice(0, 60)}`,
+    });
+    writeCms(cms);
+    syncSitePromoMysql('home_promo', cms.homePromo).catch(() => {});
+    return sendJson(res, 200, { ok: true, homePromo: cms.homePromo });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/cms/partner-logos') {
+    const cms = readCms();
+    const cat = url.searchParams.get('category');
+    const list = (cms.partnerLogos || [])
+      .filter((l) => !cat || l.category === cat)
+      .sort((a, b) => Number(a.display_order || 99) - Number(b.display_order || 99));
+    return sendJson(res, 200, { ok: true, logos: list });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/cms/partner-logos') {
+    const body = await parseBody(req);
+    const name = String(body.name || '').trim();
+    const logoUrl = String(body.logo_url || '').trim();
+    const category = body.category === 'software_partner' ? 'software_partner' : 'enterprise_client';
+    if (!name || !logoUrl) {
+      return sendJson(res, 400, { ok: false, error: 'Vui lòng nhập Tên đơn vị và tải lên Ảnh logo.' });
+    }
+    const cms = readCms();
+    const sameCat = (cms.partnerLogos || []).filter((l) => l.category === category);
+    const nextOrder = body.display_order !== undefined && body.display_order !== ''
+      ? Number(body.display_order)
+      : sameCat.length + 1;
+    const item = {
+      id: `logo-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+      name,
+      category,
+      logo_url: logoUrl,
+      website_url: String(body.website_url || '').trim(),
+      display_order: Number.isFinite(nextOrder) ? nextOrder : sameCat.length + 1,
+      is_active: body.is_active !== false,
+      created_at: new Date().toISOString(),
+    };
+    cms.partnerLogos = [...(cms.partnerLogos || []), item];
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'PARTNER_LOGO_CREATE',
+      target: name,
+      detail: `Thêm logo ${category === 'software_partner' ? 'Đối tác phần mềm' : 'Khách hàng DN'}: ${name}`,
+    });
+    writeCms(cms);
+    syncPartnerLogoMysql(item).catch(() => {});
+    return sendJson(res, 201, { ok: true, logo: item });
+  }
+
+  if (req.method === 'PATCH' && url.pathname.startsWith('/api/cms/partner-logos/')) {
+    const id = decodeURIComponent(url.pathname.replace('/api/cms/partner-logos/', ''));
+    const body = await parseBody(req);
+    const cms = readCms();
+    const list = cms.partnerLogos || [];
+    const idx = list.findIndex((l) => String(l.id) === String(id));
+    if (idx < 0) return sendJson(res, 404, { ok: false, error: 'Không tìm thấy logo.' });
+    const prev = list[idx];
+    const updated = {
+      ...prev,
+      name: body.name !== undefined ? String(body.name).trim() || prev.name : prev.name,
+      category: body.category === 'software_partner' || body.category === 'enterprise_client' ? body.category : prev.category,
+      logo_url: body.logo_url !== undefined ? String(body.logo_url).trim() || prev.logo_url : prev.logo_url,
+      website_url: body.website_url !== undefined ? String(body.website_url).trim() : prev.website_url,
+      display_order: body.display_order !== undefined && body.display_order !== '' ? Number(body.display_order) : prev.display_order,
+      is_active: body.is_active !== undefined ? Boolean(body.is_active) : prev.is_active,
+    };
+    list[idx] = updated;
+    cms.partnerLogos = list;
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'PARTNER_LOGO_UPDATE',
+      target: updated.name,
+      detail: `Cập nhật logo ${updated.name} (thứ tự ${updated.display_order}, ${updated.is_active ? 'Hiển thị' : 'Ẩn'})`,
+    });
+    writeCms(cms);
+    syncPartnerLogoMysql(updated).catch(() => {});
+    return sendJson(res, 200, { ok: true, logo: updated });
+  }
+
+  if (req.method === 'DELETE' && url.pathname.startsWith('/api/cms/partner-logos/')) {
+    const id = decodeURIComponent(url.pathname.replace('/api/cms/partner-logos/', ''));
+    const cms = readCms();
+    const target = (cms.partnerLogos || []).find((l) => String(l.id) === String(id));
+    cms.partnerLogos = (cms.partnerLogos || []).filter((l) => String(l.id) !== String(id));
+    appendAuditLog(cms, {
+      actor: session.name || session.role,
+      role: session.role,
+      action: 'PARTNER_LOGO_DELETE',
+      target: target?.name || id,
+      detail: `Xóa logo ${target?.name || id}`,
+    });
+    writeCms(cms);
+    deletePartnerLogoMysql(id).catch(() => {});
+    return sendJson(res, 200, { ok: true });
   }
 
   if (req.method === 'POST' && url.pathname === '/api/cms/upload') {
@@ -1669,6 +1862,7 @@ function extractYoutubeId(input) {
       detail: `Cập nhật thông tin sản phẩm ${body.name || slug}`,
     });
     writeCms(cms);
+    syncProductOverrideMysql(slug, cms.productOverrides[slug]).catch(() => {});
     return sendJson(res, 200, { ok: true, override: cms.productOverrides[slug] });
   }
 

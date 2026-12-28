@@ -170,7 +170,16 @@ export default function ProductDetailPage({ lang }) {
   const extraCapabilities = getDomainCapabilities(product, lang);
   const featureCards = [...benefits, ...extraCapabilities].slice(0, 6);
 
-  const allFaqs = [
+  const customFaqs = Array.isArray(product.faqs)
+    ? product.faqs
+        .map((f) => ({
+          q: (lang === 'en' ? f.qEn || f.qVi : f.qVi || f.qEn) || '',
+          a: (lang === 'en' ? f.aEn || f.aVi : f.aVi || f.aEn) || '',
+        }))
+        .filter((f) => f.q && f.a)
+    : [];
+
+  const defaultFaqs = [
     {
       q: lang === 'vi' ? `${product.name} được sử dụng để làm gì?` : `What is ${product.name} used for?`,
       a: lang === 'vi' ? `${product.taglineVi}. ${product.summaryVi}` : `${product.taglineEn}. ${product.summaryEn}`,
@@ -213,6 +222,7 @@ export default function ProductDetailPage({ lang }) {
           : 'Every license includes free setup support, official vendor certification, VAT invoicing, and onboarding training.',
     },
   ];
+  const allFaqs = customFaqs.length > 0 ? customFaqs : defaultFaqs;
 
   const scrollTo = (id) => {
     setActiveNav(id);
@@ -593,7 +603,7 @@ export default function ProductDetailPage({ lang }) {
                   <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-7 shadow-xs space-y-5">
                     <div className="aspect-[16/9] rounded-xl overflow-hidden bg-white border border-slate-100">
                       {(() => {
-                        const wfImg = galleryImages[activeWorkflowTab % galleryImages.length] || secondaryVisual;
+                        const wfImg = featureTabs[activeWorkflowTab]?.image || galleryImages[activeWorkflowTab % galleryImages.length] || secondaryVisual;
                         return (
                           <img
                             src={wfImg}
@@ -681,6 +691,19 @@ export default function ProductDetailPage({ lang }) {
                       ))}
                     </div>
                   </div>
+                  {product.systemRequirements && [
+                    { key: 'windows', labelVi: 'Yêu cầu Windows', labelEn: 'Windows OS' },
+                    { key: 'macos', labelVi: 'Yêu cầu macOS', labelEn: 'macOS' },
+                    { key: 'cpu', labelVi: 'Vi xử lý (CPU)', labelEn: 'Processor (CPU)' },
+                    { key: 'ram', labelVi: 'Bộ nhớ RAM', labelEn: 'Memory (RAM)' },
+                    { key: 'gpu', labelVi: 'Card đồ họa (GPU)', labelEn: 'Graphics (GPU)' },
+                    { key: 'storage', labelVi: 'Ổ cứng trống', labelEn: 'Storage' },
+                  ].filter((row) => String(product.systemRequirements[row.key] || '').trim()).map((row) => (
+                    <div key={row.key} className="grid grid-cols-1 sm:grid-cols-[1fr_2fr] gap-2 sm:gap-6 px-6 py-3.5 items-center even:bg-slate-50/60 dark:even:bg-emerald-950/25">
+                      <span className="font-semibold text-slate-500 dark:text-slate-400">{lang === 'vi' ? row.labelVi : row.labelEn}</span>
+                      <span className="font-medium text-slate-800 dark:text-slate-100">{product.systemRequirements[row.key]}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 

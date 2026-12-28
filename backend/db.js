@@ -117,3 +117,108 @@ export async function insertLeadMysql(lead) {
   );
   return true;
 }
+
+/**
+ * Auto-ensure dynamic CMS tables in MySQL when MYSQL_HOST + MYSQL_DATABASE are configured.
+ */
+let cmsTablesReady = false;
+export async function ensureCmsTablesMysql() {
+  const pool = await getMysqlPool();
+  if (!pool || cmsTablesReady) return Boolean(pool);
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS partner_logos (
+        id VARCHAR(64) PRIMARY KEY,
+        name VARCHAR(160) NOT NULL,
+        category ENUM('software_partner', 'enterprise_client') NOT NULL DEFAULT 'enterprise_client',
+        logo_url VARCHAR(512) NOT NULL,
+        website_url VARCHAR(512) DEFAULT '',
+        display_order INT NOT NULL DEFAULT 10,
+        is_active TINYINT(1) NOT NULL DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_partner_logos_cat_active_order (category, is_active, display_order)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS product_cms_overrides (
+        slug VARCHAR(120) PRIMARY KEY,
+        payload_json LONGTEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS site_promos (
+        promo_key VARCHAR(64) PRIMARY KEY,
+        payload_json LONGTEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    `);
+    cmsTablesReady = true;
+    return true;
+  } catch (err) {
+    console.warn('[MySQL] ensureCmsTablesMysql skipped:', err.message);
+    return false;
+  }
+}
+
+export async function syncPartnerLogoMysql(logo) {
+  const pool = await getMysqlPool();
+  if (!pool) return false;
+  await ensureCmsTablesMysql();
+  await pool.query(
+    `INSERT INTO partner_logos (id, name, category, logo_url, website_url, display_order, is_active, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       name = VALUES(name),
+       category = VALUES(category),
+       logo_url = VALUES(logo_url),
+       website_url = VALUES(website_url),
+       display_order = VALUES(display_order),
+       is_active = VALUES(is_active)`,
+    [
+      String(logo.id),
+      String(logo.name || ''),
+      logo.category === 'software_partner' ? 'software_partner' : 'enterprise_client',
+      String(logo.logo_url || ''),
+      String(logo.website_url || ''),
+      Number(logo.display_order || 10),
+      logo.is_active === false || logo.is_active === 0 ? 0 : 1,
+      new Date(logo.created_at || Date.now()),
+    ]
+  );
+  return true;
+}
+
+export async function deletePartnerLogoMysql(id) {
+  const pool = await getMysqlPool();
+  if (!pool) return false;
+  await ensureCmsTablesMysql();
+  await pool.query('DELETE FROM partner_logos WHERE id = ?', [String(id)]);
+  return true;
+}
+
+export async function syncProductOverrideMysql(slug, payload) {
+  const pool = await getMysqlPool();
+  if (!pool) return false;
+  await ensureCmsTablesMysql();
+  await pool.query(
+    `INSERT INTO product_cms_overrides (slug, payload_json)
+     VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE payload_json = VALUES(payload_json)`,
+    [String(slug), JSON.stringify(payload || {})]
+  );
+  return true;
+}
+
+export async function syncSitePromoMysql(promoKey, payload) {
+  const pool = await getMysqlPool();
+  if (!pool) return false;
+  await ensureCmsTablesMysql();
+  await pool.query(
+    `INSERT INTO site_promos (promo_key, payload_json)
+     VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE payload_json = VALUES(payload_json)`,
+    [String(promoKey), JSON.stringify(payload || {})]
+  );
+  return true;
+}
