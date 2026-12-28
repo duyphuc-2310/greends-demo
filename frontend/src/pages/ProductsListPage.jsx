@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Search, Layers, Puzzle, Check, Minus } from 'lucide-react';
 import { PRODUCTS as ALL_PRODUCTS, PRODUCT_GROUPS } from '../data/products';
 import { useCms, getMergedProducts } from '../data/cmsStore';
-import wpProductImages from '../data/wpProductImages.json';
+import SoftwareCard from '../components/SoftwareCard';
 
 const SUBSCRIPTION_PLANS = [
   {
@@ -354,126 +354,81 @@ export default function ProductsListPage({ lang }) {
         </div>
       </section>
 
-      {/* 4. ALL PRODUCTS CATALOG (Filter Pills + Clean Cards) */}
-      <section id="products" className="scroll-mt-32 py-12 border-t border-slate-200/70 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-            {lang === 'vi' ? 'Danh mục Phần mềm Chính hãng' : 'Products'}
-          </h2>
+      {/* 4. ALL PRODUCTS CATALOG (Deep Emerald Surface + Minimalist White Cards) */}
+      <section id="products" className="scroll-mt-32 py-14 sm:py-16 bg-gradient-to-br from-[#062116] via-[#0A2E1F] to-[#071D14] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-1.5">
+                {lang === 'vi' ? 'BẢN QUYỀN CHÍNH HÃNG' : 'LICENSED PORTFOLIO'}
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                {lang === 'vi' ? 'Danh mục Phần mềm Chính hãng' : 'Official Software Catalog'}
+              </h2>
+            </div>
 
-          <div className="relative w-full lg:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={lang === 'vi' ? 'Tìm phần mềm (Archicad, ZWCAD...)' : 'Search software...'}
-              className="w-full pl-9 pr-4 py-2 rounded-full bg-[#FAF9F6] border border-slate-200 text-sm focus:outline-none focus:border-[#16A34A]"
-            />
+            <div className="relative w-full lg:w-72">
+              <Search className="w-4 h-4 text-emerald-300/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={lang === 'vi' ? 'Tìm phần mềm (Archicad, ZWCAD...)' : 'Search software...'}
+                className="w-full pl-9 pr-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white placeholder:text-emerald-200/60 text-sm focus:outline-none focus:border-emerald-400 backdrop-blur-sm"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Group & Vendor Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 mb-8">
-          <button
-            onClick={() => setSearchParams({})}
-            className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
-              activeGroup === 'all' && !activeVendor
-                ? 'bg-[#14532D] text-white'
-                : 'bg-[#FAF9F6] text-slate-700 hover:bg-emerald-50'
-            }`}
-          >
-            {lang === 'vi' ? `Tất cả (${PRODUCTS.length})` : `All (${PRODUCTS.length})`}
-          </button>
-          {PRODUCT_GROUPS.map((g) => (
-            <button
-              key={g.id}
-              onClick={() => setSearchParams({ group: g.id })}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer transition-colors ${
-                activeGroup === g.id && !activeVendor
-                  ? 'bg-[#14532D] text-white'
-                  : 'bg-[#FAF9F6] text-slate-700 hover:bg-emerald-50'
-              }`}
-            >
-              {lang === 'vi' ? g.nameVi : g.nameEn}
-            </button>
-          ))}
-          {activeVendor && (
+          {/* Group & Vendor Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2 mb-9">
             <button
               onClick={() => setSearchParams({})}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-100 text-[#14532D] border border-emerald-300 text-xs font-extrabold cursor-pointer hover:bg-emerald-200 transition-colors"
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                activeGroup === 'all' && !activeVendor
+                  ? 'logo-surface logo-text-dark bg-white text-[#14532D] shadow-sm'
+                  : 'bg-white/10 text-emerald-100 hover:bg-white/20 border border-white/15'
+              }`}
             >
-              <span>{lang === 'vi' ? `Hãng: ${activeVendor}` : `Vendor: ${activeVendor}`}</span>
-              <span>✕</span>
+              {lang === 'vi' ? `Tất cả (${PRODUCTS.length})` : `All (${PRODUCTS.length})`}
             </button>
-          )}
-        </div>
-
-        {/* Clean Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((p) => {
-            const imgSrc = p.heroImg || wpProductImages[p.slug] || '/images/after_render.jpg';
-            const isDiagram = imgSrc.endsWith('.svg') || /prod_catenda|bimcloud_2/i.test(imgSrc);
-            return (
-              <div
-                key={p.slug}
-                className="group rounded-2xl bg-[#FAF9F6] overflow-hidden border border-slate-200/60 hover:border-[#16A34A] hover:shadow-md transition-all flex flex-col justify-between"
+            {PRODUCT_GROUPS.map((g) => (
+              <button
+                key={g.id}
+                onClick={() => setSearchParams({ group: g.id })}
+                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                  activeGroup === g.id && !activeVendor
+                    ? 'logo-surface logo-text-dark bg-white text-[#14532D] shadow-sm'
+                    : 'bg-white/10 text-emerald-100 hover:bg-white/20 border border-white/15'
+                }`}
               >
-                <div>
-                  <div className="aspect-[16/9] w-full bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center">
-                    <img
-                      src={imgSrc}
-                      alt={p.name}
-                      loading="lazy"
-                      className={`w-full h-full ${isDiagram ? 'object-contain p-2' : 'object-cover'} group-hover:scale-[1.03] transition-transform duration-300`}
-                    />
-                  </div>
-                  <div className="p-6 pb-4 space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs text-slate-500 font-medium">by {p.vendor}</span>
-                      {(p.badgeVi || p.badgeEn) && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-white border border-emerald-200 text-[#14532D] text-[11px] font-bold">
-                          {lang === 'vi' ? p.badgeVi : p.badgeEn}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-display text-xl font-bold text-slate-900">
-                      {p.name}
-                    </h3>
-                    {p.licenseOptions?.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-0.5">
-                        {p.licenseOptions.slice(0, 2).map((lt) => (
-                          <span
-                            key={lt}
-                            className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200/70 text-[11px] text-slate-600"
-                          >
-                            {lt}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <p className="text-sm text-slate-600 leading-relaxed line-clamp-2 pt-1">
-                      {lang === 'vi' ? p.summaryVi : p.summaryEn}
-                    </p>
-                  </div>
-                </div>
-                <div className="px-6 pb-5 pt-3 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                  <Link
-                    to={`/san-pham/${p.slug}`}
-                    className="text-xs sm:text-sm font-bold text-[#14532D] hover:text-[#16A34A] inline-flex items-center gap-1"
-                  >
-                    {lang === 'vi' ? 'Xem chi tiết' : 'Details'} <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                  <Link
-                    to={`/bao-gia?product=${p.slug}`}
-                    className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#14532D] text-[#14532D] font-bold text-xs transition-colors"
-                  >
-                    {lang === 'vi' ? 'Liên hệ' : 'Contact'}
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
+                {lang === 'vi' ? g.nameVi : g.nameEn}
+              </button>
+            ))}
+            {activeVendor && (
+              <button
+                onClick={() => setSearchParams({})}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 text-xs font-bold cursor-pointer hover:bg-emerald-400/30 transition-colors"
+              >
+                <span>{lang === 'vi' ? `Hãng: ${activeVendor}` : `Vendor: ${activeVendor}`}</span>
+                <span>✕</span>
+              </button>
+            )}
+          </div>
+
+          {/* Clean Minimalist Software Cards Grid */}
+          {filtered.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.map((p) => (
+                <SoftwareCard key={p.slug} product={p} lang={lang} />
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center rounded-2xl bg-white/5 border border-white/10 text-emerald-100/80 text-sm">
+              {lang === 'vi'
+                ? 'Không tìm thấy phần mềm phù hợp với từ khóa của bạn.'
+                : 'No matching software found for your search.'}
+            </div>
+          )}
         </div>
       </section>
 

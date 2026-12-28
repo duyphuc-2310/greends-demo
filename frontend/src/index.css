@@ -141,6 +141,23 @@ html.dark .logo-surface {
   background-color: #ffffff;
 }
 
+html.dark .surface-card-light {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+html.dark .surface-card-light .card-title {
+  color: #14532d;
+}
+
+html.dark .surface-card-light .card-vendor {
+  color: #64748b;
+}
+
+html.dark .surface-card-light .card-desc {
+  color: #334155;
+}
+
 html.dark .bg-slate-50,
 html.dark .bg-slate-100,
 html.dark .bg-slate-200\/60 {

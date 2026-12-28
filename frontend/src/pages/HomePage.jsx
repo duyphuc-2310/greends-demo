@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
 import ScrollReveal from '../components/ScrollReveal';
+import SoftwareCard from '../components/SoftwareCard';
 import { PRODUCT_GROUPS, PRODUCTS } from '../data/products';
 import { useCms, getMergedProducts, cmsPostsToNews } from '../data/cmsStore';
 import { UI_TEXT, COMPANY_INFO } from '../data/translations';
@@ -579,74 +580,35 @@ export default function HomePage({ lang }) {
         </ScrollReveal>
       </section>
 
-      {/* 5. FLAGSHIP SOFTWARE CATALOG GRID */}
-      <section className="py-16 bg-white border-y border-slate-200/80">
+      {/* 5. FLAGSHIP SOFTWARE CATALOG GRID (Deep Emerald Surface + Floating White Cards) */}
+      <section className="py-16 lg:py-20 bg-gradient-to-br from-[#062116] via-[#0A2E1F] to-[#071D14] text-white">
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              <span className="text-slate-900">{lang === 'vi' ? 'Phần mềm ' : 'Flagship '}</span>
-              <span className="text-slate-400">{lang === 'vi' ? 'Bản quyền Chính hãng' : 'Licensed Software'}</span>
-            </h2>
-            <Link to="/san-pham" className="text-sm font-semibold text-[#14532D] hover:text-[#16A34A] flex items-center gap-1">
-              {t.solutionsViewAll}
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-2">
+                {lang === 'vi' ? 'DANH MỤC GIẢI PHÁP' : 'SOFTWARE PORTFOLIO'}
+              </div>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                <span className="text-white">{lang === 'vi' ? 'Phần mềm ' : 'Flagship '}</span>
+                <span className="text-emerald-300/90">{lang === 'vi' ? 'Bản quyền Chính hãng' : 'Licensed Software'}</span>
+              </h2>
+            </div>
+            <Link
+              to="/san-pham"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold backdrop-blur-sm transition-colors"
+            >
+              <span>{t.solutionsViewAll}</span>
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {flagshipProducts.map((p) => {
-              const imgSrc = p.heroImg || wpProductImages[p.slug] || '/images/after_render.jpg';
-              const isDiagram = imgSrc.endsWith('.svg') || /prod_catenda|bimcloud_2/i.test(imgSrc);
-              return (
-                <div
-                  key={p.slug}
-                  className="group bg-[#FAF9F6] rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#16A34A] hover:shadow-lg transition-all flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="aspect-[16/9] w-full bg-white border-b border-slate-100 overflow-hidden flex items-center justify-center">
-                      <img
-                        src={imgSrc}
-                        alt={p.name}
-                        className={`w-full h-full ${isDiagram ? 'object-contain p-2' : 'object-cover'} group-hover:scale-[1.03] transition-transform duration-300`}
-                      />
-                    </div>
-                    <div className="p-5 pb-3">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#14532D]/80">
-                          {p.vendor}
-                        </span>
-                        {(p.badgeVi || p.badgeEn) ? (
-                          <span className="px-2 py-0.5 rounded-md bg-green-100 text-[#14532D] text-[11px] font-bold">
-                            {lang === 'vi' ? p.badgeVi : p.badgeEn}
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">
-                            {lang === 'vi' ? 'Chính hãng' : 'Official'}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-display text-lg font-bold text-slate-900 mb-1.5">
-                        {p.name}
-                      </h3>
-                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
-                        {lang === 'vi' ? p.summaryVi : p.summaryEn}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="px-5 py-3.5 border-t border-slate-200/60 flex items-center justify-between">
-                    <Link to={`/san-pham/${p.slug}`} className="text-xs font-semibold text-slate-700 hover:text-[#14532D] flex items-center gap-1">
-                      {lang === 'vi' ? 'Xem chi tiết' : 'Details'} <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                    <Link to={`/bao-gia?type=quote&product=${p.slug}`} className="text-xs font-bold text-[#16A34A] hover:underline">
-                      {lang === 'vi' ? 'Liên hệ →' : 'Contact →'}
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
+            {flagshipProducts.map((p) => (
+              <SoftwareCard key={p.slug} product={p} lang={lang} />
+            ))}
           </div>
 
           {/* 4 Solution Suites Row */}
-          <div className="mt-10 pt-8 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-12 pt-8 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {PRODUCT_GROUPS.map((grp) => {
               const Icon = GROUP_ICONS[grp.icon];
               const count = PRODUCTS.filter((p) => p.group === grp.id).length;
@@ -654,16 +616,16 @@ export default function HomePage({ lang }) {
                 <Link
                   key={grp.id}
                   to={`/san-pham?group=${grp.id}`}
-                  className="group flex items-start gap-3 p-3 rounded-xl hover:bg-[#FAF9F6] transition-colors"
+                  className="group flex items-start gap-3 p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-green-100 text-[#14532D] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-display font-bold text-slate-900 text-sm group-hover:text-[#16A34A]">
+                    <div className="font-display font-bold text-white text-sm group-hover:text-emerald-300 transition-colors">
                       {lang === 'vi' ? grp.nameVi : grp.nameEn}
                     </div>
-                    <div className="text-xs text-slate-500">{count} {lang === 'vi' ? 'sản phẩm' : 'products'}</div>
+                    <div className="text-xs text-emerald-200/70">{count} {lang === 'vi' ? 'sản phẩm' : 'products'}</div>
                   </div>
                 </Link>
               );
