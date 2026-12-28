@@ -273,12 +273,18 @@ html.dark .border-\[\#D1E3D8\] {
   border-color: rgba(52, 211, 153, 0.22);
 }
 
-html.dark input:not([type="checkbox"]):not([type="radio"]),
-html.dark select,
-html.dark textarea {
+html.dark input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+html.dark select:not(.bg-transparent),
+html.dark textarea:not(.bg-transparent) {
   background-color: #132a1d;
   color: #f1f5f9;
   border-color: rgba(52, 211, 153, 0.25);
+}
+
+html.dark .logo-surface input {
+  background-color: transparent !important;
+  color: #0f172a !important;
+  border-color: transparent !important;
 }
 
 /* Impressive Contact CTA Shimmer & Glow */
