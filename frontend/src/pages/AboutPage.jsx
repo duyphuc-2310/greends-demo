@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -867,44 +868,46 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* CERTIFICATE LIGHTBOX MODAL (Esc / Backdrop / X button) */}
-      {certLightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setCertLightboxOpen(false)}
-          className="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6"
-        >
-          <button
-            type="button"
-            onClick={() => setCertLightboxOpen(false)}
-            aria-label={isVi ? 'Đóng chứng nhận' : 'Close certificate'}
-            className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
+      {/* CERTIFICATE LIGHTBOX MODAL (Rendered via Portal directly to document.body) */}
+      {certLightboxOpen &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl logo-surface bg-white rounded-2xl p-3 sm:p-5 shadow-2xl border border-slate-200"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setCertLightboxOpen(false)}
+            className="fixed inset-0 z-[80] bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6"
           >
-            <img
-              src={GRAPHISOFT_AWARD.src}
-              alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
-              className="w-full max-h-[75vh] object-contain rounded-xl"
-            />
-          </div>
+            <button
+              type="button"
+              onClick={() => setCertLightboxOpen(false)}
+              aria-label={isVi ? 'Đóng chứng nhận' : 'Close certificate'}
+              className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
 
-          <div className="mt-4 text-center max-w-2xl">
-            <div className="text-white font-heading font-bold text-sm sm:text-base">
-              {isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl logo-surface bg-white rounded-2xl p-3 sm:p-5 shadow-2xl border border-slate-200"
+            >
+              <img
+                src={GRAPHISOFT_AWARD.src}
+                alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+                className="w-full max-h-[75vh] object-contain rounded-xl"
+              />
             </div>
-            <div className="text-[#D1E7DA] text-xs sm:text-sm mt-1">
-              {isVi ? GRAPHISOFT_AWARD.subtitleVi : GRAPHISOFT_AWARD.subtitleEn}
+
+            <div className="mt-4 text-center max-w-2xl">
+              <div className="text-white font-heading font-bold text-sm sm:text-base">
+                {isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+              </div>
+              <div className="text-[#D1E7DA] text-xs sm:text-sm mt-1">
+                {isVi ? GRAPHISOFT_AWARD.subtitleVi : GRAPHISOFT_AWARD.subtitleEn}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
