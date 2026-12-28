@@ -868,42 +868,46 @@ export default function AboutPage({ lang }) {
         </div>
       </section>
 
-      {/* CERTIFICATE LIGHTBOX MODAL (Rendered via Portal directly to document.body) */}
+      {/* CERTIFICATE LIGHTBOX MODAL (Rendered via Portal directly to document.body at z-9999) */}
       {certLightboxOpen &&
         createPortal(
           <div
             role="dialog"
             aria-modal="true"
             onClick={() => setCertLightboxOpen(false)}
-            className="fixed inset-0 z-[80] bg-slate-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6"
+            style={{ position: 'fixed', inset: 0, zIndex: 9999 }}
+            className="bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
           >
-            <button
-              type="button"
-              onClick={() => setCertLightboxOpen(false)}
-              aria-label={isVi ? 'Đóng chứng nhận' : 'Close certificate'}
-              className="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl logo-surface bg-white rounded-2xl p-3 sm:p-5 shadow-2xl border border-slate-200"
+              className="relative w-full max-w-3xl my-auto flex flex-col items-center gap-3"
             >
-              <img
-                src={GRAPHISOFT_AWARD.src}
-                alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
-                className="w-full max-h-[75vh] object-contain rounded-xl"
-              />
-            </div>
+              <div className="w-full flex items-center justify-between gap-4 text-white px-1">
+                <div className="font-heading font-bold text-sm sm:text-base truncate">
+                  {isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCertLightboxOpen(false)}
+                  aria-label={isVi ? 'Đóng chứng nhận' : 'Close certificate'}
+                  className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center shrink-0 cursor-pointer transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-            <div className="mt-4 text-center max-w-2xl">
-              <div className="text-white font-heading font-bold text-sm sm:text-base">
-                {isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+              <div className="w-full logo-surface bg-white rounded-2xl p-2.5 sm:p-4 shadow-2xl border border-slate-200">
+                <img
+                  src={GRAPHISOFT_AWARD.src}
+                  alt={isVi ? GRAPHISOFT_AWARD.titleVi : GRAPHISOFT_AWARD.titleEn}
+                  style={{ maxHeight: '72vh' }}
+                  className="w-full h-auto object-contain rounded-xl mx-auto block"
+                />
               </div>
-              <div className="text-[#D1E7DA] text-xs sm:text-sm mt-1">
+
+              <p className="text-[#D1E7DA] text-xs sm:text-sm text-center max-w-2xl">
                 {isVi ? GRAPHISOFT_AWARD.subtitleVi : GRAPHISOFT_AWARD.subtitleEn}
-              </div>
+              </p>
             </div>
           </div>,
           document.body

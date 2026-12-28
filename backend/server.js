@@ -899,7 +899,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
       const indexHtml = path.join(FRONTEND_DIST, 'index.html');
-      if (serveStaticFile(req, res, indexHtml, 'no-cache')) return;
+      if (serveStaticFile(req, res, indexHtml, 'no-store, no-cache, must-revalidate')) return;
     }
   }
 
