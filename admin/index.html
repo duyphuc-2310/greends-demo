@@ -362,12 +362,18 @@
 
     .ql-toolbar.ql-snow {
       position: sticky;
-      top: 120px;
+      top: 56px;
       z-index: 15;
       border-radius: 0.5rem 0.5rem 0 0;
       border-color: #E2E8F0;
       background: #F8FAFC;
       padding: 8px 10px;
+    }
+
+    @media (min-width: 1024px) {
+      .ql-toolbar.ql-snow {
+        top: 120px;
+      }
     }
 
     .ql-container.ql-snow {
@@ -418,7 +424,7 @@
   </style>
 </head>
 
-<body class="min-h-screen bg-[#F4F6F8] text-[#334155] dark:bg-[#07120C] dark:text-slate-100">
+<body class="min-h-screen overflow-x-hidden bg-[#F4F6F8] text-[#334155] dark:bg-[#07120C] dark:text-slate-100">
   <div id="app"></div>
   <div id="modal-root"></div>
   <div id="toast-root"
@@ -3647,7 +3653,7 @@
               <div class="saas-card overflow-hidden anim-in">
                 ${state.leads.length ? `
                   <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="w-full min-w-[680px] text-left border-collapse text-sm">
                       <thead>
                         <tr class="bg-[#F8FAFC] dark:bg-[#0B1B12] border-b border-[#E2E8F0] dark:border-emerald-500/20 text-xs font-medium text-[#64748B] dark:text-slate-400">
                           <th class="py-3 pl-4 pr-2 w-10">
@@ -4163,7 +4169,7 @@
 
                   ${shownPosts.length ? `
                     <div class="overflow-x-auto">
-                      <table class="w-full text-left border-collapse text-sm">
+                      <table class="w-full min-w-[680px] text-left border-collapse text-sm">
                         <thead>
                           <tr class="bg-[#F8FAFC] dark:bg-[#0B1B12] border-b border-[#E2E8F0] dark:border-emerald-500/20 text-xs font-medium text-[#64748B]">
                             <th class="py-3 pl-5 pr-3 font-medium">Bài viết</th>
@@ -4351,7 +4357,7 @@
 
                 ${filteredBiRows.length ? `
                   <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
+                    <table class="w-full min-w-[680px] text-left border-collapse text-sm">
                       <thead>
                         <tr class="bg-[#F8FAFC] dark:bg-[#0B1B12] border-b border-[#E2E8F0] dark:border-emerald-500/20 text-xs font-medium text-[#64748B]">
                           <th class="py-3 pl-5 pr-3 w-[44%] font-medium">Tiếng Việt (VI)</th>
@@ -4406,12 +4412,12 @@
               ${(() => {
           const dirtyCnt = Object.keys(state.bilingualDirty || {}).length;
           return `
-                <div id="bi-floating-bar" class="${dirtyCnt > 0 ? 'flex' : 'hidden'} fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-3 px-4 py-2.5 rounded-full bg-[#0B1512] text-white border border-emerald-500/35 shadow-2xl anim-in">
+                <div id="bi-floating-bar" class="${dirtyCnt > 0 ? 'flex' : 'hidden'} fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-1.5rem)] items-center gap-2 sm:gap-3 px-3.5 sm:px-4 py-2.5 rounded-full bg-[#0B1512] text-white border border-emerald-500/35 shadow-2xl anim-in">
                   <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0"></span>
-                  <span class="text-xs font-medium whitespace-nowrap">Có <strong id="bi-dirty-count" class="font-mono tabular-nums text-emerald-300">${dirtyCnt}</strong> thay đổi chưa lưu</span>
-                  <div class="h-4 w-px bg-white/15"></div>
-                  <button type="button" onclick="discardAllDirtyTranslations()" class="text-xs font-medium text-slate-300 hover:text-white px-2 py-1 cursor-pointer">Hủy</button>
-                  <button type="button" onclick="saveAllDirtyTranslations()" ${state.busyKey === 'saveAllBi' ? 'disabled' : ''} class="btn-primary h-8 px-4 rounded-full text-xs">
+                  <span class="text-xs font-medium whitespace-nowrap">Có <strong id="bi-dirty-count" class="font-mono tabular-nums text-emerald-300">${dirtyCnt}</strong> <span class="hidden sm:inline">thay đổi </span>chưa lưu</span>
+                  <div class="h-4 w-px bg-white/15 shrink-0"></div>
+                  <button type="button" onclick="discardAllDirtyTranslations()" class="text-xs font-medium text-slate-300 hover:text-white px-1.5 sm:px-2 py-1 cursor-pointer shrink-0">Hủy</button>
+                  <button type="button" onclick="saveAllDirtyTranslations()" ${state.busyKey === 'saveAllBi' ? 'disabled' : ''} class="btn-primary h-8 px-3 sm:px-4 rounded-full text-xs shrink-0">
                     ${state.busyKey === 'saveAllBi' ? '<span class="btn-spinner"></span>Đang lưu...' : `${ic('save', 'w-3.5 h-3.5')}<span>Lưu tất cả</span>`}
                   </button>
                 </div>
@@ -5647,7 +5653,7 @@
       const roleText = state.role === 'sale' ? t('roleSale') : state.role === 'marketing' ? t('roleMkt') : t('roleAdmin');
       const unreadLeads = getUnreadNewLeads();
 
-      const collapsed = !!state.sidebarCollapsed;
+      const collapsed = !!state.sidebarCollapsed && window.innerWidth >= 1024;
       root.innerHTML = `
           <div class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row relative bg-[#F4F6F8] dark:bg-[#07120C]">
             ${state.mobileSidebarOpen ? `<div onclick="state.mobileSidebarOpen=false; render();" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"></div>` : ''}
@@ -5697,17 +5703,20 @@
                 </button>
               </div>
             </aside>
-            <main class="flex-1 min-w-0 lg:h-screen lg:overflow-y-auto bg-[#F4F6F8] dark:bg-[#07120C]">
-              <!-- Translucent Sticky Glass Topbar -->
-              <header class="sticky top-0 z-30 bg-white/80 dark:bg-[#0F2117]/80 backdrop-blur-md border-b border-slate-200/80 dark:border-emerald-500/20 px-4 sm:px-8 py-3">
-                <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-                  <div class="flex items-center gap-2.5 min-w-0">
+            <main class="flex-1 min-w-0 overflow-x-hidden lg:h-screen lg:overflow-y-auto bg-[#F4F6F8] dark:bg-[#07120C]">
+              <!-- Translucent Sticky Glass Topbar (Single-row clean on Mobile 360px+) -->
+              <header class="sticky top-0 z-30 bg-white/80 dark:bg-[#0F2117]/80 backdrop-blur-md border-b border-slate-200/80 dark:border-emerald-500/20 px-3 sm:px-8 py-2.5 sm:py-3">
+                <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+                  <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
                     <button type="button" onclick="state.mobileSidebarOpen=true; render();" aria-label="Mở menu quản trị" class="lg:hidden btn-secondary w-9 h-9 p-0 shrink-0">
                       ${ic('menu', 'w-4 h-4')}
                     </button>
-                    <h1 class="font-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#0F172A] dark:text-white truncate">${esc(visibleTabs.find((tb) => tb.id === state.activeTab)?.label || 'Dashboard')}</h1>
+                    <h1 class="font-display text-base sm:text-[22px] font-bold tracking-tight text-[#0F172A] dark:text-white truncate">${esc(visibleTabs.find((tb) => tb.id === state.activeTab)?.label || 'Dashboard')}</h1>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2 relative">
+                  <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+                    <button type="button" onclick="openCmdPalette()" aria-label="Tìm kiếm nhanh" class="md:hidden btn-secondary h-9 w-9 p-0">
+                      ${ic('search', 'w-4 h-4')}
+                    </button>
                     <button type="button" onclick="openCmdPalette()" class="hidden md:inline-flex items-center gap-2.5 h-9 px-3 rounded-lg bg-[#F8FAFC] dark:bg-[#132A1D] border border-[#E2E8F0] dark:border-emerald-500/25 text-xs text-[#64748B] hover:border-[#059669] hover:text-[#0F172A] transition-colors cursor-pointer">
                       ${ic('search', 'w-3.5 h-3.5')}
                       <span>Tìm kiếm nhanh...</span>
@@ -5716,10 +5725,10 @@
                     <div class="relative">
                       <button onclick="toggleNotifMenu()" title="Thông báo Lead mới" class="btn-secondary relative h-9 w-9 p-0">
                         ${ic('bell', 'w-4 h-4')}
-                        ${unreadLeads.length > 0 ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-semibold flex items-center justify-center font-mono tabular-nums">${unreadLeads.length}</span>` : ''}
+                        ${unreadLeads.length > 0 ? `<span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E11D48] text-white text-[10px] font-semibold flex items-center justify-center font-mono tabular-nums">${unreadLeads.length}</span>` : ''}
                       </button>
                       ${state.notifOpen ? `
-                        <div class="absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] saas-card shadow-lg p-3 z-40 space-y-2 anim-in">
+                        <div class="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] saas-card shadow-lg p-3 z-40 space-y-2 modal-in">
                           <div class="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-emerald-500/15">
                             <span class="text-xs font-semibold text-[#0F172A] dark:text-white">Khách mới từ /bao-gia (${unreadLeads.length})</span>
                             ${unreadLeads.length > 0 ? `<button onclick="markNotifRead()" class="text-[11px] font-medium text-[#059669] hover:underline cursor-pointer">Đánh dấu đã xem</button>` : ''}
@@ -5739,8 +5748,8 @@
                       ` : ''}
                     </div>
                     <button onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối" class="btn-secondary h-9 w-9 p-0">${state.theme === 'dark' ? ic('sun', 'w-4 h-4') : ic('moon', 'w-4 h-4')}</button>
-                    ${['dashboard', 'leads'].includes(state.activeTab) ? `<a href="/api/leads/export.xlsx?token=${encodeURIComponent(state.token)}&lang=vi" onclick="showToast('Đang tải xuống file Excel (.xlsx)...')" class="btn-secondary h-9 px-3 text-xs">${ic('download', 'w-3.5 h-3.5')}<span>${t('exportExcel')}</span></a>` : ''}
-                    <button onclick="loadAll()" class="btn-secondary h-9 px-3 text-xs">${ic('refresh-cw', 'w-3.5 h-3.5')}<span>${t('refresh')}</span></button>
+                    ${['dashboard', 'leads'].includes(state.activeTab) ? `<a href="/api/leads/export.xlsx?token=${encodeURIComponent(state.token)}&lang=vi" onclick="showToast('Đang tải xuống file Excel (.xlsx)...')" title="${t('exportExcel')}" class="btn-secondary h-9 w-9 sm:w-auto sm:px-3 p-0 text-xs">${ic('download', 'w-3.5 h-3.5')}<span class="hidden sm:inline">${t('exportExcel')}</span></a>` : ''}
+                    <button onclick="loadAll()" title="${t('refresh')}" class="btn-secondary h-9 w-9 sm:w-auto sm:px-3 p-0 text-xs">${ic('refresh-cw', 'w-3.5 h-3.5')}<span class="hidden sm:inline">${t('refresh')}</span></button>
                   </div>
                 </div>
               </header>
@@ -5754,6 +5763,15 @@
       renderModals();
       renderToasts();
     }
+
+    let lastIsDesktop = window.innerWidth >= 1024;
+    window.addEventListener('resize', () => {
+      const nowDesktop = window.innerWidth >= 1024;
+      if (nowDesktop !== lastIsDesktop) {
+        lastIsDesktop = nowDesktop;
+        if (state.token) render();
+      }
+    });
 
     render();
     if (state.token) loadAll();
